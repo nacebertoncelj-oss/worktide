@@ -1,5 +1,9 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-08 (15) — README
+
+- README: tri slike iz `docs/app-store/iphone-6.9/` (seznam, fokus, orb) pod glavno sliko; opomba, da je Berna design system zaseben paket in se projekt brez dostopa do njega ne zgradi.
+
 ## 2026-12-08 (14) — GitHub repo, posnetki za App Store
 
 - Git in prvi commit, push na github.com/nacebertoncelj-oss/worktide (zaenkrat privaten; Nace ga bo naredil javnega). `.gitignore` (build, generiran `Worktide.xcodeproj`, `.claude/`, skrivnosti), README, CLAUDE.md (kaj je, kako zagnati), CI (GitHub Actions: xcodegen, Mac testi, gradnja za iPhone; design system iz `Berna-design-system-`, za privatnega potreben secret `BERNA_DS_TOKEN`), Dependabot za Actions. gitleaks: brez najdb.

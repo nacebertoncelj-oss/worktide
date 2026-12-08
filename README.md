@@ -4,6 +4,12 @@ A calm day planner for Mac and iPhone. Plan the day on your Mac, keep it on your
 
 ![Worktide on a desk](docs/app-store/iphone-6.9/01-desk.png)
 
+<p>
+  <img src="docs/app-store/iphone-6.9/02-list.png" width="32%" alt="The day's tasks on project cards">
+  <img src="docs/app-store/iphone-6.9/03-focus.png" width="32%" alt="Focus mode with the orb timer">
+  <img src="docs/app-store/iphone-6.9/04-orb.png" width="32%" alt="Six stages of the orb">
+</p>
+
 - **Mac:** tasks by project, a schedule for the day, keyboard for everything.
 - **iPhone:** the day's tasks on cards; tap to tick, swipe right for tomorrow, swipe left to delete, hold to move.
 - **Focus:** both devices go quiet together; the list can only be ticked off, and the orb shows the focus time.
@@ -14,6 +20,8 @@ A calm day planner for Mac and iPhone. Plan the day on your Mac, keep it on your
 ## Run it
 
 Requirements: Xcode 26 or later, [XcodeGen](https://github.com/yonaskolb/XcodeGen), macOS 15 / iOS 18 targets.
+
+> **Note:** the app depends on the Berna design system, a **private** Swift package. Without access to it the project will not build. The code is public to read, not to build.
 
 ```sh
 # The Berna design system package must sit beside this folder:
