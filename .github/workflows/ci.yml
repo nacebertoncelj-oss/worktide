@@ -9,13 +9,13 @@ jobs:
     runs-on: macos-latest
     steps:
       - name: Check out Worktide
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: Worktide
 
       # project.yml uses the design system from the folder beside the app.
       - name: Check out the Berna design system
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: nacebertoncelj-oss/Berna-design-system-
           path: Berna-Design_System
