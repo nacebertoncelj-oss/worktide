@@ -1,5 +1,12 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-08 (14) — GitHub repo, posnetki za App Store
+
+- Git in prvi commit, push na github.com/nacebertoncelj-oss/worktide (zaenkrat privaten; Nace ga bo naredil javnega). `.gitignore` (build, generiran `Worktide.xcodeproj`, `.claude/`, skrivnosti), README, CLAUDE.md (kaj je, kako zagnati), CI (GitHub Actions: xcodegen, Mac testi, gradnja za iPhone; design system iz `Berna-design-system-`, za privatnega potreben secret `BERNA_DS_TOKEN`), Dependabot za Actions. gitleaks: brez najdb.
+- Berna design system: commit `calm`/`stagger` in smernice »Mode change: a sequence« pushan.
+- App Store: 5 slik za iPhone 6,9" v `docs/app-store/iphone-6.9/` (namizje z AI fotografijo in pravim zaslonom, panorama seznam/fokus, stopnje orba, potegi); demo podatki in posnetki iz kopije projekta (`-nosync`, `-demoHour`, `-demoFocusMinutes`). Mac: okno načrtovanja 2880×1800 zajeto (demo različica z ločeno datoteko `demo.json` in nastavitvami, brez iCloud); fokus še ni zajet.
+- Napaka: demo različica za Mac je bila prvič zgrajena s staro nastavitvijo ikone (siva ploščica v ⌘Tab); popravljeno, ikona preverjena z `NSWorkspace`.
+
 ## 2026-12-08 (13) — Ikona za Mac v formatu Icon Composer; build 2 in 3; test sinhronizacije
 
 - Build 2 (push + fetch) za iPhone in Mac v TestFlightu in nameščen. Test: telefon → Mac brez ponovnega zagona ✓ (~35 s); Mac → telefon ✓ (3 s po odprtju aplikacije na telefonu; ugasnjena aplikacija na iOS ne dobi pusha v ozadju).
