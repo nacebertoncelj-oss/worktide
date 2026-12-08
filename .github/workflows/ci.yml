@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: macos-latest
+    steps:
+      - name: Check out Worktide
+        uses: actions/checkout@v4
+        with:
+          path: Worktide
+
+      # project.yml uses the design system from the folder beside the app.
+      - name: Check out the Berna design system
+        uses: actions/checkout@v4
+        with:
+          repository: nacebertoncelj-oss/Berna-design-system-
+          path: Berna-Design_System
+          token: ${{ secrets.BERNA_DS_TOKEN || github.token }}
+
+      - name: Generate the Xcode project
+        working-directory: Worktide
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Mac tests
+        working-directory: Worktide
+        run: xcodebuild -scheme WorktideMac -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO test
+
+      - name: iPhone build
+        working-directory: Worktide
+        run: xcodebuild -scheme WorktidePhone -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build

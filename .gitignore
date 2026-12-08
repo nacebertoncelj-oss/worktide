@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+
+# Build output (Xcode, archives, exports)
+build/
+DerivedData/
+*.xcarchive
+xcuserdata/
+*.xcuserstate
+
+# The Xcode project is generated from project.yml (xcodegen generate)
+Worktide.xcodeproj/
+
+# Local agent settings
+.claude/
+
+# Secrets (none today; keep it that way)
+.env*
+!.env.example
+Secrets.xcconfig
+
+# Large or source material
+*.zip
+*.mov
+*.mp4

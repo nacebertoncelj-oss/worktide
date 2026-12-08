@@ -1,0 +1,406 @@
+import Foundation
+import Testing
+@testable import Worktide
+
+@MainActor
+struct DayStoreTests {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func settings() -> AppSettings {
+        AppSettings(defaults: UserDefaults(suiteName: UUID().uuidString)!)
+    }
+
+    private func store(fileURL: URL? = nil, settings: AppSettings? = nil, now: Date? = nil) -> DayStore {
+        DayStore(settings: settings ?? self.settings(), fileURL: fileURL, now: now ?? self.now)
+    }
+
+    private func temporaryFile() -> URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json")
+    }
+
+    @Test func aFirstLaunchShowsTheExamples() {
+        let store = store()
+        #expect(store.content.hasExamples)
+        #expect(store.projects.count == 2)
+        #expect(!store.dayTasks.isEmpty)
+    }
+
+    @Test func aNewDayBringsUnfinishedTasksAlongAndIsShown() {
+        let store = store()
+        store.clearExamples()
+        store.addTask("Open", to: nil)
+        store.addTask("Finished", to: nil)
+        store.toggleDone(store.dayTasks[1].id)
+        let yesterday = store.day
+
+        store.startNewDay(now: now.addingTimeInterval(24 * 3600))
+
+        #expect(store.day > yesterday)
+        #expect(store.dayTasks.map(\.title) == ["Open"])
+    }
+
+    /// Data saved by the old Work / Personal version: everything shows in the one list.
+    @Test func oldWorkAndPersonalDataLoadsIntoOneList() throws {
+        let day = Calendar.current.startOfDay(for: now).timeIntervalSinceReferenceDate
+        let work = "6B7E2C1A-0F00-4000-8000-000000000001"
+        let personal = "53A8FA5B-B782-4F2D-BF8B-6B17B7765DAE"
+        let json = """
+        {"hasExamples": false,
+         "projects": [
+           {"id": "\(UUID())", "name": "Client", "profileID": "\(work)"},
+           {"id": "F18873AE-5792-42A0-AC68-4441E8397639", "name": "Rolling loud", "profileID": "\(personal)"}],
+         "tasks": [
+           {"id": "\(UUID())", "title": "Brief", "isDone": false, "day": \(day), "duration": 1},
+           {"id": "\(UUID())", "title": "Tickets", "isDone": false, "day": \(day), "duration": 1,
+            "projectID": "F18873AE-5792-42A0-AC68-4441E8397639", "profileID": "\(personal)"}]}
+        """
+        let file = temporaryFile()
+        try Data(json.utf8).write(to: file)
+
+        let store = store(fileURL: file)
+        #expect(store.projects.map(\.name) == ["Client", "Rolling loud"])
+        #expect(store.dayTasks.map(\.title) == ["Brief", "Tickets"])
+        #expect(store.projectName(of: store.dayTasks[1]) == "Rolling loud")
+    }
+
+    @Test func aPlanThatCannotBeReadIsKeptAside() throws {
+        let file = temporaryFile()
+        try Data("{ not a plan".utf8).write(to: file)
+        let store = store(fileURL: file)
+        #expect(store.content.hasExamples)
+        let folder = file.deletingLastPathComponent()
+        let aside = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+            .filter { $0.hasPrefix(file.deletingPathExtension().lastPathComponent + ".unreadable-") }
+        #expect(aside.count == 1)
+        let kept = try String(contentsOf: folder.appendingPathComponent(aside[0]), encoding: .utf8)
+        #expect(kept == "{ not a plan")
+    }
+
+    @Test func theFirstOwnTaskOrProjectClearsTheExamples() {
+        let store = store()
+        let exampleProject = store.projects[1].id
+        store.addTask("Mine", to: exampleProject)
+        #expect(!store.content.hasExamples)
+        #expect(store.projects.isEmpty)
+        #expect(store.tasks.map(\.title) == ["Mine"])
+        #expect(store.tasks[0].projectID == nil)
+
+        let other = self.store()
+        _ = other.addProject("Client", atTop: true)
+        #expect(other.projects.map(\.name) == ["Client"])
+        #expect(other.tasks.isEmpty)
+    }
+
+    @Test func moveUpAndDownPassOnlyProjectsOnScreen() {
+        let store = store()
+        store.clearExamples()
+        let a = store.addProject("A"), b = store.addProject("B"), c = store.addProject("C")
+        store.addTask("Done in B", to: b.id)
+        store.toggleDone(store.tasks(in: b.id)[0].id)
+        #expect(!store.isShown(b))
+        #expect(store.projectStep(c.id, -1) == -2)
+        store.moveProject(c.id, by: -2)
+        #expect(store.projects.map(\.name) == ["C", "B", "A"])
+        #expect(store.projectStep(c.id, -1) == nil)
+    }
+
+    @Test func undoOnThePhonePutsBackExactlyThatTask() {
+        let store = store()
+        store.clearExamples()
+        store.addTask("A", to: nil, start: 10)
+        store.addTask("B", to: nil)
+        let a = store.tasks[0]
+        store.moveTaskToNextDay(a.id)
+        store.rename(store.tasks[1].id, to: "B2")
+        store.putBack(a)
+        #expect(store.dayTasks.map(\.title) == ["A", "B2"])
+        #expect(store.dayTasks[0].start == 10)
+
+        let index = store.taskIndex(a.id)!
+        store.deleteTask(a.id)
+        store.restoreTask(a, at: index)
+        #expect(store.dayTasks.map(\.title) == ["A", "B2"])
+    }
+
+    @Test func aDoneTaskIsNoLongerSelectedNorSelectable() {
+        let store = store()
+        store.clearExamples()
+        store.addTask("A", to: nil)
+        store.addTask("B", to: nil)
+        let a = store.tasks[0].id
+        store.selectedTaskID = a
+        store.toggleDone(a)
+        #expect(store.selectedTaskID == nil)
+        store.moveSelection(by: 1)
+        #expect(store.task(store.selectedTaskID)?.title == "B")
+        store.moveSelection(by: -1)
+        #expect(store.task(store.selectedTaskID)?.title == "B")
+    }
+
+    @Test func changesAreSavedAndLoadedAgain() {
+        let file = temporaryFile()
+        let first = store(fileURL: file)
+        first.clearExamples()
+        let project = first.addProject("Client")
+        first.addTask("Write brief", to: project.id)
+
+        let second = store(fileURL: file)
+        #expect(second.content == first.content)
+        #expect(second.projects.map(\.name) == ["Client"])
+        #expect(second.dayTasks.map(\.title) == ["Write brief"])
+        #expect(!second.content.hasExamples)
+    }
+
+    @Test func everyChangeCanBeUndoneAndRedone() {
+        let store = store()
+        let undo = UndoManager()
+        undo.groupsByEvent = false
+        store.undoManager = undo
+        let before = store.content
+        let task = store.dayTasks[0]
+
+        undo.beginUndoGrouping()
+        store.deleteTask(task.id)
+        undo.endUndoGrouping()
+        #expect(store.task(task.id) == nil)
+
+        undo.undo()
+        #expect(store.content == before)
+
+        undo.redo()
+        #expect(store.task(task.id) == nil)
+    }
+
+    @Test func resizingIsOneStepToUndo() {
+        let store = store()
+        let undo = UndoManager()
+        undo.groupsByEvent = false
+        store.undoManager = undo
+        let task = store.scheduled[0]
+        let before = store.content
+
+        store.resize(task.id, start: 9, duration: 1.5)
+        store.resize(task.id, start: 9, duration: 2)
+        undo.beginUndoGrouping()
+        store.finishResizing(from: before)
+        undo.endUndoGrouping()
+        #expect(store.task(task.id)?.duration == 2)
+
+        undo.undo()
+        #expect(store.content == before)
+    }
+
+    @Test func unfinishedTasksOfEarlierDaysMoveToTodayWithoutTheirTime() {
+        let file = temporaryFile()
+        let yesterday = store(fileURL: file)
+        yesterday.keepExamples()   // any change, so the file exists
+        let open = yesterday.scheduled.first { !$0.isDone }!
+        let done = yesterday.dayTasks.first(where: \.isDone)!
+
+        let tomorrow = now.addingTimeInterval(24 * 3600)
+        let today = store(fileURL: file, now: tomorrow)
+        #expect(today.task(open.id)?.day == today.day)
+        #expect(today.task(open.id)?.start == nil)
+        #expect(today.task(done.id)?.day == yesterday.day)
+        #expect(today.dayTasks.allSatisfy { !$0.isDone })
+    }
+
+    @Test func unfinishedTasksStayWhenTheSettingIsOff() {
+        let file = temporaryFile()
+        let settings = settings()
+        settings.movesUnfinishedToToday = false
+        let yesterday = store(fileURL: file, settings: settings)
+        yesterday.keepExamples()   // any change, so the file exists
+
+        let today = store(fileURL: file, settings: settings, now: now.addingTimeInterval(24 * 3600))
+        #expect(today.dayTasks.isEmpty)
+    }
+
+    @Test func aTaskMovedToTheNextDayLeavesThisOne() {
+        let store = store()
+        let task = store.scheduled[0]
+        store.moveTaskToNextDay(task.id)
+        #expect(!store.dayTasks.contains { $0.id == task.id })
+
+        store.showDay(offsetBy: 1)
+        #expect(store.dayTasks.map(\.id) == [task.id])
+        #expect(store.dayTasks[0].start == nil)
+    }
+
+    @Test func tasksCanBeReorderedAndMovedBetweenProjects() {
+        let store = store()
+        let first = store.projects[0], second = store.projects[1]
+        let list = store.tasks(in: first.id)
+        let (a, b) = (list[0], list[1])
+
+        store.moveTask(b.id, before: a.id)
+        #expect(Array(store.tasks(in: first.id).prefix(2)).map(\.id) == [b.id, a.id])
+
+        store.moveTask(a.id, toEndOf: second.id)
+        #expect(store.tasks(in: second.id).last?.id == a.id)
+        #expect(!store.tasks(in: first.id).contains { $0.id == a.id })
+
+        store.moveTask(a.id, toEndOf: nil)
+        #expect(store.tasks(in: nil).map(\.id) == [a.id])
+        #expect(store.task(a.id)?.projectID == nil)
+    }
+
+    @Test func projectsCanBeRenamedReorderedAndDeletedWithTheirTasks() {
+        let store = store()
+        let first = store.projects[0], second = store.projects[1]
+
+        store.renameProject(first.id, to: "Renamed")
+        #expect(store.projects[0].name == "Renamed")
+
+        store.moveProject(first.id, by: 1)
+        #expect(store.projects.map(\.id) == [second.id, first.id])
+        store.moveProject(first.id, by: 1)   // already last: nothing happens
+        #expect(store.projects.map(\.id) == [second.id, first.id])
+
+        store.deleteProject(first.id)
+        #expect(store.projects.map(\.id) == [second.id])
+        #expect(store.tasks.allSatisfy { $0.projectID == second.id })
+    }
+
+    @Test func clearingTheExamplesLeavesAnEmptyPlan() {
+        let store = store()
+        store.clearExamples()
+        #expect(store.content == DayStore.Content())
+    }
+
+    @Test func newTasksUseTheLengthFromSettings() {
+        let settings = settings()
+        settings.defaultTaskLength = 0.5
+        let store = store(settings: settings)
+        store.addTask("Short", to: store.projects[0].id)
+        #expect(store.dayTasks.last?.duration == 0.5)
+    }
+
+    @Test func theKeyboardSelectionWalksTheListAndStopsAtItsEnds() {
+        let store = store()
+        let listed = store.listedTasks
+        store.moveSelection(by: 1)
+        #expect(store.selectedTaskID == listed.first?.id)
+        store.moveSelection(by: -1)
+        #expect(store.selectedTaskID == listed.first?.id)
+        store.moveSelection(by: 1)
+        #expect(store.selectedTaskID == listed[1].id)
+    }
+
+    @Test func newTaskGoesToTheSelectedTasksProject() {
+        let store = store()
+        store.selectedTaskID = store.tasks(in: store.projects[1].id)[0].id
+        store.beginAddingTask()
+        #expect(store.adding == .task(store.projects[1].id))
+
+        store.clearExamples()
+        store.beginAddingTask()
+        #expect(store.adding == .task(nil))
+    }
+
+    @Test func aNewTaskCanGoAboveAnotherAndStraightOntoTheSchedule() {
+        let store = store()
+        store.clearExamples()
+        store.addTask("First", to: nil)
+        store.addTask("Third", to: nil)
+        let third = store.dayTasks[1]
+
+        store.addTask("Second", to: nil, before: third.id)
+        #expect(store.tasks(in: nil).map(\.title) == ["First", "Second", "Third"])
+
+        store.addTask("Timed", to: nil, start: 14, duration: 0.5)
+        #expect(store.scheduled.map(\.title) == ["Timed"])
+        #expect(store.scheduled[0].duration == 0.5)
+    }
+
+    @Test func tasksNeedNoProject() {
+        let file = temporaryFile()
+        let first = store(fileURL: file)
+        first.clearExamples()
+        first.addTask("On its own", to: nil)
+        #expect(first.tasks(in: nil).map(\.title) == ["On its own"])
+        #expect(first.listedTasks.map(\.title) == ["On its own"])
+        #expect(first.projectName(of: first.dayTasks[0]) == nil)
+
+        let second = store(fileURL: file)
+        #expect(second.tasks(in: nil).map(\.title) == ["On its own"])
+    }
+}
+
+@MainActor
+@Suite struct SyncTests {
+    private func store() -> DayStore {
+        let store = DayStore(
+            settings: AppSettings(defaults: UserDefaults(suiteName: UUID().uuidString)!), fileURL: nil
+        )
+        store.clearExamples()
+        return store
+    }
+
+    @Test func differenceNamesWhatChangedMovedAndWentAway() {
+        let store = store()
+        store.addTask("A", to: nil)
+        store.addTask("B", to: nil)
+        store.addTask("C", to: nil)
+        let before = store.content
+        let (a, b, c) = (before.tasks[0].id, before.tasks[1].id, before.tasks[2].id)
+
+        store.rename(b, to: "B2")
+        #expect(DayStore.Content.difference(from: before, to: store.content).saved == [b])
+
+        store.deleteTask(a)
+        let difference = DayStore.Content.difference(from: before, to: store.content)
+        // B and C moved up one place, so they are saved again with their new place.
+        #expect(Set(difference.saved) == [b, c])
+        #expect(difference.deleted == [a])
+    }
+
+    @Test func remoteChangesMergeIntoTheList() {
+        let store = store()
+        store.addTask("A", to: nil)
+        store.addTask("B", to: nil)
+        let (a, b) = (store.tasks[0], store.tasks[1])
+
+        var remote = DayStore.Remote()
+        var done = b
+        done.isDone = true
+        remote.tasks = [(done, 1), (PlanTask(projectID: nil, title: "New first", day: store.day), -1)]
+        remote.deleted = [a.id]
+        store.apply(remote)
+
+        #expect(store.tasks.map(\.title) == ["New first", "B"])
+        #expect(store.tasks[1].isDone)
+    }
+
+    @Test func remoteFocusStartsAndEndsFocus() {
+        let store = store()
+        var remote = DayStore.Remote()
+        remote.focusStart = .some(Date(timeIntervalSince1970: 100))
+        store.apply(remote)
+        #expect(store.isFocusing)
+
+        remote.focusStart = .some(nil)
+        store.apply(remote)
+        #expect(!store.isFocusing)
+
+        // No word about focus leaves it alone.
+        store.startFocus()
+        store.apply(DayStore.Remote())
+        #expect(store.isFocusing)
+    }
+
+    @Test func aPlanFromICloudReplacesTheExamples() {
+        let store = DayStore(
+            settings: AppSettings(defaults: UserDefaults(suiteName: UUID().uuidString)!), fileURL: nil
+        )
+        let fromICloud = PlanTask(projectID: nil, title: "Real task", day: store.day)
+        var remote = DayStore.Remote()
+        remote.tasks = [(fromICloud, 0)]
+        store.apply(remote)
+        store.keepOnly([fromICloud.id])
+
+        #expect(store.tasks.map(\.title) == ["Real task"])
+        #expect(store.projects.isEmpty)
+        #expect(!store.content.hasExamples)
+    }
+}

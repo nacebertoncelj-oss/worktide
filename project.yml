@@ -1,0 +1,157 @@
+name: Worktide
+options:
+  bundleIdPrefix: com.nacebertoncelj
+  deploymentTarget:
+    macOS: "15.0"
+    iOS: "18.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "3"
+    DEVELOPMENT_TEAM: WFG29JDG3Y  # Nace's team, as in Still Focused
+    CODE_SIGN_STYLE: Automatic
+
+fileGroups:
+  - project.yml
+
+packages:
+  BernaDesignSystem:
+    path: "../Berna-Design_System"
+
+targets:
+  WorktideMac:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources/Mac
+      - path: Sources/Shared
+      # The icon, shared with the phone.
+      - path: Resources/Assets.xcassets
+      # Moves the plan from before the sandbox into the app's container on first launch.
+      - path: Resources/container-migration.plist
+      # No tracking, no data collected; UserDefaults for its own settings (App Store requirement).
+      - path: Resources/PrivacyInfo.xcprivacy
+      # The Mac icon in Apple's Icon Composer format: macOS 26 puts an older icon into a grey
+      # tile (Nace, 2026-12-08). Xcode makes the icon for older macOS from it too.
+      - path: Resources/WorktideMac.icon
+        type: file
+        buildPhase: resources
+    dependencies:
+      - package: BernaDesignSystem
+    settings:
+      base:
+        PRODUCT_NAME: Worktide
+        PRODUCT_BUNDLE_IDENTIFIER: com.nacebertoncelj.worktide
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Worktide
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: WorktideMac
+        ENABLE_PREVIEWS: YES
+    entitlements:
+      path: Resources/WorktideMac.entitlements
+      properties:
+        # The Mac App Store takes only sandboxed apps; iCloud needs the network.
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.com.nacebertoncelj.worktide
+        com.apple.developer.icloud-services:
+          - CloudKit
+        com.apple.developer.aps-environment: development
+    scheme:
+      testTargets:
+        - WorktideTests
+
+  WorktidePhone:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/iPhone
+      - path: Sources/Shared
+      - path: Resources
+        excludes:
+          - "*.entitlements"
+          - container-migration.plist
+          # The Mac's icon; the phone has its own in Assets.xcassets.
+          - WorktideMac.icon
+    dependencies:
+      - package: BernaDesignSystem
+    info:
+      path: Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Worktide
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen:
+          UIImageName: LaunchLogo
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.productivity
+        # iCloud wakes the app when the Mac changes the plan.
+        UIBackgroundModes:
+          - remote-notification
+        CFBundleLocalizations:
+          - en
+    settings:
+      base:
+        PRODUCT_NAME: Worktide
+        # The same id as the Mac app: one App Store record for both.
+        PRODUCT_BUNDLE_IDENTIFIER: com.nacebertoncelj.worktide
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SCREEN_TIME"
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_PREVIEWS: YES
+    scheme:
+      testTargets:
+        - WorktidePhoneUITests
+    entitlements:
+      path: Resources/WorktidePhone.entitlements
+      properties:
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.com.nacebertoncelj.worktide
+        com.apple.developer.icloud-services:
+          - CloudKit
+        aps-environment: development
+        # Screen Time, off for the first version (see Sources/iPhone/FocusShield.swift):
+        # com.apple.developer.family-controls: true
+
+  WorktidePhoneUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: WorktidePhone
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nacebertoncelj.worktide.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: WorktidePhone
+
+  WorktideTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: WorktideMac
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nacebertoncelj.worktide.tests
+        GENERATE_INFOPLIST_FILE: YES
+        # The app is named Worktide, not after its target.
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Worktide.app/Contents/MacOS/Worktide"
+        BUNDLE_LOADER: "$(TEST_HOST)"
