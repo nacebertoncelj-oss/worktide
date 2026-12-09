@@ -90,3 +90,20 @@ planner,daily planner,tasks,to do,focus,schedule,projects,time blocking,day,orb,
 
 - Cena (predlog: brezplačno za prvo različico) in države.
 - Telefonska številka za App Review.
+
+## Napisi na slikah (Nace, 2026-12-09)
+
+| Slika | Naslov | Podnapis |
+|---|---|---|
+| iPhone 01 | Your new desk buddy. | It doesn't talk, but it remembers everything you have to do today. |
+| iPhone 02 | No more "wait, what was I doing?" | One look tells you what you're on and what comes after. |
+| iPhone 03 | Shh. You're focusing. | The app goes quiet too. You can still tick things off. |
+| iPhone 04 | Two screens, one brain. | Tick it on the phone, it's gone on the Mac. iCloud does the running around. |
+| iPhone 05 | Feed the orb. | It eats finished tasks. Five of them and it turns into a sun. |
+| iPhone 06 | Tick, swipe, move on. | Swipe right for tomorrow, left to delete, hold to move. |
+| Mac 01 | Big screen plans. Small screen reminds. | A good team. Neither of them takes breaks. |
+| Mac 02 | Always in sync. | Your own iCloud keeps the Mac and the iPhone the same. |
+| Mac 03 | Tetris, but for your day. | Drag tasks into place until it all fits. (Tveganje: tuja blagovna znamka.) |
+| Mac 04 | Do not disturb, times two. | Start focus on one, and the other joins in. |
+
+Slike: `docs/app-store/iphone-6.3/` (1206 × 2622, to zahteva App Store Connect), `iphone-6.9/` (1320 × 2868), `mac/` (2880 × 1800).
