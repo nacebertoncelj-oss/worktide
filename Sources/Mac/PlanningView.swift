@@ -20,6 +20,8 @@ struct PlanningView: View {
     /// Which way the columns slide when another day comes in: +1 from the right (a later day),
     /// −1 from the left, 0 only a fade.
     @State private var slide: CGFloat = 0
+    /// The challenge that ends focus is open.
+    @State private var isEndingFocus = false
 
     var body: some View {
         Group {
@@ -36,6 +38,9 @@ struct PlanningView: View {
         .overlay {
             if store.adding == .project {
                 NewProjectPopup().transition(BernaTransition.fade)
+            }
+            if isEndingFocus {
+                ChallengePopup(isShown: $isEndingFocus).transition(BernaTransition.fade)
             }
         }
         // Worktide's own right-click menu, above everything in the window.
@@ -96,7 +101,8 @@ struct PlanningView: View {
         // click elsewhere), the New project popup and a menu close, and the undo steps from
         // before focus go: in focus nothing is edited, also not by ⌘Z.
         .onChange(of: store.isFocusing) { _, isFocusing in
-            guard isFocusing else { return }
+            // Focus ended on the phone: the challenge is not needed any more.
+            guard isFocusing else { isEndingFocus = false; return }
             NSApp.keyWindow?.makeFirstResponder(nil)
             if store.adding == .project { store.adding = nil }
             menu.shown = nil
@@ -109,7 +115,7 @@ struct PlanningView: View {
     /// The orb band over the two columns.
     private var content: some View {
         VStack(spacing: BernaSpacing.xxl) {
-            FocusBand()
+            FocusBand { withAnimation(BernaMotion.standard) { isEndingFocus = true } }
             columnsLayout {
                 TasksColumn(scrolls: !isNarrow)
                     .frame(width: isNarrow ? nil : tasksWidth)

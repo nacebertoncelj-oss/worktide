@@ -5,6 +5,8 @@ import SwiftUI
 enum WorktideMetrics {
     /// The width of a popup over the window, such as New project.
     static let popupWidth = BernaSize.controlLarge * 6
+    /// The square board of the challenge that ends focus, as wide as the popup's content.
+    static let challengeBoard = popupWidth - 2 * BernaSpacing.lg
     /// The orb in the band at the top: the calm orb keeps its size, focus needs the room to grow.
     static let orb = BernaSize.controlLarge * 2.4 * OrbView.focusGrowth
     /// The room the orb takes in the band's height: its points fill only about 0.6 of its square,

@@ -5,6 +5,8 @@ import SwiftUI
 /// Nace, 2026-11-15; it was black before).
 struct FocusBand: View {
     @EnvironmentObject private var store: DayStore
+    /// "End focus" asks for the challenge first (Nace, 2026-12-09: a harder exit on both).
+    let onEndFocus: () -> Void
 
     var body: some View {
         HStack(spacing: BernaSpacing.lg) {
@@ -39,7 +41,7 @@ struct FocusBand: View {
 
             // Focus is one state for the Mac and the phone.
             Button(store.isFocusing ? "End focus" : "Start focus") {
-                if store.isFocusing { store.endFocus() } else { store.startFocus() }
+                if store.isFocusing { onEndFocus() } else { store.startFocus() }
             }
             .buttonStyle(.berna(store.isFocusing ? .secondary : .primary, size: .small))
         }
@@ -48,5 +50,36 @@ struct FocusBand: View {
         .padding(.vertical, BernaSpacing.sm)
         .background { BernaGlassSurface() }
         .environment(\.colorScheme, .dark)
+    }
+}
+
+/// The challenge that ends focus, as a popup over the window like New project. Esc, "Keep
+/// focusing" or a click on the dimmed window closes it, and focus goes on.
+struct ChallengePopup: View {
+    @EnvironmentObject private var store: DayStore
+    @Binding var isShown: Bool
+
+    var body: some View {
+        ZStack {
+            BernaColor.scrim
+                .ignoresSafeArea()
+                .onTapGesture(perform: close)
+
+            ChallengeView(onComplete: endFocus, onCancel: close)
+                .padding(BernaSpacing.lg)
+                .frame(width: WorktideMetrics.popupWidth)
+                // Solid under the glass edge: the popup stands above the dimmed window.
+                .background { BernaGlassSurface() }
+                .background(BernaColor.backgroundGrouped, in: RoundedRectangle(cornerRadius: BernaRadius.xxl, style: .continuous))
+        }
+    }
+
+    private func close() {
+        withAnimation(BernaMotion.standard) { isShown = false }
+    }
+
+    private func endFocus() {
+        close()
+        store.endFocus()
     }
 }
