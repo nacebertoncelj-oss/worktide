@@ -111,7 +111,6 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.nacebertoncelj.worktide
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        # SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SCREEN_TIME"
         GENERATE_INFOPLIST_FILE: NO
         ENABLE_PREVIEWS: YES
     scheme:
@@ -125,8 +124,8 @@ targets:
         com.apple.developer.icloud-services:
           - CloudKit
         aps-environment: development
-        # Screen Time, off for the first version (see Sources/iPhone/FocusShield.swift):
-        # com.apple.developer.family-controls: true
+        # Screen Time, locks the chosen apps in focus (v2; see Sources/iPhone/FocusShield.swift).
+        com.apple.developer.family-controls: true
 
   WorktidePhoneUITests:
     type: bundle.ui-testing

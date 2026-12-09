@@ -26,6 +26,8 @@ struct WorktidePhoneApp: App {
         _store = StateObject(wrappedValue: store)
         sync = CloudSync.make(for: store)
         store.sync = sync
+        // UI tests only: the challenge cannot be drawn from a test, so a test ends focus this way.
+        if CommandLine.arguments.contains("-endFocus") { store.endFocus() }
     }
 
     var body: some Scene {

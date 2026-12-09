@@ -1,22 +1,30 @@
 import BernaDesignSystem
-import SwiftUI
-
-// Locking apps in focus (Screen Time) is built but switched off for the first App Store version:
-// Apple has to approve Family Controls for distribution first (Nace, 2026-11-13). To switch it
-// on, set SCREEN_TIME and the family-controls entitlement in project.yml (both are there,
-// commented out).
-
-#if SCREEN_TIME
 import FamilyControls
 import ManagedSettings
+import SwiftUI
 
-/// Locks the chosen apps while focus is on, through Screen Time. Which apps is chosen once, in
-/// the system's own picker, and kept on this phone.
+// Locking apps in focus (Screen Time), on since v2. Family Controls works with development
+// signing; TestFlight and the App Store need Apple's approval of the Distribution entitlement.
+
+/// Locks the chosen apps while focus is on, through Screen Time. Which apps is chosen in the
+/// system's own picker and kept on this phone (the tokens belong to this device, not synced).
 @MainActor
 final class FocusShield: ObservableObject {
     /// The apps, categories and websites to lock.
     @Published var selection: FamilyActivitySelection {
         didSet { defaults.set(try? JSONEncoder().encode(selection), forKey: "focusSelection") }
+    }
+    /// Screen Time access, also when it changes in iOS Settings.
+    @Published private(set) var status = AuthorizationCenter.shared.authorizationStatus
+    /// The system picker is open.
+    @Published var isChoosingApps = false
+    /// Focus starts once the picker closes: the first "Start focus" (spec 1.4).
+    var startsFocusAfterChoosing = false
+    /// The first "Start focus" has asked for access and apps, whatever the answer: it is asked
+    /// once per phone, then the lock button is the way back.
+    var hasAskedForApps: Bool {
+        get { defaults.bool(forKey: "hasAskedForApps") }
+        set { defaults.set(newValue, forKey: "hasAskedForApps") }
     }
 
     private let managed = ManagedSettingsStore()
@@ -25,23 +33,30 @@ final class FocusShield: ObservableObject {
     init() {
         selection = defaults.data(forKey: "focusSelection")
             .flatMap { try? JSONDecoder().decode(FamilyActivitySelection.self, from: $0) } ?? FamilyActivitySelection()
+        AuthorizationCenter.shared.$authorizationStatus.receive(on: RunLoop.main).assign(to: &$status)
     }
 
-    var hasSelection: Bool {
-        !(selection.applicationTokens.isEmpty && selection.categoryTokens.isEmpty && selection.webDomainTokens.isEmpty)
+    /// How many apps, categories and websites are chosen.
+    var chosenCount: Int {
+        selection.applicationTokens.count + selection.categoryTokens.count + selection.webDomainTokens.count
     }
 
-    /// Asks for Screen Time access if the app does not have it yet. `false` when it was refused.
+    /// Focus will lock something: access is approved and something is chosen.
+    var willLock: Bool { status == .approved && chosenCount > 0 }
+
+    /// Asks for Screen Time access if the app does not have it yet. `false` when it was refused
+    /// (or cannot be given, as in the simulator).
     func authorize() async -> Bool {
         let center = AuthorizationCenter.shared
         if center.authorizationStatus == .approved { return true }
         try? await center.requestAuthorization(for: .individual)
-        return center.authorizationStatus == .approved
+        status = center.authorizationStatus
+        return status == .approved
     }
 
     /// Locks the chosen apps, or with `false` unlocks everything.
     func setLocked(_ isLocked: Bool) {
-        guard isLocked, AuthorizationCenter.shared.authorizationStatus == .approved else {
+        guard isLocked, status == .approved else {
             managed.clearAllSettings()
             return
         }
@@ -52,6 +67,7 @@ final class FocusShield: ObservableObject {
 }
 
 /// On the root view: the lock follows the focus state, so it also works when the Mac starts focus.
+/// The system picker lives here, for both the lock button and the first "Start focus".
 struct FocusLock: ViewModifier {
     @EnvironmentObject private var store: DayStore
     @StateObject private var shield = FocusShield()
@@ -63,49 +79,68 @@ struct FocusLock: ViewModifier {
                 shield.setLocked(isFocusing)
             }
             .onChange(of: shield.selection) { shield.setLocked(store.isFocusing) }
+            .onChange(of: shield.status) { shield.setLocked(store.isFocusing) }
+            .familyActivityPicker(
+                headerText: "Choose apps to lock in focus",
+                footerText: "They stay locked until you end focus, also when focus starts on your Mac.",
+                isPresented: $shield.isChoosingApps,
+                selection: $shield.selection
+            )
+            .onChange(of: shield.isChoosingApps) { _, isChoosing in
+                guard !isChoosing else { return }
+                shield.hasAskedForApps = true
+                guard shield.startsFocusAfterChoosing else { return }
+                shield.startsFocusAfterChoosing = false
+                withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : BernaMotion.standard) { store.startFocus() }
+            }
     }
 }
 
-/// "Start focus" / "End focus", and beside it the choice of apps to lock. The first start asks
-/// for Screen Time access and which apps to lock; focus starts either way.
+/// "Start focus" / "End focus". The first start on this phone asks for Screen Time access and
+/// which apps to lock; focus starts whatever the answer. "End focus" goes through the challenge.
 struct FocusBar: View {
     @EnvironmentObject private var store: DayStore
     @EnvironmentObject private var shield: FocusShield
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isChoosingApps = false
-    /// Focus starts once the apps to lock are chosen.
-    @State private var startsFocusAfterChoosing = false
+    @State private var isChallenging = false
 
     var body: some View {
-        HStack(spacing: BernaSpacing.sm) {
-            Button(store.isFocusing ? "End focus" : "Start focus") {
-                if store.isFocusing { setFocus(false) } else { startFocus() }
-            }
-            .buttonStyle(.berna(store.isFocusing ? .ghost : .primary))
-
-            if !store.isFocusing {
-                BernaIconButton(systemImage: "lock.app.dashed", label: "Apps to lock in focus", variant: .plain) {
-                    Task { if await shield.authorize() { isChoosingApps = true } }
-                }
-            }
+        Button(store.isFocusing ? "End focus" : "Start focus") {
+            if store.isFocusing { isChallenging = true } else { startFocus() }
         }
-        .familyActivityPicker(isPresented: $isChoosingApps, selection: $shield.selection)
-        .onChange(of: isChoosingApps) { _, isChoosing in
-            guard !isChoosing, startsFocusAfterChoosing else { return }
-            startsFocusAfterChoosing = false
-            setFocus(true)
+        .buttonStyle(.berna(store.isFocusing ? .ghost : .primary))
+        .fullScreenCover(isPresented: $isChallenging) {
+            ChallengeView(onComplete: endFocus, onCancel: { isChallenging = false })
+                .preferredColorScheme(.dark)
+        }
+        // Focus ended on the Mac: the challenge closes by itself.
+        .onChange(of: store.isFocusing) { _, isFocusing in
+            if !isFocusing { isChallenging = false }
         }
     }
 
     private func startFocus() {
+        guard !shield.hasAskedForApps else {
+            setFocus(true)
+            return
+        }
         Task {
-            if await shield.authorize(), !shield.hasSelection {
-                startsFocusAfterChoosing = true
-                isChoosingApps = true
+            if await shield.authorize(), shield.chosenCount == 0 {
+                shield.startsFocusAfterChoosing = true
+                shield.isChoosingApps = true
             } else {
+                shield.hasAskedForApps = true
                 setFocus(true)
             }
         }
+    }
+
+    private func endFocus() {
+        // With Reduce Motion the cover goes without sliding.
+        var transaction = Transaction()
+        transaction.disablesAnimations = reduceMotion
+        withTransaction(transaction) { isChallenging = false }
+        setFocus(false)
     }
 
     private func setFocus(_ isOn: Bool) {
@@ -115,26 +150,38 @@ struct FocusBar: View {
     }
 }
 
-#else
-
-/// Without Screen Time there is nothing to lock.
-struct FocusLock: ViewModifier {
-    func body(content: Content) -> some View { content }
-}
-
-/// "Start focus" / "End focus".
-struct FocusBar: View {
-    @EnvironmentObject private var store: DayStore
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+/// The lock at the bottom left, the one place to choose the apps that lock in focus (spec 1).
+struct LockButton: View {
+    @EnvironmentObject private var shield: FocusShield
+    @State private var isRefusedAlertShown = false
 
     var body: some View {
-        Button(store.isFocusing ? "End focus" : "Start focus") {
-            withAnimation(reduceMotion ? nil : BernaMotion.standard) {
-                if store.isFocusing { store.endFocus() } else { store.startFocus() }
-            }
+        Button {
+            if shield.status == .denied { isRefusedAlertShown = true } else { askAndChoose() }
+        } label: {
+            Image(systemName: shield.willLock ? "lock" : "lock.open")
+                .font(BernaFont.headline)
+                .foregroundStyle(BernaColor.textSecondary)
+                .frame(width: BernaSize.controlMedium, height: BernaSize.controlMedium)
+                .bernaFloating(in: Circle(), interactive: true)
         }
-        .buttonStyle(.berna(store.isFocusing ? .ghost : .primary))
+        .buttonStyle(.plain)
+        .accessibilityLabel("Locked apps")
+        .accessibilityValue(value)
+        .alert("Screen Time is off", isPresented: $isRefusedAlertShown) {
+            Button("Try Again", action: askAndChoose)
+            Button("Not Now", role: .cancel) {}
+        } message: {
+            Text("To lock apps in focus, allow Worktide in Settings → Screen Time.")
+        }
+    }
+
+    private var value: String {
+        if shield.status == .denied { return "Screen Time is off" }
+        return shield.chosenCount == 0 ? "None chosen" : "\(shield.chosenCount) chosen"
+    }
+
+    private func askAndChoose() {
+        Task { if await shield.authorize() { shield.isChoosingApps = true } }
     }
 }
-
-#endif

@@ -168,6 +168,9 @@ struct TodayView: View {
     @StateObject private var list = TodayList()
     /// The keyboard is up.
     @State private var isTyping = false
+    @EnvironmentObject private var shield: FocusShield
+    /// "Apps you chose stay locked until you end focus." is shown; a new id each time focus starts.
+    @State private var lockBanner: UUID?
 
     var body: some View {
         ScrollViewReader { scroll in
@@ -193,8 +196,16 @@ struct TodayView: View {
         // when the keyboard is closed by hand; a field stays until then. The list is only ticked
         // off now.
         .onChange(of: store.isFocusing) { _, isFocusing in
-            guard isFocusing else { return }
+            guard isFocusing else {
+                lockBanner = nil
+                return
+            }
             endTyping()
+            if shield.willLock { showLockBanner() }
+        }
+        // One message at a time: "Undo" takes the banner's place.
+        .onChange(of: list.undo) { _, undo in
+            if undo != nil { withAnimation(bannerMotion) { lockBanner = nil } }
         }
         // A dragged task gone meanwhile (deleted on the Mac): the drag ends, so the list does not
         // stay locked under a lifted task.
@@ -376,6 +387,10 @@ struct TodayView: View {
         .overlay {
             // After a tick or a delete, "Undo" takes the focus button's place for a few seconds.
             VStack(spacing: BernaSpacing.sm) {
+                if lockBanner != nil {
+                    LockBanner { withAnimation(bannerMotion) { lockBanner = nil } }
+                        .transition(reduceMotion ? BernaTransition.fade : BernaTransition.pop)
+                }
                 if let offer = list.undo {
                     UndoBar(message: offer.message) {
                         withAnimation(reduceMotion ? nil : BernaMotion.standard) {
@@ -393,6 +408,16 @@ struct TodayView: View {
                 .padding(.bottom, BernaSpacing.sm)
                 .frame(maxHeight: .infinity, alignment: .bottom)
                 .ignoresSafeArea(.keyboard, edges: .bottom)
+        }
+        // The lock at the bottom left, mirroring the "+": the one place to choose the apps that
+        // lock in focus (v2 spec). Not in focus: apps are not unlocked by editing the list.
+        .overlay(alignment: .bottomLeading) {
+            if !isTyping, !store.isFocusing {
+                LockButton()
+                    .padding(.horizontal, BernaSpacing.lg)
+                    .padding(.bottom, BernaSpacing.sm)
+                    .transition(BernaTransition.pop.animation(controlsMotion))
+            }
         }
         // The "+" for a new task on its own or a new project, at the bottom right; not in focus or
         // while typing.
@@ -430,6 +455,21 @@ struct TodayView: View {
         // Into focus and out, as a sequence (Nace, 2026-12-08; Berna "Mode change: a sequence"),
         // also when the Mac starts focus.
         .animation(reduceMotion ? nil : BernaMotion.calm, value: store.isFocusing)
+    }
+
+    private var bannerMotion: Animation? { reduceMotion ? nil : BernaMotion.standard }
+
+    /// Once focus has settled, says that the chosen apps are locked, for as long as "Undo" stays.
+    private func showLockBanner() {
+        let id = UUID()
+        Task {
+            if !reduceMotion { try? await Task.sleep(for: .seconds(PhoneMetrics.bannerDelay)) }
+            guard store.isFocusing, list.undo == nil else { return }
+            withAnimation(bannerMotion) { lockBanner = id }
+            AccessibilityNotification.Announcement(LockBanner.text).post()
+            try? await Task.sleep(for: UIAccessibility.isVoiceOverRunning ? PhoneMetrics.undoTime * 3 : PhoneMetrics.undoTime)
+            if lockBanner == id { withAnimation(bannerMotion) { lockBanner = nil } }
+        }
     }
 
     private var controlsMotion: Animation? {
@@ -1199,6 +1239,8 @@ private enum PhoneMetrics {
     static let band = orb - listFade - BernaSpacing.lg
     /// How long "Undo" stays after a tick or a delete.
     static let undoTime = Duration.seconds(4)
+    /// The lock banner waits for the focus sequence to settle (`BernaMotion.calm`, 0.6 s).
+    static let bannerDelay = BernaMotion.standardDuration * 2
     /// How long the list's fade is at the top and bottom edges.
     static let listFade = BernaSpacing.huge
     /// The tick box, one size in and out of focus.
@@ -1232,6 +1274,24 @@ private struct UndoBar: View {
         .padding(.vertical, BernaSpacing.xs)
         .frame(minHeight: BernaSize.controlMedium)
         .bernaFloating(in: Capsule())
+    }
+}
+
+/// At focus start, when apps lock: UndoBar's capsule without an action, above "End focus".
+private struct LockBanner: View {
+    static let text = "Apps you chose stay locked until you end focus."
+    let onTap: () -> Void
+
+    var body: some View {
+        Text(Self.text)
+            .font(BernaFont.subheadline)
+            .foregroundStyle(BernaColor.textSecondary)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, BernaSpacing.xl)
+            .padding(.vertical, BernaSpacing.xs)
+            .frame(minHeight: BernaSize.controlMedium)
+            .bernaFloating(in: Capsule())
+            .onTapGesture(perform: onTap)
     }
 }
 
