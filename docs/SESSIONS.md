@@ -9,6 +9,7 @@
 - Gumb s ključavnico: cel krog je tarča (44 × 44, preverjeno v UI testu); če vprašanje za dostop pade z napako, se pokaže isto opozorilo »Screen Time is off«.
 - `-endFocus` samo v Debug (`#if DEBUG`).
 - Mac izziv: »Keep focusing« prvi za VoiceOver, popup ima lastnost `isModal`.
+- Če se izbirnik ob prvem »Start focus« zapre, ker je fokus začel Mac, se `hasAskedForApps` ne nastavi: naslednji »Start focus« vpraša znova.
 - Testi: Mac 52/52 ✓ (nova: vsaka sprememba fokusa sporočena, tudi z druge naprave; pravilo svežega fokusa).
 
 ## 2026-12-09 (16) — v2: zaklepanje aplikacij, izziv za konec fokusa (veja `v2`)

@@ -93,6 +93,12 @@ struct FocusLock: ViewModifier {
             )
             .onChange(of: shield.isChoosingApps) { _, isChoosing in
                 guard !isChoosing else { return }
+                // Closed because focus started (from the Mac): the ask did not finish, so the
+                // next "Start focus" asks again.
+                guard !store.isFocusing else {
+                    shield.startsFocusAfterChoosing = false
+                    return
+                }
                 shield.hasAskedForApps = true
                 guard shield.startsFocusAfterChoosing else { return }
                 shield.startsFocusAfterChoosing = false
