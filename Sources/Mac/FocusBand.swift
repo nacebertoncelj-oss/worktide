@@ -71,6 +71,9 @@ struct ChallengePopup: View {
                 // Solid under the glass edge: the popup stands above the dimmed window.
                 .background { BernaGlassSurface() }
                 .background(BernaColor.backgroundGrouped, in: RoundedRectangle(cornerRadius: BernaRadius.xxl, style: .continuous))
+                // VoiceOver stays in the popup, not in the dimmed window behind it.
+                .accessibilityElement(children: .contain)
+                .accessibilityAddTraits(.isModal)
         }
     }
 

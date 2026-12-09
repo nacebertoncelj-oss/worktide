@@ -59,6 +59,8 @@ struct ChallengeView: View {
                 Button("Keep focusing", action: onCancel)
                     .buttonStyle(.berna(.ghost, size: .compact))
                     .keyboardShortcut(.cancelAction)
+                    // First for VoiceOver, as the phone's close button is (spec 3).
+                    .accessibilitySortPriority(1)
             }
         }
         #endif
