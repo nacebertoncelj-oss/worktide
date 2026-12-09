@@ -201,7 +201,8 @@ struct TodayView: View {
                 return
             }
             endTyping()
-            if shield.willLock { showLockBanner() }
+            // Only for focus that begins now, not one already on at launch or from the first fetch.
+            if shield.willLock, store.focusIsFresh() { showLockBanner() }
         }
         // One message at a time: "Undo" takes the banner's place.
         .onChange(of: list.undo) { _, undo in

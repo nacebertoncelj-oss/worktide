@@ -54,37 +54,42 @@ final class FocusShield: ObservableObject {
         return status == .approved
     }
 
-    /// Locks the chosen apps, or with `false` unlocks everything.
+    /// Focus started or ended, here or on the other device: the lock follows, and a picker still
+    /// open closes, so the apps cannot be changed in focus.
+    func focusChanged(_ isFocusing: Bool) {
+        setLocked(isFocusing)
+        if isFocusing { isChoosingApps = false }
+    }
+
+    /// Locks the chosen apps, or with `false` unlocks everything. In focus nothing is cleared when
+    /// access does not read as approved (it can, briefly, at launch): the lock already set stays.
     func setLocked(_ isLocked: Bool) {
-        guard isLocked, status == .approved else {
+        guard isLocked else {
             managed.clearAllSettings()
             return
         }
+        guard status == .approved else { return }
         managed.shield.applications = selection.applicationTokens.isEmpty ? nil : selection.applicationTokens
         managed.shield.applicationCategories = selection.categoryTokens.isEmpty ? nil : .specific(selection.categoryTokens)
         managed.shield.webDomains = selection.webDomainTokens.isEmpty ? nil : selection.webDomainTokens
     }
 }
 
-/// On the root view: the lock follows the focus state, so it also works when the Mac starts focus.
-/// The system picker lives here, for both the lock button and the first "Start focus".
+/// On the root view: the system picker, for both the lock button and the first "Start focus".
+/// The lock itself follows the store (`WorktidePhoneApp`), not this view.
 struct FocusLock: ViewModifier {
     @EnvironmentObject private var store: DayStore
-    @StateObject private var shield = FocusShield()
+    @EnvironmentObject private var shield: FocusShield
 
     func body(content: Content) -> some View {
         content
-            .environmentObject(shield)
-            .onChange(of: store.isFocusing, initial: true) { _, isFocusing in
-                shield.setLocked(isFocusing)
-            }
-            .onChange(of: shield.selection) { shield.setLocked(store.isFocusing) }
             .onChange(of: shield.status) { shield.setLocked(store.isFocusing) }
             .familyActivityPicker(
                 headerText: "Choose apps to lock in focus",
-                footerText: "They stay locked until you end focus, also when focus starts on your Mac.",
+                footerText: "They stay locked until you end focus.",
                 isPresented: $shield.isChoosingApps,
-                selection: $shield.selection
+                // In focus the choice is kept as it was: apps are not unlocked by editing the list.
+                selection: Binding { shield.selection } set: { if !store.isFocusing { shield.selection = $0 } }
             )
             .onChange(of: shield.isChoosingApps) { _, isChoosing in
                 guard !isChoosing else { return }
@@ -164,6 +169,7 @@ struct LockButton: View {
                 .foregroundStyle(BernaColor.textSecondary)
                 .frame(width: BernaSize.controlMedium, height: BernaSize.controlMedium)
                 .bernaFloating(in: Circle(), interactive: true)
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Locked apps")
@@ -182,6 +188,13 @@ struct LockButton: View {
     }
 
     private func askAndChoose() {
-        Task { if await shield.authorize() { shield.isChoosingApps = true } }
+        Task {
+            if await shield.authorize() {
+                shield.isChoosingApps = true
+            } else if shield.status != .denied {
+                // Asking failed without an answer (an error): the same way to Settings.
+                isRefusedAlertShown = true
+            }
+        }
     }
 }

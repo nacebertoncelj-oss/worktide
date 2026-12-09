@@ -389,6 +389,30 @@ struct DayStoreTests {
         #expect(store.isFocusing)
     }
 
+    @Test func everyFocusChangeIsToldAlsoFromTheOtherDevice() {
+        let store = store()
+        var told: [Bool] = []
+        store.onFocusChange = { told.append($0) }
+        store.startFocus()
+        store.endFocus()
+        var remote = DayStore.Remote()
+        remote.focusStart = .some(Date(timeIntervalSince1970: 100))
+        store.apply(remote)
+        remote.focusStart = .some(nil)
+        store.apply(remote)
+        #expect(told == [true, false, true, false])
+    }
+
+    @Test func onlyAFocusStartedMomentsAgoIsFresh() {
+        let store = store()
+        let start = Date(timeIntervalSince1970: 1_000)
+        #expect(!store.focusIsFresh(at: start))
+        store.startFocus(now: start)
+        #expect(store.focusIsFresh(at: start.addingTimeInterval(5)))
+        // Focus already on for hours, as from a launch or the first fetch.
+        #expect(!store.focusIsFresh(at: start.addingTimeInterval(3 * 3600)))
+    }
+
     @Test func aPlanFromICloudReplacesTheExamples() {
         let store = DayStore(
             settings: AppSettings(defaults: UserDefaults(suiteName: UUID().uuidString)!), fileURL: nil

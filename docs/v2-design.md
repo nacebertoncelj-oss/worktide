@@ -38,7 +38,7 @@ button as its own bottom-left overlay, so "Start focus" is centred again.
 `.familyActivityPicker(headerText:footerText:isPresented:selection:)`, the system sheet:
 
 - Header: **"Choose apps to lock in focus"**
-- Footer: **"They stay locked until you end focus, also when focus starts on your Mac."**
+- Footer: **"They stay locked until you end focus."**
 
 The picker itself is the screen; the choice saves when it closes (current `FocusShield`
 behaviour, kept in `UserDefaults` on this phone, not synced: tokens are device-specific).
@@ -186,7 +186,7 @@ because the numbers are in random places and have to be found.
 |---|---|
 | Lock button (VoiceOver) | "Locked apps" · "3 chosen" / "None chosen" / "Screen Time is off" |
 | Picker header | "Choose apps to lock in focus" |
-| Picker footer | "They stay locked until you end focus, also when focus starts on your Mac." |
+| Picker footer | "They stay locked until you end focus." |
 | Refused alert | "Screen Time is off" / "To lock apps in focus, allow Worktide in Settings → Screen Time." / "Try Again" · "Not Now" |
 | Banner | "Apps you chose stay locked until you end focus." |
 | Challenge heading | "Connect 1 to 6" |

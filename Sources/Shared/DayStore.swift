@@ -24,8 +24,14 @@ final class DayStore: ObservableObject {
     @Published private(set) var day: Date
     /// When focus was started; `nil` outside focus. Not part of `content`, so undo leaves it alone.
     @Published private(set) var focusStart: Date? {
-        didSet { settings.defaults.set(focusStart, forKey: "focusStart") }
+        didSet {
+            settings.defaults.set(focusStart, forKey: "focusStart")
+            onFocusChange?(isFocusing)
+        }
     }
+    /// Told of every change of focus, here or from the other device, also with no view on screen:
+    /// the phone's app lock follows it.
+    var onFocusChange: ((Bool) -> Void)?
 
     /// What arrived from the other device.
     struct Remote {
@@ -301,6 +307,16 @@ final class DayStore: ObservableObject {
     // MARK: Focus
 
     var isFocusing: Bool { focusStart != nil }
+
+    /// Focus started moments ago, not long before: so the phone tells of locked apps when focus
+    /// begins, not for a focus that was already on (at launch, or from the first fetch).
+    func focusIsFresh(at now: Date = .now) -> Bool {
+        guard let focusStart else { return false }
+        return now.timeIntervalSince(focusStart) < Self.freshFocus
+    }
+
+    /// Long enough for a start on the other device to arrive by push.
+    static let freshFocus: TimeInterval = 60
 
     func startFocus(now: Date = .now) {
         guard !isFocusing else { return }

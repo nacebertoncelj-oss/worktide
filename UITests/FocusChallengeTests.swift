@@ -11,6 +11,11 @@ final class FocusChallengeTests: XCTestCase {
         let start = app.buttons["Start focus"]
         XCTAssertTrue(start.waitForExistence(timeout: 15))
         sleep(3)   // the launch animation
+        // The lock button is the whole circle, a full tap target.
+        let lock = app.buttons["Locked apps"]
+        XCTAssertTrue(lock.exists)
+        XCTAssertGreaterThanOrEqual(lock.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(lock.frame.height, 44)
         start.tap()
         // The system's Screen Time prompt, only on the first start after installing.
         let dontAllow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons
