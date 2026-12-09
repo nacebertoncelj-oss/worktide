@@ -1,5 +1,16 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-09 (17) — v2: popravki po QA
+
+- Zaklep sledi fokusu iz `DayStore` (`onFocusChange`), tudi ko iCloud spremeni fokus, medtem ko aplikacija živi v ozadju, in ob vrnitvi aplikacije v ospredje; prej samo, dokler je bil pogled na zaslonu. Ugasnjene aplikacije ni mogoče zbuditi.
+- V fokusu se ščit ne pobriše, če dostop za hip ni »approved« (ob zagonu); pobriše se samo ob koncu fokusa.
+- Izbirnik se ob začetku fokusa zapre; spremembe izbire v fokusu se ne upoštevajo. Noga izbirnika je zdaj »They stay locked until you end focus.« (obljuba o Macu odstranjena, tudi v specifikaciji).
+- Pasica samo za fokus, ki se je začel pred manj kot 60 s (`DayStore.focusIsFresh`), ne za fokus, ki je bil prižgan že ob zagonu ali pride s prvim prenosom.
+- Gumb s ključavnico: cel krog je tarča (44 × 44, preverjeno v UI testu); če vprašanje za dostop pade z napako, se pokaže isto opozorilo »Screen Time is off«.
+- `-endFocus` samo v Debug (`#if DEBUG`).
+- Mac izziv: »Keep focusing« prvi za VoiceOver, popup ima lastnost `isModal`.
+- Testi: Mac 52/52 ✓ (nova: vsaka sprememba fokusa sporočena, tudi z druge naprave; pravilo svežega fokusa).
+
 ## 2026-12-09 (16) — v2: zaklepanje aplikacij, izziv za konec fokusa (veja `v2`)
 
 - Po `docs/v2-design.md`. Zaklepanje vklopljeno: entitlement `com.apple.developer.family-controls` v telefonu; zastavica `SCREEN_TIME` in prazne veje `#else` odstranjene (ena pot kode).
