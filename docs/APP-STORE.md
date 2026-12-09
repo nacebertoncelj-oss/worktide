@@ -103,7 +103,7 @@ planner,daily planner,tasks,to do,focus,schedule,projects,time blocking,day,orb,
 | iPhone 06 | Tick, swipe, move on. | Swipe right for tomorrow, left to delete, hold to move. |
 | Mac 01 | Big screen plans. Small screen reminds. | A good team. Neither of them takes breaks. |
 | Mac 02 | Always in sync. | Your own iCloud keeps the Mac and the iPhone the same. |
-| Mac 03 | Tetris, but for your day. | Drag tasks into place until it all fits. (Tveganje: tuja blagovna znamka.) |
+| Mac 03 | Puzzle pieces, but it's your day. | Drag tasks into place until it all fits. |
 | Mac 04 | Do not disturb, times two. | Start focus on one, and the other joins in. |
 
 Slike: `docs/app-store/iphone-6.3/` (1206 × 2622, to zahteva App Store Connect), `iphone-6.9/` (1320 × 2868), `mac/` (2880 × 1800).
