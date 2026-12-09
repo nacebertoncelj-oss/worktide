@@ -1,5 +1,15 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-09 (16) — v2: zaklepanje aplikacij, izziv za konec fokusa (veja `v2`)
+
+- Po `docs/v2-design.md`. Zaklepanje vklopljeno: entitlement `com.apple.developer.family-controls` v telefonu; zastavica `SCREEN_TIME` in prazne veje `#else` odstranjene (ena pot kode).
+- Telefon: gumb s ključavnico spodaj levo (`lock` / `lock.open`, VoiceOver »Locked apps« · »3 chosen« / »None chosen« / »Screen Time is off«), sistemski izbirnik z besedili iz specifikacije, opozorilo »Screen Time is off« s »Try Again« / »Not Now«. Prvi »Start focus« enkrat vpraša (`hasAskedForApps`), zavrnitev takoj začne fokus. Pasica »Apps you chose stay locked until you end focus.« nad »End focus«, ko se res kaj zaklene.
+- Izziv »Connect 1 to 6« prenesen iz Still Focused v `Sources/Shared/Challenge/` (Still Focused nespremenjen): telefon cel zaslon, Mac popup kot New project (Esc, »Keep focusing«, klik na zatemnitev). VoiceOver: krogi so gumbi po vrsti, napovedi »2 of 6«, »Wrong number. Start again from 1.«, »Focus ended.«; Reduce Motion brez animacij. Če fokus konča druga naprava, se izziv zapre sam.
+- Testi: Mac 50/50 ✓ (nova testa za postavitev na Macovi plošči in ponovni začetek po napaki). UI test `FocusChallengeTests` ✓ (Start focus → zavrne Screen Time → End focus → izziv → »Keep focusing« → fokus ostane). Za čiščenje po testu zagonski argument `-endFocus` (samo za UI teste: poteze skozi šest točk test ne zna narisati).
+- Trije starejši UI testi (`AddTaskKeyboardTests` ×2, `ScrollTests`) padejo tudi brez sprememb (preverjeno na zadnjem commitu): iščejo gumb »Add task to…«, ki ga od postavitve H2 (2026-12-08) ni več. Niso popravljeni.
+- Simulator iPhone 17 Pro s prijavo v iCloud ima iz razvojnega vsebnika star fokus (185 h), ki se vrača; UI testi zdaj tečejo na novem simulatorju »Worktide UITest« brez iCloud.
+- Nameščeno na Nacetov iPhone (razvojni podpis z Family Controls). Ni preverjeno: ali drugi `requestAuthorization` po zavrnitvi znova pokaže okno (od tega je odvisen »Try Again«), zaklep na napravi, pasica, Mac popup na pogled.
+
 ## 2026-12-08 (15) — README
 
 - README: tri slike iz `docs/app-store/iphone-6.9/` (seznam, fokus, orb) pod glavno sliko; opomba, da je Berna design system zaseben paket in se projekt brez dostopa do njega ne zgradi.
