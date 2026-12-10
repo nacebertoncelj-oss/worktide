@@ -6,7 +6,7 @@ ONBOARDING records it. Berna tokens and components only; no new package componen
 
 Settled before this spec (not re-decided here): lock follows the synced focus state (it also
 locks when the Mac starts focus); system `FamilyActivityPicker`; Worktide's own shield screen ("You’re in focus" / "Open Worktide to end it." / "Back to work", which posts a notification that opens Worktide, as in Still Focused; Nace, 2026-12-10, replaces the system shield); an alert "Focus locks your apps" before the first focus on a phone (Nace, 2026-12-10); the
-banner text "Apps you chose stay locked until you end focus."; the Still Focused challenge.
+banner text "Other apps stay locked while you’re in focus."; the Still Focused challenge.
 
 ---
 
@@ -79,7 +79,7 @@ way back.
 
 | | |
 |---|---|
-| Text | **"Apps you chose stay locked until you end focus."** |
+| Text | **"Other apps stay locked while you’re in focus."** |
 | When | Focus begins (here or from the Mac, with the app in front) **and** apps will actually lock (approved + something chosen). Every time. Not shown if focus was already on when the app opens. |
 | Where | Bottom, directly above "End focus", in the existing bottom overlay `VStack` (`spacing: BernaSpacing.sm`). |
 | Look | UndoBar's capsule without an action: `BernaFont.subheadline`, `textSecondary`, centred, may wrap to two lines; padding `BernaSpacing.xl` / `BernaSpacing.xs`, min height `controlMedium`, `bernaFloating(in: Capsule())`. |
@@ -188,7 +188,7 @@ because the numbers are in random places and have to be found.
 | Picker header | "Choose apps to lock in focus" |
 | Picker footer | "They stay locked until you end focus." |
 | Refused alert | "Screen Time is off" / "To lock apps in focus, allow Worktide in Settings → Screen Time." / "Try Again" · "Not Now" |
-| Banner | "Apps you chose stay locked until you end focus." |
+| Banner | "Other apps stay locked while you’re in focus." |
 | Challenge heading | "Connect 1 to 6" |
 | Subtitle, iPhone | "In one stroke. Lift your finger or miss a number and it starts over." |
 | Subtitle, Mac | "In one drag. Let go or miss a number and it starts over." |
