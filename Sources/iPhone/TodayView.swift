@@ -164,12 +164,14 @@ private enum TimeMark {
 /// can only be ticked off: nothing is added, renamed, moved or deleted (Nace, 2026-12-07).
 struct TodayView: View {
     @EnvironmentObject private var store: DayStore
+    /// How many projects sit above "Others" (this phone only, not synced).
+    @AppStorage("othersPlace") private var othersPlace = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var list = TodayList()
     /// The keyboard is up.
     @State private var isTyping = false
     @EnvironmentObject private var shield: FocusShield
-    /// "Apps you chose stay locked until you end focus." is shown; a new id each time focus starts.
+    /// "Other apps stay locked while you’re in focus." is shown; a new id each time focus starts.
     @State private var lockBanner: UUID?
 
     var body: some View {
@@ -489,7 +491,7 @@ struct TodayView: View {
     private var sections: some View {
         TimelineView(.everyMinute) { context in
             let marks = timeMarks(at: context.date)
-            let groups = ([own] + projectGroups).filter(showsGroup)
+            let groups = orderedGroups.filter(showsGroup)
             VStack(alignment: .leading, spacing: store.isFocusing ? BernaSpacing.lg : BernaSpacing.xl) {
                 ForEach(Array(groups.enumerated()), id: \.element) { index, group in
                     groupCard(group, marks: marks)
@@ -502,6 +504,14 @@ struct TodayView: View {
     }
 
     private var own: TaskGroup { TaskGroup(projectID: nil) }
+
+    /// "Others" sits among the projects, before the project at `othersPlace` (this phone only).
+    private var orderedGroups: [TaskGroup] {
+        let above = projectGroups.prefix { group in
+            (store.projects.firstIndex { $0.id == group.projectID } ?? 0) < othersPlace
+        }
+        return Array(above) + [own] + projectGroups.dropFirst(above.count)
+    }
 
     /// The group shows anything at all. In focus only groups with tasks left.
     private func showsGroup(_ group: TaskGroup) -> Bool {
@@ -533,11 +543,10 @@ struct TodayView: View {
     /// A group on a card of its own, a project's heading above it. In focus only the card's outline.
     private func groupCard(_ group: TaskGroup, marks: [PlanTask.ID: TimeMark]) -> some View {
         VStack(alignment: .leading, spacing: BernaSpacing.xs) {
-            if group.projectID != nil {
-                ProjectHeading(project: project(of: group), group: group)
-                    .padding(.leading, BernaSpacing.lg)
-                    .padding(.trailing, BernaSpacing.sm)
-            }
+            // "Others" too has a heading, quiet, as in Reminders (Nace, 2026-12-10).
+            ProjectHeading(project: project(of: group), group: group)
+                .padding(.leading, BernaSpacing.lg)
+                .padding(.trailing, BernaSpacing.sm)
             GlassList(surface: store.isFocusing ? .outline : .glass) { rows(of: group, marks: marks) }
         }
     }
@@ -562,10 +571,11 @@ private struct AddTaskButton: View {
 
     var body: some View {
         Menu {
-            Button("New Task", systemImage: "checklist") {
+            // Text only: the icons sat on the white glass with too little contrast (Nace, 2026-12-10).
+            Button("New Task") {
                 withAnimation(phoneMotion(BernaMotion.standard)) { list.adding = TaskGroup(projectID: nil) }
             }
-            Button("New Project", systemImage: "folder.badge.plus") {
+            Button("New Project") {
                 list.projectName = ""
                 list.naming = (nil, true)
             }
@@ -608,16 +618,22 @@ private struct ProjectHeading: View {
     @EnvironmentObject private var store: DayStore
     @EnvironmentObject private var list: TodayList
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage("othersPlace") private var othersPlace = 0
 
-    private var name: String { project?.name ?? "" }
+    private var name: String { project?.name ?? "Others" }
 
     var body: some View {
         HStack(spacing: BernaSpacing.sm) {
             Text(name)
                 .font(BernaFont.headline)
                 // One size in and out of focus: a changing size moved the name apart from its card
-                // on the way into focus; only the colour quietens.
-                .focusFade(store.isFocusing, normal: BernaColor.textPrimary, focus: BernaColor.textSecondary)
+                // on the way into focus; only the colour quietens. "Others" is quiet throughout,
+                // as if disabled (Nace, 2026-12-10: as in Reminders).
+                .focusFade(
+                    store.isFocusing,
+                    normal: project == nil ? BernaColor.textTertiary : BernaColor.textPrimary,
+                    focus: project == nil ? BernaColor.textTertiary : BernaColor.textSecondary
+                )
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
@@ -628,7 +644,9 @@ private struct ProjectHeading: View {
         // Also the VoiceOver way to these actions.
         .contextMenu {
             // Grey icons: a project's menu is a secondary thing (Nace, 2026-12-08).
-            if let project, !store.isFocusing { menu(for: project).tint(BernaColor.textSecondary) }
+            if !store.isFocusing {
+                if let project { menu(for: project).tint(BernaColor.textSecondary) } else { othersMenu.tint(BernaColor.textSecondary) }
+            }
         }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(TodayList.space)) } action: {
             list.frames[.header(group)] = $0
@@ -640,18 +658,29 @@ private struct ProjectHeading: View {
     private func menu(for project: Project) -> some View {
         // Past the next project on screen: hidden ones (all done) do not count.
         let up = store.projectStep(project.id, -1), down = store.projectStep(project.id, 1)
+        // Right below or above "Others", a project moves past it: only "Others"'s place changes.
+        let index = store.projects.firstIndex { $0.id == project.id } ?? 0
+        let place = min(othersPlace, store.projects.count)
         Button("Rename", systemImage: "pencil") {
             list.projectName = project.name
             list.naming = (project.id, true)
         }
         Button("Move Up", systemImage: "arrow.up") {
-            if let up { withAnimation(motion) { store.moveProject(project.id, by: up) } }
+            if index == place {
+                withAnimation(motion) { othersPlace = place + 1 }
+            } else if let up {
+                withAnimation(motion) { store.moveProject(project.id, by: up) }
+            }
         }
-        .disabled(up == nil)
+        .disabled(up == nil && index != place)
         Button("Move Down", systemImage: "arrow.down") {
-            if let down { withAnimation(motion) { store.moveProject(project.id, by: down) } }
+            if index == place - 1 {
+                withAnimation(motion) { othersPlace = place - 1 }
+            } else if let down {
+                withAnimation(motion) { store.moveProject(project.id, by: down) }
+            }
         }
-        .disabled(down == nil)
+        .disabled(down == nil && index != place - 1)
         Divider()
         Button("Delete Project", systemImage: "trash", role: .destructive) {
             // A project with tasks is asked about first: they go with it, on every day.
@@ -661,6 +690,20 @@ private struct ProjectHeading: View {
                 withAnimation(motion) { store.deleteProject(project.id) }
             }
         }
+    }
+
+    /// "Others" only moves: it cannot be renamed or deleted.
+    @ViewBuilder
+    private var othersMenu: some View {
+        let place = min(othersPlace, store.projects.count)
+        Button("Move Up", systemImage: "arrow.up") {
+            withAnimation(motion) { othersPlace = place - 1 }
+        }
+        .disabled(place == 0)
+        Button("Move Down", systemImage: "arrow.down") {
+            withAnimation(motion) { othersPlace = place + 1 }
+        }
+        .disabled(place == store.projects.count)
     }
 
     private var motion: Animation? { reduceMotion ? nil : BernaMotion.standard }
@@ -1280,7 +1323,7 @@ private struct UndoBar: View {
 
 /// At focus start, when apps lock: UndoBar's capsule without an action, above "End focus".
 private struct LockBanner: View {
-    static let text = "Apps you chose stay locked until you end focus."
+    static let text = "Other apps stay locked while you’re in focus."
     let onTap: () -> Void
 
     var body: some View {
