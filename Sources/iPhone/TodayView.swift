@@ -631,8 +631,8 @@ private struct ProjectHeading: View {
                 // as if disabled (Nace, 2026-12-10: as in Reminders).
                 .focusFade(
                     store.isFocusing,
-                    normal: project == nil ? BernaColor.textTertiary : BernaColor.textPrimary,
-                    focus: project == nil ? BernaColor.textTertiary : BernaColor.textSecondary
+                    normal: project == nil ? BernaColor.iconSubtle : BernaColor.textPrimary,
+                    focus: project == nil ? BernaColor.iconSubtle : BernaColor.textSecondary
                 )
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)

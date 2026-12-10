@@ -3,7 +3,7 @@
 ## 2026-12-10 (20) — »+« brez ikon, razdelek »Others«, nova pasica
 
 - Meni »+«: samo »New Task« in »New Project«, brez ikon (ikoni sta imeli premalo kontrasta na beli podlagi; Nace 1A).
-- Naloge brez projekta imajo siv naslov »Others« (`textTertiary`, kot v Reminders; Nace). Premika se kot projekt (Move Up / Move Down v meniju naslova); projekt tik pod ali nad njim se premakne mimo njega. Mesto je samo na telefonu (`othersPlace`, ni sinhronizirano; predpostavka Claude). To nadomešča odločitev z 2026-12-08 (brez naslova, vedno na vrhu).
+- Naloge brez projekta imajo siv naslov »Others« (`iconSubtle`, temnejši na Nacetovo željo, kot v Reminders; Nace). Premika se kot projekt (Move Up / Move Down v meniju naslova); projekt tik pod ali nad njim se premakne mimo njega. Mesto je samo na telefonu (`othersPlace`, ni sinhronizirano; predpostavka Claude). To nadomešča odločitev z 2026-12-08 (brez naslova, vedno na vrhu).
 - Pasica ob začetku fokusa: »Other apps stay locked while you’re in focus.« (Nace).
 - Testi: iPhone UI 4/4 ✓ na simulatorju; nameščeno na Nacetov iPhone. Ni preverjeno: videz »Others« in premikanje na telefonu.
 
