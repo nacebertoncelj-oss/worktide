@@ -1,5 +1,10 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-10 (25) — Family Controls (Distribution), build 5 naložen
+
+- Apple je Family Controls (Distribution) že odobril (za ekipo); Nace ga je vklopil za `worktide`, `worktide.shield`, `worktide.shieldaction`.
+- 1.1 (5): arhiva Release za iPhone (z obema razširitvama, verzije preverjene) in Mac; upload v App Store Connect za oba (napredek do 100 % za iPhone, do 81 % viden za Mac; končno sporočilo ni bilo zajeto). Ni preverjeno: build 5 v TestFlightu.
+
 ## 2026-12-10 (24) — izziv: mehak odhod
 
 - Po šesti številki zaslon izziva počasi zbledi nad seznamom (`BernaMotion.calm`, rahlo povečanje), nato se cover zapre brez drsenja in fokus se konča z običajnim zaporedjem (Nace: gladkeje). Reduce Motion: takoj. Cover ima prozorno ozadje (`presentationBackground(.clear)`).
