@@ -1,5 +1,10 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-10 (24) — izziv: mehak odhod
+
+- Po šesti številki zaslon izziva počasi zbledi nad seznamom (`BernaMotion.calm`, rahlo povečanje), nato se cover zapre brez drsenja in fokus se konča z običajnim zaporedjem (Nace: gladkeje). Reduce Motion: takoj. Cover ima prozorno ozadje (`presentationBackground(.clear)`).
+- Testi: iPhone UI 4/4 ✓; nameščeno na Nacetov iPhone. Ni preverjeno: animacija sama (poteze skozi šest točk test ne zna narisati).
+
 ## 2026-12-10 (23) — izziv: krogi spodaj
 
 - Nace: krogi so glavno dejanje, zato so najnižji (dosegljivi s palcem); plošča je polovica višine zaslona (prej ves preostali prostor, okoli petino manj). »Keep focusing« je spet gumb × zgoraj levo. Naslov, podnapis in napredek so na sredini prostora nad krogi. Napredek je večji (`xxl` × `sm`), z rahlim sijem in zadnja črtica malo večja.

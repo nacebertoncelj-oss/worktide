@@ -12,13 +12,18 @@ struct ChallengeView: View {
 
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     #if os(iOS)
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var connected = 0
+    /// Done: the screen fades away over the list, calmly, as focus itself changes.
+    @State private var isLeaving = false
     #endif
 
     var body: some View {
         #if os(iOS)
         phoneBody
             .background { WorktideBackdrop() }
+            .opacity(isLeaving ? 0 : 1)
+            .scaleEffect(isLeaving ? 1.04 : 1)
         #else
         macBody
         #endif
@@ -57,12 +62,17 @@ struct ChallengeView: View {
             // About a fifth shorter than the whole rest of the screen it took before (Nace).
             ChallengeBoardView(
                 radius: BernaSize.controlLarge / 2, numberFont: BernaFont.headline,
-                onProgress: { connected = $0 }, onComplete: onComplete
+                onProgress: { connected = $0 }, onComplete: leave
             )
             .containerRelativeFrame(.vertical) { height, _ in height / 2 }
             .padding(.horizontal, BernaSpacing.xxl)
             .padding(.bottom, BernaSpacing.xl)
         }
+    }
+    /// Fades the screen away, then focus ends; at once with Reduce Motion.
+    private func leave() {
+        guard !reduceMotion else { return onComplete() }
+        withAnimation(BernaMotion.calm) { isLeaving = true } completion: { onComplete() }
     }
     #else
     private var macBody: some View {

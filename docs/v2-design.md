@@ -121,7 +121,7 @@ Mac (Nace, 2026-12-09: harder exit on both).
 | Progress | Six capsules (`BernaSpacing.xxl` × `BernaSpacing.sm`) under the subtitle; accent with a soft glow as each number is connected, the newest slightly larger. |
 | Feedback | Haptic `.error` on a mistake or a lift after starting, and the board shakes (not with Reduce Motion); `.success` on completion. Reset animates with `BernaMotion.fast`. |
 | Cancel | "Keep focusing" closes the cover; focus continues; nothing else changes. |
-| Success | Short pause (`BernaMotion.standardDuration`) so the full line is seen, then the cover closes and `store.endFocus()` runs inside the usual calm focus sequence; apps unlock (lock follows state). No undo. |
+| Success | Short pause (`BernaMotion.standardDuration`) so the full line is seen, then the screen fades away over the list with a slight grow (`BernaMotion.calm`, Nace 2026-12-10: smoother; at once with Reduce Motion), then the cover closes without sliding and `store.endFocus()` runs inside the usual calm focus sequence; apps unlock (lock follows state). No undo. |
 | Focus ended elsewhere | If the Mac ends focus while the cover is open, it closes by itself. |
 
 No accent colour on the challenge: the accent stays the orb's in focus.

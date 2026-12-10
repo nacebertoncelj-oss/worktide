@@ -145,6 +145,8 @@ struct FocusBar: View {
         .fullScreenCover(isPresented: $isChallenging) {
             ChallengeView(onComplete: endFocus, onCancel: { isChallenging = false })
                 .preferredColorScheme(.dark)
+                // See-through, so the challenge can fade away over the list when it is done.
+                .presentationBackground(.clear)
         }
         // Focus ended on the Mac: the challenge closes by itself.
         .onChange(of: store.isFocusing) { _, isFocusing in
@@ -173,9 +175,9 @@ struct FocusBar: View {
     }
 
     private func endFocus() {
-        // With Reduce Motion the cover goes without sliding.
+        // The challenge has already faded away: the cover goes without sliding.
         var transaction = Transaction()
-        transaction.disablesAnimations = reduceMotion
+        transaction.disablesAnimations = true
         withTransaction(transaction) { isChallenging = false }
         setFocus(false)
     }
