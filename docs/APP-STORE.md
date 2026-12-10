@@ -1,8 +1,72 @@
-# Worktide — App Store Connect (v1.0)
+# Worktide — App Store Connect
 
 Besedila za prepis v App Store Connect. Angleška so za trgovino, slovenske opombe so za Naceta.
 Ena aplikacija, ena trgovinska stran za iPhone in Mac (universal purchase, isti bundle ID
 `com.nacebertoncelj.worktide`).
+
+## Različica 1.1 (fokus zaklene aplikacije) — velja zdaj
+
+Spodnji razdelki za 1.0 ostanejo za zgodovino; kjer se razlikujejo, velja ta razdelek.
+
+**Subtitle (30):** Plan the day. Lock in focus.
+
+**Promotional text (170)**
+
+New: focus locks the apps you choose. No scrolling, no "just one quick check". To get them back, end focus on purpose with one swipe through 1 to 6.
+
+**Description**
+
+Worktide is a day planner that keeps you on the work. Plan the day, start focus, and the apps you choose stay locked until you end focus.
+
+FOCUS THAT LOCKS
+• Choose the apps that distract you; in focus they won't open
+• Open one anyway and Worktide sends you back to work
+• Ending focus takes a quick swipe through 1 to 6: enough to stop an impulse, never enough to trap you
+• Start focus on the Mac and your iPhone locks too
+
+PLAN THE DAY
+• Tasks by project on the Mac, drag them onto the day's schedule
+• On the iPhone, today's tasks at a glance: tick, swipe, move to tomorrow
+
+WATCH IT GET DONE
+• An orb that grows with every finished task
+
+PRIVATE BY DESIGN
+• No account, no ads, no tracking. Your plan syncs through your own iCloud. Worktide never sees which apps you lock.
+
+**Keywords (100)**
+
+planner,focus,app blocker,screen time,distraction,lock apps,deep work,tasks,to do,schedule,projects
+
+**What's New**
+
+Focus now locks the apps you choose on your iPhone. Open one and Worktide's screen sends you back to work; end focus by connecting 1 to 6.
+
+**App Review notes** (zamenjajo stavek »The app does not use Screen Time or block other apps.«)
+
+> Worktide uses Family Controls (individual authorization) only to lock the apps the user chooses while focus is on. To try: tap the gear, allow Screen Time, choose apps, tap Start focus, then open a chosen app. End focus by connecting 1 to 6.
+
+**Napisi na slikah (iPhone, vrstni red 1–6)**
+
+| Slika | Naslov | Podnapis |
+|---|---|---|
+| 1 | Your other apps are on lockdown. | Start focus and the apps you pick stay locked until you end it. |
+| 2 | Shh. You're focusing. | Tick things off. Everything else waits. |
+| 3 | Leaving takes a little effort. | Connect 1 to 6 to end focus. Enough to stop an impulse. |
+| 4 | No more "wait, what was I doing?" | One look tells you what you're on and what comes after. |
+| 5 | Two screens, one brain. | Start focus on the Mac and your phone locks too. |
+| 6 | Feed the orb. | It eats finished tasks. Five of them and it turns into a sun. |
+
+Mac 01 dobi podnapis »Start focus on the Mac. Your phone locks too.«; ostale slike za Mac ostanejo.
+
+Slike 1–3 so v `docs/app-store/v1.1/iphone-6.9/` (1320 × 2868) in `iphone-6.3/` (1206 × 2622): AI fotografija z zelenim zaslonom in pravi posnetek aplikacije (1 in 2 z iPhona, 3 iz simulatorja; demo podatki z `-demo`, napol povezan potez z `-demoChallenge 3`, oboje samo v DEBUG). Slike 4–6 so iz 1.0.
+
+**Pozivi za fotografije** (zaslon enakomerno zelen #00FF00, brez odsevov, da ga lahko zamenjamo)
+
+- Slika 1: Close-up of a hand holding a black iPhone upright, screen solid #00FF00, evening light, dark wooden desk and a plant softly blurred behind, calm and moody, portrait 9:19.5.
+- Slika 2: Top-down view of a dark wooden desk at night, laptop corner, open notebook with pen, cup of tea, a black iPhone lying face up in the middle with a solid #00FF00 screen, warm lamp light, portrait.
+- Slika 3: A thumb sliding across a black iPhone held in one hand, screen solid #00FF00, slight motion blur on the thumb, soft blue glow in the background, portrait.
+- Mac 01: A MacBook Pro and an iPhone on a stand side by side on a wooden desk, both screens solid #00FF00, warm lamp, dark wall, 16:10.
 
 ## App Information
 

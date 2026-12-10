@@ -1,5 +1,12 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-10 (27) — App Store 1.1: besedila in slike 1–3
+
+- `APP-STORE.md`: razdelek za 1.1 (podnaslov, promocijsko besedilo, opis s »FOCUS THAT LOCKS«, ključne besede, What's New, opomba za pregled o Family Controls, napisi 1–6, pozivi za fotografije).
+- Slike 1–3 v `docs/app-store/v1.1/` (6,9" in 6,3"): Nacetove AI fotografije z zelenim zaslonom + pravi posnetki (ščit in seznam z obvestilom z iPhona, izziv iz simulatorja).
+- Koda (samo DEBUG): `-demo` (izmišljen dan v pomnilniku, brez sinhronizacije) in `-demoChallenge N` (izziv z že povezanimi N krogi).
+- Preverjeno: Mac 54 ✓, iPhone build ✓, slike pregledane. Ni preverjeno: sliki 4–6 in Mac 01 za 1.1 (še stare).
+
 ## 2026-12-10 (26) — vsi avtomatski testi na kodi builda 5
 
 - Build 5 za iOS in macOS je v TestFlightu (Nace preveril).

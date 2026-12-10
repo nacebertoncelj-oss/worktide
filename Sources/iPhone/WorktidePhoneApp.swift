@@ -22,7 +22,16 @@ struct WorktidePhoneApp: App {
 
     init() {
         let settings = AppSettings()
-        let store = DayStore(settings: settings, fileURL: DayStore.defaultFileURL)
+        #if DEBUG
+        // App Store screenshots: a made-up day in memory, nothing synced.
+        let isDemo = CommandLine.arguments.contains("-demo")
+        #else
+        let isDemo = false
+        #endif
+        let store = DayStore(settings: settings, fileURL: isDemo ? nil : DayStore.defaultFileURL)
+        #if DEBUG
+        if isDemo { store.showDemo() }
+        #endif
         _settings = StateObject(wrappedValue: settings)
         _store = StateObject(wrappedValue: store)
         // The app lock follows focus from the store, so it also follows a change iCloud brings
@@ -31,7 +40,7 @@ struct WorktidePhoneApp: App {
         _shield = StateObject(wrappedValue: shield)
         store.onFocusChange = { [weak shield] isFocusing in shield?.focusChanged(isFocusing) }
         shield.setLocked(store.isFocusing)
-        sync = CloudSync.make(for: store)
+        sync = isDemo ? nil : CloudSync.make(for: store)
         store.sync = sync
         #if DEBUG
         // UI tests only: the challenge cannot be drawn from a test, so a test ends focus this way.

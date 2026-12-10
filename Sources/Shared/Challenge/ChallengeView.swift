@@ -197,6 +197,16 @@ private struct ChallengeBoardView: View {
         guard board == nil, size.width > 0, size.height > 0 else { return }
         var generator = SystemRandomNumberGenerator()
         board = .random(in: size, radius: radius, minimumGap: BernaSpacing.lg, using: &generator)
+        #if DEBUG
+        // App Store screenshots (`-demoChallenge 3`): a stroke already part of the way.
+        let arguments = CommandLine.arguments
+        if let at = arguments.firstIndex(of: "-demoChallenge"), at + 1 < arguments.count,
+           let count = Int(arguments[at + 1]), let board {
+            for index in 0 ..< min(count, ChallengeBoard.circleCount - 1) { _ = stroke.touch(index) }
+            let from = board.centers[stroke.connected - 1], to = board.centers[stroke.connected]
+            fingerLocation = CGPoint(x: from.x + (to.x - from.x) * 0.6, y: from.y + (to.y - from.y) * 0.6)
+        }
+        #endif
     }
 }
 

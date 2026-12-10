@@ -525,6 +525,26 @@ final class DayStore: ObservableObject {
     // MARK: Example data
 
     /// A first day whose tasks say what you can do with them.
+    #if DEBUG
+    /// App Store screenshots only (`-demo`): a believable day instead of the user's plan.
+    func showDemo() { content = Self.demo(day: day) }
+
+    private static func demo(day: Date) -> Content {
+        let website = Project(name: "Website relaunch"), report = Project(name: "Quarterly report"), studio = Project(name: "Studio")
+        let tasks = [
+            PlanTask(projectID: nil, title: "Reply to Maya about Friday", day: day),
+            PlanTask(projectID: nil, title: "Book the train to Vienna", day: day),
+            PlanTask(projectID: website.id, title: "Review the pricing page", day: day, start: 9.75, duration: 1),
+            PlanTask(projectID: website.id, title: "Send the preview to the client", day: day, start: 11, duration: 0.5),
+            PlanTask(projectID: website.id, title: "Fix the footer links", isDone: true, day: day, start: 8.5, duration: 0.5),
+            PlanTask(projectID: report.id, title: "Pull the numbers from finance", day: day, start: 13.5, duration: 1),
+            PlanTask(projectID: report.id, title: "Charts for slide 4", day: day),
+            PlanTask(projectID: studio.id, title: "Order a new desk lamp", day: day),
+        ]
+        return Content(projects: [website, report, studio], tasks: tasks)
+    }
+    #endif
+
     static func example(day: Date) -> Content {
         let start = Project(name: "Start here")
         let client = Project(name: "Example project")
