@@ -3,7 +3,23 @@ import XCTest
 /// The "+" beside each project heading in the one card: it opens that project's "new task" field.
 @MainActor
 func addButtons(in app: XCUIApplication) -> XCUIElementQuery {
-    app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add task to'"))
+    app.buttons.matching(NSPredicate(format: "label == 'Add task to UITest'"))
+}
+
+/// The tests' own project, made through "+" › New Project when the simulator has none (a fresh
+/// install shows only examples, and the first task of one's own clears them).
+@MainActor
+func ensureTestProject(in app: XCUIApplication) {
+    XCTAssertTrue(app.buttons["Start focus"].waitForExistence(timeout: 15))
+    sleep(3)   // the launch animation
+    guard !addButtons(in: app).firstMatch.exists else { return }
+    app.buttons["Add"].tap()
+    app.buttons["New Project"].tap()
+    let name = app.textFields["Project name"]
+    XCTAssertTrue(name.waitForExistence(timeout: 5))
+    name.typeText("UITest")
+    app.alerts.buttons["Add"].tap()
+    XCTAssertTrue(addButtons(in: app).firstMatch.waitForExistence(timeout: 5), "No test project")
 }
 
 /// Adding tasks on the phone: the end of the list must rest above the keyboard, the same
@@ -25,8 +41,7 @@ final class AddTaskKeyboardTests: XCTestCase {
     /// its software keyboard.
     func testFirstTapOnALongListLeavesTheSameGap() throws {
         app.launch()
-        XCTAssertTrue(addButtons(in: app).firstMatch.waitForExistence(timeout: 15))
-        sleep(3)   // the launch animation
+        ensureTestProject(in: app)
         // The first project, which the test below has made long: its field opens under its tasks.
         addButtons(in: app).firstMatch.tap()
         // Where the field's lower edge is while the keyboard comes up: it should move once,
@@ -47,10 +62,9 @@ final class AddTaskKeyboardTests: XCTestCase {
 
     func testFieldStaysTheSameDistanceAboveTheKeyboard() throws {
         app.launch()
+        ensureTestProject(in: app)
 
-        let add = addButtons(in: app).firstMatch
-        XCTAssertTrue(add.waitForExistence(timeout: 15))
-        add.tap()
+        addButtons(in: app).firstMatch.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The software keyboard did not come up")
 
         // A list long enough to reach under the keyboard.
@@ -76,8 +90,7 @@ final class ScrollTests: XCTestCase {
     func testListScrollsWhenDragged() throws {
         let app = XCUIApplication()
         app.launch()
-        XCTAssertTrue(addButtons(in: app).firstMatch.waitForExistence(timeout: 15))
-        sleep(3)   // the launch animation
+        ensureTestProject(in: app)
         let first = app.staticTexts.element(boundBy: 0)
         let before = first.frame.minY
         let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))

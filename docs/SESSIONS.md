@@ -1,5 +1,12 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-10 (18) — v2: testi
+
+- Trije stari UI testi (`AddTaskKeyboardTests` ×2, `ScrollTests`) popravljeni: pred testom `ensureTestProject` prek »+« › New Project ustvari projekt »UITest«, če ga še ni; testi iščejo samo »Add task to UITest«.
+- Z Xcode 26.5 se UI testi niso zagnali na nobenem simulatorju (»test runner hung«, tudi po ponovnem zagonu CoreSimulatorService); z Xcode 27.2 tečejo.
+- Testi: Mac 52/52 ✓, iPhone UI 4/4 ✓ (simulator »Worktide UITest«, iOS 26.5). v2 (1.1, build 4) nameščen na Nacetov iPhone.
+- Ni preverjeno: ročni preizkus zaklepa na telefonu (glej vnos 16).
+
 ## 2026-12-09 (17) — v2: popravki po QA
 
 - Zaklep sledi fokusu iz `DayStore` (`onFocusChange`), tudi ko iCloud spremeni fokus, medtem ko aplikacija živi v ozadju, in ob vrnitvi aplikacije v ospredje; prej samo, dokler je bil pogled na zaslonu. Ugasnjene aplikacije ni mogoče zbuditi.
