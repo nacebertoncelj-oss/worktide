@@ -112,14 +112,13 @@ Mac (Nace, 2026-12-09: harder exit on both).
 |---|---|
 | Trigger | "End focus" (stays `.berna(.ghost)`) opens the challenge instead of ending focus. |
 | Presentation | `.fullScreenCover`, as in Still Focused. Background `WorktideBackdrop()` (phone is dark-only). No swipe-down (cover). |
-| Look | Look "A", chosen by Nace on 2026-12-10 from three: no top bar. |
+| Look | Look "A", chosen by Nace on 2026-12-10 from three. Top bar with the close button (`xmark`, "Keep focusing"); the words and the progress centred above the circles. |
 | Heading | **"End focus?"**: `BernaFont.display`, `textPrimary`. |
 | Subtitle | **"Connect 1 to 6 in one stroke."**: `BernaFont.subheadline`, `textSecondary`, centred. |
-| Board | Between the words and the progress, horizontal padding `BernaSpacing.xxl`. Circles `BernaSize.controlLarge` (56) across. No circle lies between consecutive numbers, so each stroke can be straight. |
+| Board | The lowest thing on the screen, in the thumb's reach (the main action): half the screen's height, horizontal padding `BernaSpacing.xxl`. Circles `BernaSize.controlLarge` (56) across. No circle lies between consecutive numbers, so each stroke can be straight. |
 | Circle | Glass (`bernaFloating`), number `BernaFont.headline` `textPrimary`; the next number has a 2 pt accent ring. Connected: accent fill, number `onAccent`. |
 | Stroke | Accent, width `BernaSpacing.xs`, round caps and joins; a segment follows the finger from the last connected circle. |
-| Progress | Six small capsules under the board, accent as each number is connected. |
-| Keep focusing | Primary button at the bottom, the main action. |
+| Progress | Six capsules (`BernaSpacing.xxl` × `BernaSpacing.sm`) under the subtitle; accent with a soft glow as each number is connected, the newest slightly larger. |
 | Feedback | Haptic `.error` on a mistake or a lift after starting, and the board shakes (not with Reduce Motion); `.success` on completion. Reset animates with `BernaMotion.fast`. |
 | Cancel | "Keep focusing" closes the cover; focus continues; nothing else changes. |
 | Success | Short pause (`BernaMotion.standardDuration`) so the full line is seen, then the cover closes and `store.endFocus()` runs inside the usual calm focus sequence; apps unlock (lock follows state). No undo. |

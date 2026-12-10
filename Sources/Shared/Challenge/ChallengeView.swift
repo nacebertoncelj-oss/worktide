@@ -25,12 +25,18 @@ struct ChallengeView: View {
     }
 
     #if os(iOS)
-    /// A plain question, glass circles, the next number marked, progress below, and staying is
-    /// the main button (Nace, 2026-12-10: look "A" of three).
-    /// A · Glass: a plain question, glass circles, the next number marked, progress below,
-    /// and staying is the main button.
+    /// A plain question, glass circles with the next number marked, and progress that fills as
+    /// the stroke goes (Nace, 2026-12-10: look "A" of three). The circles are the main action, so
+    /// they sit lowest, in the thumb's reach; "Keep focusing" is the close button at the top.
     private var phoneBody: some View {
-        VStack(spacing: BernaSpacing.lg) {
+        VStack(spacing: 0) {
+            BernaTopBar(leading: {
+                BernaIconButton(systemImage: "xmark", label: "Keep focusing", action: onCancel)
+            })
+
+            // The words and the progress, centred in the space above the circles.
+            Spacer(minLength: BernaSpacing.lg)
+
             VStack(spacing: BernaSpacing.sm) {
                 Text("End focus?")
                     .font(BernaFont.display)
@@ -42,23 +48,22 @@ struct ChallengeView: View {
                     .multilineTextAlignment(.center)
             }
             .padding(.horizontal, BernaSpacing.xxxl)
-            .padding(.top, BernaSpacing.xl)
 
+            ChallengeProgress(connected: connected)
+                .padding(.top, BernaSpacing.xl)
+
+            Spacer(minLength: BernaSpacing.xl)
+
+            // About a fifth shorter than the whole rest of the screen it took before (Nace).
             ChallengeBoardView(
                 radius: BernaSize.controlLarge / 2, numberFont: BernaFont.headline,
                 onProgress: { connected = $0 }, onComplete: onComplete
             )
+            .containerRelativeFrame(.vertical) { height, _ in height / 2 }
             .padding(.horizontal, BernaSpacing.xxl)
-
-            ChallengeProgress(connected: connected)
-
-            Button("Keep focusing", action: onCancel)
-                .buttonStyle(.berna(.primary))
-                .padding(.horizontal, BernaSpacing.xxl)
-                .padding(.bottom, BernaSpacing.lg)
+            .padding(.bottom, BernaSpacing.xl)
         }
     }
-
     #else
     private var macBody: some View {
         VStack(alignment: .leading, spacing: BernaSpacing.md) {
@@ -277,15 +282,20 @@ private struct ChallengeProgress: View {
     let connected: Int
     @Environment(\.bernaTheme) private var theme
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
-        HStack(spacing: BernaSpacing.xs) {
+        // Wide and thick enough to be seen filling: each new mark pops (Nace: satisfying).
+        HStack(spacing: BernaSpacing.sm) {
             ForEach(0 ..< ChallengeBoard.circleCount, id: \.self) { index in
                 Capsule()
                     .fill(index < connected ? theme.accent : BernaColor.fill)
-                    .frame(width: BernaSpacing.lg, height: BernaSpacing.xxs)
+                    .frame(width: BernaSpacing.xxl, height: BernaSpacing.sm)
+                    .scaleEffect(index == connected - 1 && !reduceMotion ? 1.15 : 1)
+                    .shadow(color: index < connected ? theme.accent : .clear, radius: BernaSpacing.xs)
             }
         }
-        .animation(BernaMotion.fast, value: connected)
+        .animation(reduceMotion ? nil : BernaMotion.standard, value: connected)
         .accessibilityHidden(true)
     }
 }

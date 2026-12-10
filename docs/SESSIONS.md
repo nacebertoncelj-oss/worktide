@@ -1,5 +1,10 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-10 (23) — izziv: krogi spodaj
+
+- Nace: krogi so glavno dejanje, zato so najnižji (dosegljivi s palcem); plošča je polovica višine zaslona (prej ves preostali prostor, okoli petino manj). »Keep focusing« je spet gumb × zgoraj levo. Naslov, podnapis in napredek so na sredini prostora nad krogi. Napredek je večji (`xxl` × `sm`), z rahlim sijem in zadnja črtica malo večja.
+- Testi: iPhone UI 4/4 ✓ (sveža namestitev); posnetek na simulatorju pregledan; nameščeno na Nacetov iPhone.
+
 ## 2026-12-10 (22) — izziv: izbrana različica A, ravne poteze
 
 - Nace izbral A: telefon ima samo »End focus?« / »Connect 1 to 6 in one stroke.«, steklene krogle, obroč na naslednji številki, črto v accentu, šest črtic napredka in glavni gumb »Keep focusing«; plošča se ob napaki strese. Preklop in različice Now, B, C so odstranjeni. Mac je nespremenjen.
