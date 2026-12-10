@@ -1,5 +1,16 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-10 (21) — izziv »Connect 1 to 6«: tri nove različice na preizkus
+
+- Telefon: na vrhu zaslona izziva začasni preklop Now / A / B / C (`challengeLook`); Mac ostane nespremenjen.
+- A · Glass: »End focus?«, steklene krogle, naslednja številka obrobljena z accentom, črta v accentu, šest črtic napredka, glavni gumb »Keep focusing«.
+- B · Stars: krogle so zvezde (majhna pika, številka nad njo, tarča za prst ostane cela), tanka žareča črta, »Trace the stars from 1 to 6 to end focus.«
+- C · Reflect: zgoraj čas v fokusu in število preostalih nalog, plošča na stekleni kartici, glavni gumb »Keep focusing«.
+- V A, B, C se plošča ob napaki strese (brez z Reduce Motion).
+- Test `testFieldStaysTheSameDistanceAboveTheKeyboard` zdaj preverja razmik šele, ko seznam doseže tipkovnico (na sveži namestitvi je padel).
+- Testi: iPhone UI 4/4 ✓ (sveža namestitev), Mac 52/52 ✓; posnetki vseh štirih na simulatorju pregledani; nameščeno na Nacetov iPhone.
+- Odprto: Nace izbere različico; nato odstranim preklop in ostale.
+
 ## 2026-12-10 (20) — »+« brez ikon, razdelek »Others«, nova pasica
 
 - Meni »+«: samo »New Task« in »New Project«, brez ikon (ikoni sta imeli premalo kontrasta na beli podlagi; Nace 1A).

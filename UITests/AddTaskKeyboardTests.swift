@@ -80,7 +80,10 @@ final class AddTaskKeyboardTests: XCTestCase {
         for value in gaps {
             XCTAssertGreaterThan(value, 0, "The field went under the keyboard: \(gaps)")
         }
-        XCTAssertLessThanOrEqual((gaps.max() ?? 0) - (gaps.min() ?? 0), 2, "The gap changes while adding: \(gaps)")
+        // A short list sits higher at first; from where it reaches the keyboard the gap holds.
+        let settled = gaps.drop { $0 > (gaps.min() ?? 0) + 2 }
+        XCTAssertGreaterThanOrEqual(settled.count, 3, "The list never reached the keyboard: \(gaps)")
+        XCTAssertLessThanOrEqual((settled.max() ?? 0) - (settled.min() ?? 0), 2, "The gap changes while adding: \(gaps)")
     }
 }
 
