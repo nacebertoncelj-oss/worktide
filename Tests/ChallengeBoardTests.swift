@@ -47,6 +47,29 @@ struct ChallengeBoardTests {
         }
     }
 
+    /// A straight stroke from each number to the next passes no other circle, on the phone's
+    /// and the Mac's boards.
+    @Test(arguments: 0..<200)
+    func noCircleLiesBetweenNextNumbers(seed: Int) {
+        for (size, radius) in [(CGSize(width: 330, height: 480), CGFloat(28)), (CGSize(width: 304, height: 304), CGFloat(22))] {
+            var generator = SplitMix64(state: UInt64(seed))
+            let board = ChallengeBoard.random(in: size, radius: radius, minimumGap: 16, using: &generator)
+            for i in 0 ..< ChallengeBoard.circleCount - 1 {
+                let a = board.centers[i], b = board.centers[i + 1]
+                for (k, other) in board.centers.enumerated() where k != i && k != i + 1 {
+                    #expect(other.distance(toSegment: a, b) >= radius + 16, "Circle \(k + 1) lies between \(i + 1) and \(i + 2)")
+                }
+            }
+        }
+    }
+
+    @Test func segmentDistance() {
+        let a = CGPoint(x: 0, y: 0), b = CGPoint(x: 10, y: 0)
+        #expect(CGPoint(x: 5, y: 3).distance(toSegment: a, b) == 3)
+        #expect(CGPoint(x: -4, y: 3).distance(toSegment: a, b) == 5)
+        #expect(CGPoint(x: 14, y: 3).distance(toSegment: a, b) == 5)
+    }
+
     @Test func hitTestFindsCircleUnderFinger() {
         let board = ChallengeBoard(centers: [CGPoint(x: 50, y: 50), CGPoint(x: 200, y: 200)], radius: 28)
         #expect(board.circle(at: CGPoint(x: 60, y: 45)) == 0)

@@ -28,7 +28,7 @@ final class FocusChallengeTests: XCTestCase {
         XCTAssertTrue(end.waitForExistence(timeout: 15), "Focus did not start")
         end.tap()
 
-        XCTAssertTrue(app.staticTexts["Connect 1 to 6"].waitForExistence(timeout: 5), "No challenge")
+        XCTAssertTrue(app.staticTexts["End focus?"].waitForExistence(timeout: 5), "No challenge")
         XCTAssertTrue(app.buttons["Keep focusing"].exists)
         for number in 1 ... 6 { XCTAssertTrue(app.buttons["\(number)"].exists, "No circle \(number)") }
         // A tap is a lifted finger: the circle does not stay connected.
@@ -38,7 +38,7 @@ final class FocusChallengeTests: XCTestCase {
         app.buttons["Keep focusing"].tap()
 
         XCTAssertTrue(end.waitForExistence(timeout: 5), "Focus did not stay on")
-        XCTAssertFalse(app.staticTexts["Connect 1 to 6"].exists)
+        XCTAssertFalse(app.staticTexts["End focus?"].exists)
         // Leaves focus off for the other tests: a stroke through six points cannot be drawn
         // from a test (a tap on a circle is a lifted finger and starts over).
         app.terminate()

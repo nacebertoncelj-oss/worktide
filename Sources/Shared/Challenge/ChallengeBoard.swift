@@ -9,7 +9,9 @@ struct ChallengeBoard: Equatable {
     let radius: CGFloat
 
     /// Places the circles with rejection sampling. Centres stay at least `radius` from every edge
-    /// and `minimumGap` apart edge to edge, so each one is a clear finger target.
+    /// and `minimumGap` apart edge to edge, so each one is a clear finger target. No circle lies
+    /// in the way of a straight stroke from one number to the next (Nace, 2026-12-10): each stays
+    /// `radius + minimumGap` from the line between every next pair.
     static func random(
         in size: CGSize,
         radius: CGFloat,
@@ -19,6 +21,7 @@ struct ChallengeBoard: Equatable {
         let xRange = radius...max(radius, size.width - radius)
         let yRange = radius...max(radius, size.height - radius)
         let minimumDistance = 2 * radius + minimumGap
+        let clearance = radius + minimumGap
 
         var centers: [CGPoint] = []
         var attempts = 0
@@ -33,9 +36,17 @@ struct ChallengeBoard: Equatable {
                 x: CGFloat.random(in: xRange, using: &generator),
                 y: CGFloat.random(in: yRange, using: &generator)
             )
-            if centers.allSatisfy({ $0.distance(to: candidate) >= minimumDistance }) {
-                centers.append(candidate)
+            guard centers.allSatisfy({ $0.distance(to: candidate) >= minimumDistance }) else { continue }
+            // The new stroke, from the last circle to this one, passes no earlier circle…
+            if let last = centers.last,
+               centers.dropLast().contains(where: { $0.distance(toSegment: last, candidate) < clearance }) {
+                continue
             }
+            // …and this circle sits on none of the earlier strokes.
+            if zip(centers, centers.dropFirst()).contains(where: { candidate.distance(toSegment: $0, $1) < clearance }) {
+                continue
+            }
+            centers.append(candidate)
         }
         return ChallengeBoard(centers: centers, radius: radius)
     }
@@ -80,5 +91,14 @@ struct ChallengeStroke: Equatable {
 extension CGPoint {
     func distance(to other: CGPoint) -> CGFloat {
         hypot(x - other.x, y - other.y)
+    }
+
+    /// The shortest distance to the line segment from `a` to `b`.
+    func distance(toSegment a: CGPoint, _ b: CGPoint) -> CGFloat {
+        let dx = b.x - a.x, dy = b.y - a.y
+        let lengthSquared = dx * dx + dy * dy
+        guard lengthSquared > 0 else { return distance(to: a) }
+        let t = max(0, min(1, ((x - a.x) * dx + (y - a.y) * dy) / lengthSquared))
+        return distance(to: CGPoint(x: a.x + t * dx, y: a.y + t * dy))
     }
 }

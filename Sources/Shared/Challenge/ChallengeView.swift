@@ -12,65 +12,24 @@ struct ChallengeView: View {
 
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     #if os(iOS)
-    /// Temporary: which look of the challenge to try (Nace, 2026-12-10, picks one).
-    @AppStorage("challengeLook") private var look = ChallengeLook.now
     @State private var connected = 0
     #endif
 
     var body: some View {
         #if os(iOS)
-        Group {
-            switch look {
-            case .now: nowLook
-            case .glass: glassLook
-            case .stars: starsLook
-            case .reflect: reflectLook
-            }
-        }
-        .background { WorktideBackdrop() }
-        // Temporary: the switch between the looks.
-        .safeAreaInset(edge: .top, spacing: BernaSpacing.sm) {
-            Picker("Look", selection: $look) {
-                ForEach(ChallengeLook.allCases, id: \.self) { Text($0.rawValue) }
-            }
-            .pickerStyle(.segmented)
-            .padding(.horizontal, BernaSpacing.lg)
-        }
-        .id(look)
+        phoneBody
+            .background { WorktideBackdrop() }
         #else
         macBody
         #endif
     }
 
     #if os(iOS)
-    /// The look until now, for comparison.
-    private var nowLook: some View {
-        VStack(spacing: 0) {
-            BernaTopBar(leading: {
-                BernaIconButton(systemImage: "xmark", label: "Keep focusing", action: onCancel)
-            })
-
-            VStack(spacing: BernaSpacing.sm) {
-                Text("Connect 1 to 6")
-                    .font(BernaFont.title)
-                    .foregroundStyle(BernaColor.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                Text(voiceOver ? Self.voiceOverHint : "In one stroke. Lift your finger or miss a number and it starts over.")
-                    .font(BernaFont.subheadline)
-                    .foregroundStyle(BernaColor.textSecondary)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(.horizontal, BernaSpacing.xxxl)
-            .padding(.top, BernaSpacing.lg)
-
-            ChallengeBoardView(radius: BernaSize.controlLarge / 2, numberFont: BernaFont.headline, onComplete: onComplete)
-                .padding(BernaSpacing.xxl)
-        }
-    }
-
+    /// A plain question, glass circles, the next number marked, progress below, and staying is
+    /// the main button (Nace, 2026-12-10: look "A" of three).
     /// A · Glass: a plain question, glass circles, the next number marked, progress below,
     /// and staying is the main button.
-    private var glassLook: some View {
+    private var phoneBody: some View {
         VStack(spacing: BernaSpacing.lg) {
             VStack(spacing: BernaSpacing.sm) {
                 Text("End focus?")
@@ -86,7 +45,7 @@ struct ChallengeView: View {
             .padding(.top, BernaSpacing.xl)
 
             ChallengeBoardView(
-                radius: BernaSize.controlLarge / 2, numberFont: BernaFont.headline, look: .glass,
+                radius: BernaSize.controlLarge / 2, numberFont: BernaFont.headline,
                 onProgress: { connected = $0 }, onComplete: onComplete
             )
             .padding(.horizontal, BernaSpacing.xxl)
@@ -100,63 +59,6 @@ struct ChallengeView: View {
         }
     }
 
-    /// B · Stars: the circles are stars on the night sky; the stroke draws a constellation.
-    /// Quiet words, the board takes the whole screen.
-    private var starsLook: some View {
-        VStack(spacing: 0) {
-            BernaTopBar(leading: {
-                BernaIconButton(systemImage: "xmark", label: "Keep focusing", action: onCancel)
-            })
-            Text(voiceOver ? Self.voiceOverHint : "Trace the stars from 1 to 6 to end focus.")
-                .font(BernaFont.subheadline)
-                .foregroundStyle(BernaColor.textSecondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, BernaSpacing.xxxl)
-                .padding(.top, BernaSpacing.lg)
-
-            ChallengeBoardView(
-                radius: BernaSize.controlLarge / 2, numberFont: BernaFont.subheadlineStrong, look: .stars,
-                onComplete: onComplete
-            )
-            .padding(BernaSpacing.xxl)
-
-            Text("Lift your finger and the stars go out.")
-                .font(BernaFont.footnote)
-                .foregroundStyle(BernaColor.textTertiary)
-                .padding(.bottom, BernaSpacing.lg)
-                .accessibilityHidden(voiceOver)
-        }
-    }
-
-    /// C · Reflect: first what focus has given so far, so the choice is a conscious one; the
-    /// board on a card, staying is the main button.
-    private var reflectLook: some View {
-        VStack(spacing: BernaSpacing.lg) {
-            BernaTopBar(leading: {
-                BernaIconButton(systemImage: "xmark", label: "Keep focusing", action: onCancel)
-            })
-            FocusSoFar()
-
-            ChallengeBoardView(
-                radius: BernaSize.controlLarge / 2, numberFont: BernaFont.headline, look: .reflect,
-                onComplete: onComplete
-            )
-            .padding(BernaSpacing.lg)
-            .bernaFloating(in: RoundedRectangle(cornerRadius: BernaRadius.xl, style: .continuous))
-            .padding(.horizontal, BernaSpacing.xl)
-
-            Text(voiceOver ? Self.voiceOverHint : "To end focus, connect 1 to 6 in one stroke.")
-                .font(BernaFont.footnote)
-                .foregroundStyle(BernaColor.textSecondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, BernaSpacing.xxxl)
-
-            Button("Keep focusing", action: onCancel)
-                .buttonStyle(.berna(.primary))
-                .padding(.horizontal, BernaSpacing.xxl)
-                .padding(.bottom, BernaSpacing.lg)
-        }
-    }
     #else
     private var macBody: some View {
         VStack(alignment: .leading, spacing: BernaSpacing.md) {
@@ -195,11 +97,8 @@ struct ChallengeView: View {
 private struct ChallengeBoardView: View {
     let radius: CGFloat
     let numberFont: Font
-    var look: ChallengeLook = .now
     var onProgress: (Int) -> Void = { _ in }
     let onComplete: () -> Void
-
-    @Environment(\.bernaTheme) private var theme
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var board: ChallengeBoard?
@@ -211,12 +110,12 @@ private struct ChallengeBoardView: View {
         GeometryReader { proxy in
             ZStack {
                 if let board {
-                    StrokePath(board: board, connected: stroke.connected, finger: fingerLocation, look: look)
+                    StrokePath(board: board, connected: stroke.connected, finger: fingerLocation)
                         .accessibilityHidden(true)
                     ForEach(board.centers.indices, id: \.self) { index in
                         ChallengeCircle(
                             number: index + 1, isConnected: index < stroke.connected,
-                            isNext: index == stroke.connected, numberFont: numberFont, look: look,
+                            isNext: index == stroke.connected, numberFont: numberFont,
                             animation: reduceMotion ? nil : BernaMotion.fast
                         ) { touch(index, at: nil) }
                             .frame(width: radius * 2, height: radius * 2)
@@ -229,11 +128,11 @@ private struct ChallengeBoardView: View {
             .gesture(strokeGesture)
             .onAppear { placeCircles(in: proxy.size) }
         }
-        // A miss shakes the board in the new looks, so the start-over is seen, not only felt.
-        .modifier(Shake(count: look == .now || reduceMotion ? 0 : mistakeCount, distance: radius / 4))
-        .animation(reduceMotion || look == .now ? nil : BernaMotion.standard, value: mistakeCount)
         .onChange(of: stroke.connected) { _, connected in onProgress(connected) }
         #if os(iOS)
+        // A miss shakes the board, so the start-over is seen, not only felt.
+        .modifier(Shake(count: reduceMotion ? 0 : mistakeCount, distance: radius / 4))
+        .animation(reduceMotion ? nil : BernaMotion.standard, value: mistakeCount)
         .sensoryFeedback(.error, trigger: mistakeCount)
         .sensoryFeedback(.success, trigger: stroke.isComplete) { _, isComplete in isComplete }
         #endif
@@ -289,10 +188,9 @@ private struct ChallengeBoardView: View {
 private struct ChallengeCircle: View {
     let number: Int
     let isConnected: Bool
-    /// The number to reach next: marked in look A.
+    /// The number to reach next: marked on the phone.
     let isNext: Bool
     let numberFont: Font
-    let look: ChallengeLook
     let animation: Animation?
 
     @Environment(\.bernaTheme) private var theme
@@ -312,52 +210,26 @@ private struct ChallengeCircle: View {
 
     @ViewBuilder
     private var face: some View {
-        switch look {
-        case .now:
-            ZStack {
-                Circle()
-                    .fill(isConnected ? BernaColor.inverse : BernaColor.fill)
-                Circle()
-                    .strokeBorder(BernaColor.border, lineWidth: 1)
-                Text("\(number)")
-                    .font(numberFont)
-                    .foregroundStyle(isConnected ? BernaColor.textOnInverse : BernaColor.textPrimary)
-            }
-        case .glass:
+        #if os(iOS)
+        Text("\(number)")
+            .font(numberFont)
+            .foregroundStyle(isConnected ? theme.onAccent : BernaColor.textPrimary)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background { if isConnected { Circle().fill(theme.accent) } }
+            .bernaFloating(in: Circle())
+            // The next number to reach: a ring, so the eye knows where to go.
+            .overlay { Circle().strokeBorder(theme.accent, lineWidth: isNext ? 2 : 0) }
+        #else
+        ZStack {
+            Circle()
+                .fill(isConnected ? BernaColor.inverse : BernaColor.fill)
+            Circle()
+                .strokeBorder(BernaColor.border, lineWidth: 1)
             Text("\(number)")
                 .font(numberFont)
-                .foregroundStyle(isConnected ? theme.onAccent : BernaColor.textPrimary)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background { if isConnected { Circle().fill(theme.accent) } }
-                .bernaFloating(in: Circle())
-                // The next number to reach: a ring, so the eye knows where to go.
-                .overlay { Circle().strokeBorder(theme.accent, lineWidth: isNext ? 2 : 0) }
-        case .stars:
-            // A small star; the finger target stays the full circle.
-            GeometryReader { proxy in
-                let side = proxy.size.width
-                ZStack {
-                    Circle()
-                        .fill(isConnected ? BernaColor.textPrimary : BernaColor.textSecondary)
-                        .frame(width: side / 3, height: side / 3)
-                        .shadow(color: isConnected ? theme.accent : .clear, radius: side / 4)
-                        .scaleEffect(isConnected ? 1.4 : 1)
-                    Text("\(number)")
-                        .font(numberFont)
-                        .foregroundStyle(isConnected ? BernaColor.textPrimary : BernaColor.textSecondary)
-                        .offset(y: -side / 2)
-                }
-                .frame(width: side, height: side)
-            }
-        case .reflect:
-            ZStack {
-                Circle()
-                    .fill(isConnected ? theme.accent : BernaColor.fill)
-                Text("\(number)")
-                    .font(numberFont)
-                    .foregroundStyle(isConnected ? theme.onAccent : BernaColor.textPrimary)
-            }
+                .foregroundStyle(isConnected ? BernaColor.textOnInverse : BernaColor.textPrimary)
         }
+        #endif
     }
 }
 
@@ -366,37 +238,22 @@ private struct StrokePath: View {
     let board: ChallengeBoard
     let connected: Int
     let finger: CGPoint?
-    var look: ChallengeLook = .now
 
     @Environment(\.bernaTheme) private var theme
 
     var body: some View {
-        let path = Path { path in
+        Path { path in
             let points = Array(board.centers.prefix(connected)) + (finger.map { [$0] } ?? [])
             guard let first = points.first else { return }
             path.move(to: first)
             for point in points.dropFirst() { path.addLine(to: point) }
         }
-        switch look {
-        case .now:
-            path.stroke(BernaColor.textPrimary, style: style(BernaSpacing.xs))
-        case .glass, .reflect:
-            path.stroke(theme.accent, style: style(BernaSpacing.xs))
-        case .stars:
-            // A fine glowing line, as a constellation is drawn.
-            path.stroke(BernaColor.textSecondary, style: style(BernaSpacing.xxs))
-                .shadow(color: theme.accent, radius: BernaSpacing.sm)
-        }
+        #if os(iOS)
+        .stroke(theme.accent, style: StrokeStyle(lineWidth: BernaSpacing.xs, lineCap: .round, lineJoin: .round))
+        #else
+        .stroke(BernaColor.textPrimary, style: StrokeStyle(lineWidth: BernaSpacing.xs, lineCap: .round, lineJoin: .round))
+        #endif
     }
-
-    private func style(_ width: CGFloat) -> StrokeStyle {
-        StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round)
-    }
-}
-
-/// Temporary: the looks of the challenge to choose from (Nace, 2026-12-10).
-enum ChallengeLook: String, CaseIterable {
-    case now = "Now", glass = "A", stars = "B", reflect = "C"
 }
 
 /// A shake to the side, once per miss: at whole counts it rests in place.
@@ -415,7 +272,7 @@ private struct Shake: GeometryEffect {
 }
 
 #if os(iOS)
-/// Six marks under the board in look A: how far the stroke has come.
+/// Six marks under the board: how far the stroke has come.
 private struct ChallengeProgress: View {
     let connected: Int
     @Environment(\.bernaTheme) private var theme
@@ -433,34 +290,4 @@ private struct ChallengeProgress: View {
     }
 }
 
-/// Look C's header: how long focus has run and how many tasks are left.
-private struct FocusSoFar: View {
-    @EnvironmentObject private var store: DayStore
-
-    var body: some View {
-        TimelineView(.everyMinute) { context in
-            VStack(spacing: BernaSpacing.xs) {
-                Text(duration(at: context.date))
-                    .font(BernaFont.display)
-                    .foregroundStyle(BernaColor.textPrimary)
-                    .monospacedDigit()
-                Text(detail)
-                    .font(BernaFont.subheadline)
-                    .foregroundStyle(BernaColor.textSecondary)
-            }
-            .accessibilityElement(children: .combine)
-        }
-    }
-
-    private func duration(at now: Date) -> String {
-        let minutes = max(0, Int(now.timeIntervalSince(store.focusStart ?? now) / 60))
-        return minutes < 60 ? "\(minutes) min" : "\(minutes / 60) h \(minutes % 60) min"
-    }
-
-    private var detail: String {
-        let left = store.dayTasks.filter { !$0.isDone }.count
-        let tasks = left == 1 ? "1 task left" : "\(left) tasks left"
-        return "in focus so far · \(tasks)"
-    }
-}
 #endif

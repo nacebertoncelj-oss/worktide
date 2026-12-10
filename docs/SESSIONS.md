@@ -1,5 +1,11 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-10 (22) — izziv: izbrana različica A, ravne poteze
+
+- Nace izbral A: telefon ima samo »End focus?« / »Connect 1 to 6 in one stroke.«, steklene krogle, obroč na naslednji številki, črto v accentu, šest črtic napredka in glavni gumb »Keep focusing«; plošča se ob napaki strese. Preklop in različice Now, B, C so odstranjeni. Mac je nespremenjen.
+- Postavitev krogov: med zaporednima številkama ni nobenega drugega kroga (vsak je vsaj `radius + minimumGap` od daljice med zaporednima), da se da potegniti naravnost (Nace). Velja za telefon in Mac.
+- Testi: Mac 54 ✓ (novo: 200 naključnih plošč za telefon in Mac brez kroga na poti, razdalja do daljice), iPhone UI 4/4 ✓ (sveža namestitev; test izziva zdaj išče »End focus?«). Nameščeno na Nacetov iPhone.
+
 ## 2026-12-10 (21) — izziv »Connect 1 to 6«: tri nove različice na preizkus
 
 - Telefon: na vrhu zaslona izziva začasni preklop Now / A / B / C (`challengeLook`); Mac ostane nespremenjen.
@@ -9,7 +15,7 @@
 - V A, B, C se plošča ob napaki strese (brez z Reduce Motion).
 - Test `testFieldStaysTheSameDistanceAboveTheKeyboard` zdaj preverja razmik šele, ko seznam doseže tipkovnico (na sveži namestitvi je padel).
 - Testi: iPhone UI 4/4 ✓ (sveža namestitev), Mac 52/52 ✓; posnetki vseh štirih na simulatorju pregledani; nameščeno na Nacetov iPhone.
-- Odprto: Nace izbere različico; nato odstranim preklop in ostale.
+- Odločeno (22): A.
 
 ## 2026-12-10 (20) — »+« brez ikon, razdelek »Others«, nova pasica
 
