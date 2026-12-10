@@ -1,5 +1,15 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-10 (19) — v2: lasten zaslon zaklepa, razlaga ob prvem fokusu, popravek sinhronizacije fokusa
+
+- Zaslon čez zaklenjeno aplikacijo je Worktidov (razširitvi `WorktideShield`, `WorktideShieldAction`, prenesene iz Still Focused): »You’re in focus« / »Open Worktide to end it.« / »Back to work«; gumb zapre aplikacijo in pošlje obvestilo, tap nanj odpre Worktide. Dovoljenje za obvestila se vpraša ob odobritvi Screen Time ali ob začetku fokusa, ko je kaj izbrano.
+- Pred prvim »Start focus« na telefonu opozorilo »Focus locks your apps« z gumbom »Continue« (`hasSeenFocusIntro`).
+- Gumb za izbiro aplikacij ima ikono `gearshape` namesto ključavnice (Nace).
+- **Popravljena napaka:** iCloud je ob zagonu vrnil staro stanje fokusa (tudi lastno prejšnjo spremembo telefona) in povozil pravkar končan fokus. Zdaj stanje iz iClouda ne velja, dokler lastna sprememba fokusa čaka na pošiljanje.
+- Safari se pri izbiri kategorij (»vse aplikacije«) ne zaklene; izbrati ga je treba posebej (lastnost iOS, ni popravljeno).
+- Test na napravi `ShieldOnDeviceTests` (samo pravi telefon; Spotify, `LOCKED_APP` ga zamenja): začne fokus, preveri zaslon, »Back to work«, obvestilo, odpre Worktide, konča fokus. Potrebuje Settings › Developer › Enable UI Automation.
+- Testi: Mac 52/52 ✓, iPhone UI na simulatorju 4/4 ✓ (+1 preskočen), na Nacetovem iPhonu `ShieldOnDeviceTests` ✓.
+
 ## 2026-12-10 (18) — v2: testi
 
 - Trije stari UI testi (`AddTaskKeyboardTests` ×2, `ScrollTests`) popravljeni: pred testom `ensureTestProject` prek »+« › New Project ustvari projekt »UITest«, če ga še ni; testi iščejo samo »Add task to UITest«.

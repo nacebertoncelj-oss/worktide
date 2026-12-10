@@ -17,6 +17,8 @@ final class FocusChallengeTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(lock.frame.width, 44)
         XCTAssertGreaterThanOrEqual(lock.frame.height, 44)
         start.tap()
+        // The explanation before the first focus after installing.
+        if app.alerts.buttons["Continue"].waitForExistence(timeout: 3) { app.alerts.buttons["Continue"].tap() }
         // The system's Screen Time prompt, only on the first start after installing.
         let dontAllow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons
             .matching(NSPredicate(format: "label BEGINSWITH 'Don' AND label ENDSWITH 'Allow'")).firstMatch

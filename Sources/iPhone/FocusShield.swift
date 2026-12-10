@@ -2,6 +2,7 @@ import BernaDesignSystem
 import FamilyControls
 import ManagedSettings
 import SwiftUI
+import UserNotifications
 
 // Locking apps in focus (Screen Time), on since v2. Family Controls works with development
 // signing; TestFlight and the App Store need Apple's approval of the Distribution entitlement.
@@ -48,10 +49,14 @@ final class FocusShield: ObservableObject {
     /// (or cannot be given, as in the simulator).
     func authorize() async -> Bool {
         let center = AuthorizationCenter.shared
-        if center.authorizationStatus == .approved { return true }
-        try? await center.requestAuthorization(for: .individual)
-        status = center.authorizationStatus
-        return status == .approved
+        if center.authorizationStatus != .approved {
+            try? await center.requestAuthorization(for: .individual)
+            status = center.authorizationStatus
+        }
+        guard status == .approved else { return false }
+        // The shield's "Back to work" reaches Worktide through a notification (asked once by iOS).
+        _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert])
+        return true
     }
 
     /// Focus started or ended, here or on the other device: the lock follows, and a picker still
@@ -114,12 +119,29 @@ struct FocusBar: View {
     @EnvironmentObject private var shield: FocusShield
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isChallenging = false
+    @State private var isIntroShown = false
+    /// The first "Start focus" on this phone explains the lock first (Nace, 2026-12-10).
+    @AppStorage("hasSeenFocusIntro") private var hasSeenFocusIntro = false
 
     var body: some View {
         Button(store.isFocusing ? "End focus" : "Start focus") {
-            if store.isFocusing { isChallenging = true } else { startFocus() }
+            if store.isFocusing {
+                isChallenging = true
+            } else if !hasSeenFocusIntro {
+                isIntroShown = true
+            } else {
+                startFocus()
+            }
         }
         .buttonStyle(.berna(store.isFocusing ? .ghost : .primary))
+        .alert("Focus locks your apps", isPresented: $isIntroShown) {
+            Button("Continue") {
+                hasSeenFocusIntro = true
+                startFocus()
+            }
+        } message: {
+            Text("While you’re in focus, the apps you choose can’t be opened. End focus in Worktide to use them again.")
+        }
         .fullScreenCover(isPresented: $isChallenging) {
             ChallengeView(onComplete: endFocus, onCancel: { isChallenging = false })
                 .preferredColorScheme(.dark)
@@ -133,6 +155,10 @@ struct FocusBar: View {
     private func startFocus() {
         guard !shield.hasAskedForApps else {
             setFocus(true)
+            // Phones that chose apps before the shield's notification existed are asked here.
+            if shield.willLock {
+                Task { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) }
+            }
             return
         }
         Task {
@@ -170,7 +196,8 @@ struct LockButton: View {
         Button {
             if shield.status == .denied { isRefusedAlertShown = true } else { askAndChoose() }
         } label: {
-            Image(systemName: shield.willLock ? "lock" : "lock.open")
+            // A settings icon, not a lock (Nace, 2026-12-10).
+            Image(systemName: "gearshape")
                 .font(BernaFont.headline)
                 .foregroundStyle(BernaColor.textSecondary)
                 .frame(width: BernaSize.controlMedium, height: BernaSize.controlMedium)

@@ -5,7 +5,7 @@ from focus (iPhone and Mac), and choosing which apps lock (iPhone). Everything e
 ONBOARDING records it. Berna tokens and components only; no new package components needed.
 
 Settled before this spec (not re-decided here): lock follows the synced focus state (it also
-locks when the Mac starts focus); system `FamilyActivityPicker` and system shield screen; the
+locks when the Mac starts focus); system `FamilyActivityPicker`; Worktide's own shield screen ("You’re in focus" / "Open Worktide to end it." / "Back to work", which posts a notification that opens Worktide, as in Still Focused; Nace, 2026-12-10, replaces the system shield); an alert "Focus locks your apps" before the first focus on a phone (Nace, 2026-12-10); the
 banner text "Apps you chose stay locked until you end focus."; the Still Focused challenge.
 
 ---
@@ -25,7 +25,7 @@ There is no duplicate, because there is no second place.
 |---|---|
 | Where | Bottom left, mirroring the "+" at the bottom right; "Start focus" stays centred. Same bottom padding as "+" (`BernaSpacing.lg` sides, `BernaSpacing.sm` bottom). |
 | Look | Same as the "+": `BernaSize.controlMedium` circle, `bernaFloating(in: Circle(), interactive: true)`. Icon `BernaFont.headline`, colour `BernaColor.textSecondary` (quieter than "+", which is `textPrimary`). |
-| Icon | `lock` when apps will lock (access approved and at least one app, category or website chosen); `lock.open` otherwise. |
+| Icon | `gearshape`, always (Nace, 2026-12-10: a settings icon instead of `lock` / `lock.open`). |
 | VoiceOver | Label "Locked apps"; value "3 chosen" / "None chosen" / "Screen Time is off". |
 | When shown | Out of focus only, and not while typing (same rule as "+"). It leaves and returns with the other controls in the focus sequence (`FocusSequence.controls`). Reason: apps cannot be unlocked mid-focus by editing the list (as in Still Focused). |
 | Tap | Access approved → system picker opens. Not yet asked → system Screen Time prompt, then the picker if approved. Refused → alert (see 1.3). |

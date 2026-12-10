@@ -84,6 +84,9 @@ targets:
           - WorktideMac.icon
     dependencies:
       - package: BernaDesignSystem
+      # The screen over a locked app and its "Back to work" button (v2).
+      - target: WorktideShield
+      - target: WorktideShieldAction
     info:
       path: Resources/Info.plist
       properties:
@@ -125,6 +128,62 @@ targets:
           - CloudKit
         aps-environment: development
         # Screen Time, locks the chosen apps in focus (v2; see Sources/iPhone/FocusShield.swift).
+        com.apple.developer.family-controls: true
+
+  WorktideShield:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Sources/Shield
+      # For the logo on the shield (LaunchLogo).
+      - path: Resources/Assets.xcassets
+    dependencies:
+      - package: BernaDesignSystem
+      - sdk: ManagedSettings.framework
+      - sdk: ManagedSettingsUI.framework
+    info:
+      path: Sources/Shield/Info.plist
+      properties:
+        CFBundleDisplayName: Worktide
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).ShieldConfigurationExtension"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nacebertoncelj.worktide.shield
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+    entitlements:
+      path: Sources/Shield/WorktideShield.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+
+  WorktideShieldAction:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Sources/ShieldAction
+    dependencies:
+      - sdk: ManagedSettings.framework
+    info:
+      path: Sources/ShieldAction/Info.plist
+      properties:
+        CFBundleDisplayName: Worktide
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettings.shield-action-service
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).ShieldActionExtension"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nacebertoncelj.worktide.shieldaction
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+    entitlements:
+      path: Sources/ShieldAction/WorktideShieldAction.entitlements
+      properties:
         com.apple.developer.family-controls: true
 
   WorktidePhoneUITests:

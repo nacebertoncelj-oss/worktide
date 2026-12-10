@@ -211,6 +211,9 @@ final class CloudSync {
             if !saved.didFirstUpload { fetchedBeforeFirstUpload.insert(name) }
             switch record.recordType {
             case RecordType.state:
+                // A focus change of this device not sent yet is newer than what iCloud holds
+                // (which can be this device's own earlier change): it wins.
+                guard !engine.state.pendingRecordZoneChanges.contains(.saveRecord(Self.stateID)) else { continue }
                 remote.focusStart = .some(record["focusStart"] as? Date)
             case RecordType.task:
                 guard let id = UUID(uuidString: name), let day = record["day"] as? Date else { continue }
