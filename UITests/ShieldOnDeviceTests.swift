@@ -52,7 +52,7 @@ final class ShieldOnDeviceTests: XCTestCase {
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: NSTemporaryDirectory() + "wt-shield.png"))
 
         // "Back to work": the app closes and the notification arrives.
-        let back = locked.buttons["Back to work"].exists ? locked.buttons["Back to work"] : springboard.buttons["Back to work"]
+        let back = locked.buttons["Back to work"].exists ? locked.buttons["Back to work"].firstMatch : springboard.buttons["Back to work"].firstMatch
         back.tap()
         let banner = springboard.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS 'Tap to get back to your plan'")).firstMatch

@@ -1,5 +1,11 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-10 (26) — vsi avtomatski testi na kodi builda 5
+
+- Build 5 za iOS in macOS je v TestFlightu (Nace preveril).
+- Testi: Mac 54 ✓, iPhone UI na simulatorju 4/4 ✓ (sveža namestitev), `ShieldOnDeviceTests` na Nacetovem iPhonu ✓ (po popravku testa: »Back to work« ima dva zadetka, zdaj `firstMatch`). Test na telefonu namesti Debug različico čez TestFlight.
+- Ni preverjeno: build 5 iz TestFlighta ročno (Release, z Distribution podpisom).
+
 ## 2026-12-10 (25) — Family Controls (Distribution), build 5 naložen
 
 - Apple je Family Controls (Distribution) že odobril (za ekipo); Nace ga je vklopil za `worktide`, `worktide.shield`, `worktide.shieldaction`.
