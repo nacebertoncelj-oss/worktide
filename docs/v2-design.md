@@ -112,13 +112,15 @@ Mac (Nace, 2026-12-09: harder exit on both).
 |---|---|
 | Trigger | "End focus" (stays `.berna(.ghost)`) opens the challenge instead of ending focus. |
 | Presentation | `.fullScreenCover`, as in Still Focused. Background `WorktideBackdrop()` (phone is dark-only). No swipe-down (cover). |
-| Top bar | `BernaTopBar` with leading `BernaIconButton(systemImage: "xmark", label: "Keep focusing")`. |
-| Heading | **"Connect 1 to 6"** — `BernaFont.title`, `textPrimary`. |
-| Subtitle | **"In one stroke. Lift your finger or miss a number and it starts over."** — `BernaFont.subheadline`, `textSecondary`, centred; horizontal padding `BernaSpacing.xxxl`, top `BernaSpacing.lg`. |
-| Board | Rest of the screen, padding `BernaSpacing.xxl`. Circles `BernaSize.controlLarge` (56) across. |
-| Circle | Not yet: `BernaColor.fill`, 1 pt `BernaColor.border`, number `BernaFont.headline` `textPrimary`. Connected: `BernaColor.inverse`, number `textOnInverse`. |
-| Stroke | `textPrimary`, width `BernaSpacing.xs`, round caps and joins; a segment follows the finger from the last connected circle. |
-| Feedback | Haptic `.error` on a mistake or a lift after starting; `.success` on completion. Reset animates with `BernaMotion.fast`. |
+| Look | Look "A", chosen by Nace on 2026-12-10 from three: no top bar. |
+| Heading | **"End focus?"**: `BernaFont.display`, `textPrimary`. |
+| Subtitle | **"Connect 1 to 6 in one stroke."**: `BernaFont.subheadline`, `textSecondary`, centred. |
+| Board | Between the words and the progress, horizontal padding `BernaSpacing.xxl`. Circles `BernaSize.controlLarge` (56) across. No circle lies between consecutive numbers, so each stroke can be straight. |
+| Circle | Glass (`bernaFloating`), number `BernaFont.headline` `textPrimary`; the next number has a 2 pt accent ring. Connected: accent fill, number `onAccent`. |
+| Stroke | Accent, width `BernaSpacing.xs`, round caps and joins; a segment follows the finger from the last connected circle. |
+| Progress | Six small capsules under the board, accent as each number is connected. |
+| Keep focusing | Primary button at the bottom, the main action. |
+| Feedback | Haptic `.error` on a mistake or a lift after starting, and the board shakes (not with Reduce Motion); `.success` on completion. Reset animates with `BernaMotion.fast`. |
 | Cancel | "Keep focusing" closes the cover; focus continues; nothing else changes. |
 | Success | Short pause (`BernaMotion.standardDuration`) so the full line is seen, then the cover closes and `store.endFocus()` runs inside the usual calm focus sequence; apps unlock (lock follows state). No undo. |
 | Focus ended elsewhere | If the Mac ends focus while the cover is open, it closes by itself. |
@@ -189,8 +191,8 @@ because the numbers are in random places and have to be found.
 | Picker footer | "They stay locked until you end focus." |
 | Refused alert | "Screen Time is off" / "To lock apps in focus, allow Worktide in Settings → Screen Time." / "Try Again" · "Not Now" |
 | Banner | "Other apps stay locked while you’re in focus." |
-| Challenge heading | "Connect 1 to 6" |
-| Subtitle, iPhone | "In one stroke. Lift your finger or miss a number and it starts over." |
+| Challenge heading | "End focus?" (iPhone), "Connect 1 to 6" (Mac) |
+| Subtitle, iPhone | "Connect 1 to 6 in one stroke." |
 | Subtitle, Mac | "In one drag. Let go or miss a number and it starts over." |
 | Subtitle, VoiceOver | "Find and tap the numbers 1 to 6 in order. A wrong number starts over." |
 | Cancel | "Keep focusing" |
