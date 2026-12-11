@@ -5,7 +5,9 @@
 - Trije videzi obvestila o zaklepanju iPhona (A podnapis, B tiha oznaka, C spuščeno obvestilo); Nace je izbral B: »iPhone apps locked« z ikono levo od »End focus«, ves čas fokusa. Časovno obvestilo in poskusna koda odstranjena.
 - Videz: temni privzet, v Settings samo Dark / Light (brez »System«).
 - Orb v pasu: Nace ga je pogledal, ostane, kot je.
-- Odprto: razmestitev sheme CloudKit v Production (glej 33).
+- Shema CloudKit razmeščena v Production (Nace). Fokus z Maca zdaj pride na iPhone ✓.
+- iPhone ni zaklenil ničesar: TestFlight namestitev še nikoli ni vprašala za Screen Time in aplikacije (vpraša samo prvi »Start focus« na telefonu). Nace: telefon naj vpraša tudi, ko fokus pride z Maca. Narejeno: ob odprtju aplikacije v fokusu brez izbranih aplikacij enkrat vpraša za dostop in izbor, zaklep velja takoj.
+- Build 7 (iPhone + Mac) naložen v TestFlight. Ni preverjeno na napravi: vprašanje v fokusu z Maca, vrstni red »Others«.
 
 ## 2026-12-11 (33) — test builda 6 na obeh napravah
 

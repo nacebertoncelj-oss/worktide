@@ -21,6 +21,8 @@ final class FocusShield: ObservableObject {
     @Published var isChoosingApps = false
     /// Focus starts once the picker closes: the first "Start focus" (spec 1.4).
     var startsFocusAfterChoosing = false
+    /// The picker is open for the first choice while focus already runs (started on the Mac).
+    var isChoosingInFocus = false
     /// The first "Start focus" has asked for access and apps, whatever the answer: it is asked
     /// once per phone, then the lock button is the way back.
     var hasAskedForApps: Bool {
@@ -66,6 +68,22 @@ final class FocusShield: ObservableObject {
         if isFocusing { isChoosingApps = false }
     }
 
+    /// Focus came from the Mac before this phone was ever asked: it asks now, once, so focus
+    /// started on the Mac locks the phone too (Nace, 2026-12-11). Only in the foreground: iOS
+    /// cannot ask in the background, and a failed ask would count as asked.
+    func askInFocusIfNeeded() {
+        guard !hasAskedForApps, !isChoosingInFocus, chosenCount == 0, status != .denied else { return }
+        isChoosingInFocus = true
+        Task {
+            if await authorize() {
+                isChoosingApps = true
+            } else {
+                hasAskedForApps = true
+                isChoosingInFocus = false
+            }
+        }
+    }
+
     /// Locks the chosen apps, or with `false` unlocks everything. In focus nothing is cleared when
     /// access does not read as approved (it can, briefly, at launch): the lock already set stays.
     func setLocked(_ isLocked: Bool) {
@@ -85,19 +103,32 @@ final class FocusShield: ObservableObject {
 struct FocusLock: ViewModifier {
     @EnvironmentObject private var store: DayStore
     @EnvironmentObject private var shield: FocusShield
+    @Environment(\.scenePhase) private var scenePhase
 
     func body(content: Content) -> some View {
         content
             .onChange(of: shield.status) { shield.setLocked(store.isFocusing) }
+            .onChange(of: store.isFocusing, initial: true) { askInFocusIfNeeded() }
+            .onChange(of: scenePhase) { askInFocusIfNeeded() }
             .familyActivityPicker(
                 headerText: "Choose apps to lock in focus",
                 footerText: "They stay locked until you end focus.",
                 isPresented: $shield.isChoosingApps,
                 // In focus the choice is kept as it was: apps are not unlocked by editing the list.
-                selection: Binding { shield.selection } set: { if !store.isFocusing { shield.selection = $0 } }
+                // The first choice, asked in focus, is the exception.
+                selection: Binding { shield.selection } set: {
+                    if !store.isFocusing || shield.isChoosingInFocus { shield.selection = $0 }
+                }
             )
             .onChange(of: shield.isChoosingApps) { _, isChoosing in
                 guard !isChoosing else { return }
+                // The first choice, made in focus: the lock applies at once.
+                if shield.isChoosingInFocus {
+                    shield.isChoosingInFocus = false
+                    shield.hasAskedForApps = true
+                    shield.setLocked(store.isFocusing)
+                    return
+                }
                 // Closed because focus started (from the Mac): the ask did not finish, so the
                 // next "Start focus" asks again.
                 guard !store.isFocusing else {
@@ -109,6 +140,10 @@ struct FocusLock: ViewModifier {
                 shield.startsFocusAfterChoosing = false
                 withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : BernaMotion.standard) { store.startFocus() }
             }
+    }
+
+    private func askInFocusIfNeeded() {
+        if store.isFocusing, scenePhase == .active { shield.askInFocusIfNeeded() }
     }
 }
 
