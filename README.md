@@ -2,12 +2,12 @@
 
 A calm day planner for Mac and iPhone. Plan the day on your Mac, keep it on your desk on your iPhone, and focus with an orb that grows as you finish tasks.
 
-![Worktide on a desk](docs/app-store/iphone-6.9/01-desk.png)
+![Worktide on a desk](docs/app-store/v1.0/iphone-6.9/iPhone%2001-desk.png)
 
 <p>
-  <img src="docs/app-store/iphone-6.9/02-list.png" width="32%" alt="The day's tasks on project cards">
-  <img src="docs/app-store/iphone-6.9/03-focus.png" width="32%" alt="Focus mode with the orb timer">
-  <img src="docs/app-store/iphone-6.9/04-orb.png" width="32%" alt="Six stages of the orb">
+  <img src="docs/app-store/v1.0/iphone-6.9/iPhone%2002-list.png" width="32%" alt="The day's tasks on project cards">
+  <img src="docs/app-store/v1.0/iphone-6.9/iPhone%2003-focus.png" width="32%" alt="Focus mode with the orb timer">
+  <img src="docs/app-store/v1.0/iphone-6.9/iPhone%2005-orb.png" width="32%" alt="Six stages of the orb">
 </p>
 
 - **Mac:** tasks by project, a schedule for the day, keyboard for everything.

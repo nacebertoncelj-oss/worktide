@@ -165,4 +165,4 @@ planner,daily planner,tasks,to do,focus,schedule,projects,time blocking,day,orb,
 | Mac 03 | Puzzle pieces, but it's your day. | Drag tasks into place until it all fits. |
 | Mac 04 | Do not disturb, times two. | Start focus on one, and the other joins in. |
 
-Slike: `docs/app-store/iphone-6.3/` (1206 × 2622, to zahteva App Store Connect), `iphone-6.9/` (1320 × 2868), `mac/` (2880 × 1800).
+Slike: `docs/app-store/v1.0/` z mapami `iphone-6.3/` (1206 × 2622, to zahteva App Store Connect), `iphone-6.9/` (1320 × 2868), `mac/` (2880 × 1800).
