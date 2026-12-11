@@ -321,6 +321,10 @@ final class DayStore: ObservableObject {
     func startFocus(now: Date = .now) {
         guard !isFocusing else { return }
         focusStart = now
+        #if DEBUG
+        // App Store screenshots: the orb shows 42 minutes of focus.
+        if CommandLine.arguments.contains("-demo") { focusStart = now.addingTimeInterval(-42 * 60) }
+        #endif
         sync?.focusChanged()
     }
 

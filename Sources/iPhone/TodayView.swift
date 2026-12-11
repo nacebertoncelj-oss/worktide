@@ -205,6 +205,10 @@ struct TodayView: View {
             endTyping()
             // Only for focus that begins now, not one already on at launch or from the first fetch.
             if shield.willLock, store.focusIsFresh() { showLockBanner() }
+            #if DEBUG
+            // App Store screenshots: the banner without Screen Time (the simulator has none).
+            if CommandLine.arguments.contains("-demo") { showLockBanner() }
+            #endif
         }
         // One message at a time: "Undo" takes the banner's place.
         .onChange(of: list.undo) { _, undo in

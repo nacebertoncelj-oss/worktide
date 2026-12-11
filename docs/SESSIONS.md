@@ -1,5 +1,11 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-11 (28) — slike 1–3 v slogu 1.0
+
+- Nace: slike z AI fotografijami so bile zamaknjene in v drugem slogu. Nove so v slogu 1.0 (bež ozadje, narisan telefon); okvir izmerjen na sliki 1.0 in preverjen s primerjavo slikovnih točk (rob, polmer, senca, spodnji rez), vogali pregledani povečani.
+- Seznam in izziv iz simulatorja 6,9" (ista velikost kot 1.0); ščit z iPhona. `-demo` zdaj nastavi fokus na 0:42 in pokaže obvestilo brez Screen Time (samo DEBUG).
+- Preverjeno: Mac 54 ✓, iPhone build ✓, slike pregledane. Odprto: slika 4 je še iz 1.0 (brez »Others«).
+
 ## 2026-12-10 (27) — App Store 1.1: besedila in slike 1–3
 
 - `APP-STORE.md`: razdelek za 1.1 (podnaslov, promocijsko besedilo, opis s »FOCUS THAT LOCKS«, ključne besede, What's New, opomba za pregled o Family Controls, napisi 1–6, pozivi za fotografije).

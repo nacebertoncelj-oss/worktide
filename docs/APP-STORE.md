@@ -59,14 +59,9 @@ Focus now locks the apps you choose on your iPhone. Open one and Worktide's scre
 
 Mac 01 dobi podnapis »Start focus on the Mac. Your phone locks too.«; ostale slike za Mac ostanejo.
 
-Slike 1–3 so v `docs/app-store/v1.1/iphone-6.9/` (1320 × 2868) in `iphone-6.3/` (1206 × 2622): AI fotografija z zelenim zaslonom in pravi posnetek aplikacije (1 in 2 z iPhona, 3 iz simulatorja; demo podatki z `-demo`, napol povezan potez z `-demoChallenge 3`, oboje samo v DEBUG). Slike 4–6 so iz 1.0.
+Slike 1–3 so v `docs/app-store/v1.1/iphone-6.9/` (1320 × 2868) in `iphone-6.3/` (1206 × 2622), v slogu slik 1.0: bež ozadje, narisan telefon (okvir izmerjen na sliki 1.0 »iPhone 03«), status 10:15. Zasloni: ščit z iPhona, seznam in izziv iz simulatorja 6,9" (`-demo`: izmišljen dan, fokus 0:42, obvestilo brez Screen Time; `-demoChallenge 3`; oboje samo v DEBUG). Sliki 4–6 sta iz 1.0 (slika 4 še brez naslova »Others«).
 
-**Pozivi za fotografije** (zaslon enakomerno zelen #00FF00, brez odsevov, da ga lahko zamenjamo)
-
-- Slika 1: Close-up of a hand holding a black iPhone upright, screen solid #00FF00, evening light, dark wooden desk and a plant softly blurred behind, calm and moody, portrait 9:19.5.
-- Slika 2: Top-down view of a dark wooden desk at night, laptop corner, open notebook with pen, cup of tea, a black iPhone lying face up in the middle with a solid #00FF00 screen, warm lamp light, portrait.
-- Slika 3: A thumb sliding across a black iPhone held in one hand, screen solid #00FF00, slight motion blur on the thumb, soft blue glow in the background, portrait.
-- Mac 01: A MacBook Pro and an iPhone on a stand side by side on a wooden desk, both screens solid #00FF00, warm lamp, dark wall, 16:10.
+AI fotografije z zelenim zaslonom (v Downloads) niso uporabljene: temne in drugačne od slik 1.0.
 
 ## App Information
 
