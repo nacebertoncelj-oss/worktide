@@ -3,8 +3,9 @@ import Foundation
 /// What the user chose in Settings. Kept in the app's preferences.
 @MainActor
 final class AppSettings: ObservableObject {
+    /// Dark first; light only by choice in Settings, never from the system (Nace, 2026-12-11).
     enum Appearance: String, CaseIterable, Identifiable {
-        case system, light, dark
+        case dark, light
         var id: Self { self }
     }
 
@@ -25,7 +26,7 @@ final class AppSettings: ObservableObject {
         dayEnd = defaults.object(forKey: "dayEnd") as? Double ?? 18
         defaultTaskLength = defaults.object(forKey: "defaultTaskLength") as? Double ?? 1
         movesUnfinishedToToday = defaults.object(forKey: "movesUnfinishedToToday") as? Bool ?? true
-        appearance = defaults.string(forKey: "appearance").flatMap(Appearance.init) ?? .system
+        appearance = defaults.string(forKey: "appearance").flatMap(Appearance.init) ?? .dark
     }
 
     var hours: DayHours { DayHours(first: dayStart, last: dayEnd) }

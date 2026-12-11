@@ -141,9 +141,9 @@ No accent colour on the challenge: the accent stays the orb's in focus.
 | Feedback | No haptics; reset animates with `BernaMotion.fast`. |
 | Focus ended elsewhere | The popup closes by itself when the phone ends focus. |
 
-**Locked apps on the Mac:** no setting or icon. Each time focus begins, a note in the focus band,
-"Your iPhone apps stay locked while you’re in focus.", for 7 s, then it goes (Nace, 2026-12-11:
-starting focus on the Mac also locks the phone's apps, so the Mac says so).
+**Locked apps on the Mac:** no setting. While focus runs, a quiet label left of "End focus":
+phone-with-lock icon and "iPhone apps locked", footnote, tertiary text (Nace, 2026-12-11: look
+"B" of three; it replaced a 7 s note in a floating pill).
 
 ---
 
@@ -191,7 +191,7 @@ because the numbers are in random places and have to be found.
 | Picker footer | "They stay locked until you end focus." |
 | Refused alert | "Screen Time is off" / "To lock apps in focus, allow Worktide in Settings → Screen Time." / "Try Again" · "Not Now" |
 | Banner | "Other apps stay locked while you’re in focus." |
-| Mac note | "Your iPhone apps stay locked while you’re in focus." |
+| Mac label | "iPhone apps locked" |
 | Challenge heading | "End focus?" |
 | Subtitle | "Connect 1 to 6 in one stroke." |
 | Subtitle, VoiceOver | "Find and tap the numbers 1 to 6 in order. A wrong number starts over." |

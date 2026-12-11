@@ -1,5 +1,12 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-11 (34) — oznaka zaklepanja na Macu, temni videz privzet
+
+- Trije videzi obvestila o zaklepanju iPhona (A podnapis, B tiha oznaka, C spuščeno obvestilo); Nace je izbral B: »iPhone apps locked« z ikono levo od »End focus«, ves čas fokusa. Časovno obvestilo in poskusna koda odstranjena.
+- Videz: temni privzet, v Settings samo Dark / Light (brez »System«).
+- Orb v pasu: Nace ga je pogledal, ostane, kot je.
+- Odprto: razmestitev sheme CloudKit v Production (glej 33).
+
 ## 2026-12-11 (33) — test builda 6 na obeh napravah
 
 - Mac (TestFlight 6, upravljan prek Accessibility): obvestilo ob začetku fokusa ✓, izziv »End focus?« s potegom 1–6 konča fokus ✓, svetli pas z orbom v »črnilu« ✓.
