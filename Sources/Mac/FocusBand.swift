@@ -10,6 +10,8 @@ struct FocusBand: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.colorScheme) private var colorScheme
+    @AppStorage("trialBand") private var trialBand = LightTrial.Band.current
     /// The note at focus start that the phone's apps lock too; its id, so an older one's timer
     /// does not hide a newer one.
     @State private var note: UUID?
@@ -29,6 +31,14 @@ struct FocusBand: View {
                     .accessibilityValue(time.map { "Focus \($0)" } ?? "")
             }
             .frame(width: WorktideMetrics.orb, height: WorktideMetrics.orbBandHeight)
+            // Trial "Light": the orb keeps its black, on a tile of its own.
+            .background {
+                if isLightBand {
+                    RoundedRectangle(cornerRadius: BernaRadius.xl, style: .continuous)
+                        .fill(BernaColor.background)
+                        .environment(\.colorScheme, .dark)
+                }
+            }
 
             VStack(alignment: .leading, spacing: BernaSpacing.xxs) {
                 if store.isLoading {
@@ -72,8 +82,15 @@ struct FocusBand: View {
         .padding(.leading, BernaSpacing.sm)
         .padding(.trailing, BernaSpacing.xl)
         .padding(.vertical, BernaSpacing.sm)
-        .background { BernaGlassSurface() }
-        .environment(\.colorScheme, .dark)
+        .background {
+            BernaGlassSurface()
+            // Trial "Black": the band black in the light look too.
+            if isLight, trialBand == .black {
+                RoundedRectangle(cornerRadius: BernaRadius.xxl, style: .continuous).fill(BernaColor.background)
+            }
+        }
+        // Trial "Light": the band's text follows the light look; otherwise the band is dark.
+        .environment(\.colorScheme, isLightBand ? .light : .dark)
         // Only for focus that begins now, not one already on at launch; gone when focus ends.
         .onChange(of: store.isFocusing) { _, isFocusing in
             if isFocusing, store.focusIsFresh() {
@@ -83,6 +100,9 @@ struct FocusBand: View {
             }
         }
     }
+
+    private var isLight: Bool { colorScheme == .light }
+    private var isLightBand: Bool { isLight && trialBand == .light }
 
     private var noteMotion: Animation? { reduceMotion ? nil : BernaMotion.standard }
 

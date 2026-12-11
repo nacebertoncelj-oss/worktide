@@ -5,11 +5,15 @@ import SwiftUI
 /// middle dark. The Mac has blue lower left, violet right and teal at the bottom; the phone has
 /// blue top left and violet bottom right. Cloud sizes are shares of the screen's longer side.
 struct WorktideBackdrop: View {
+    /// Temporary (Mac, Nace 2026-12-11): trial "Darker" for the light look.
+    @AppStorage("trialCardEdge") private var trialCardEdge = "Now"
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         GeometryReader { geometry in
             let side = max(geometry.size.width, geometry.size.height)
             ZStack {
-                BernaColor.backgroundGrouped
+                trialCardEdge == "Darker" && colorScheme == .light ? BernaColor.backdrop : BernaColor.backgroundGrouped
                 ForEach(Array(Self.clouds.enumerated()), id: \.offset) { _, cloud in
                     let size = side * cloud.size
                     Circle()

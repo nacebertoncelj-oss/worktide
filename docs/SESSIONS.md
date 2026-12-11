@@ -1,5 +1,10 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-11 (30) — poskusi za svetli videz na Macu
+
+- V svetlem videzu sta bila pas z orbom (bel tekst na svetlem steklu) in »Add task« skoraj nevidna. V Nastavitvah na Macu »Trial: light look« s stikali: Orb band (Now / Black / Light z orbom na črni ploščici), Card edge (Now / Border / Shadow / Darker), Add task (Now / Blue + / Grey), Project menu (Blue / Grey), Drag grips (Always / On hover). Vse začasno v `Sources/Mac/LightTrial.swift`.
+- Preverjeno: Mac 55 ✓, build za Mac in iPhone ✓. Ni preverjeno: videz (Nace izbere v aplikaciji).
+
 ## 2026-12-11 (29) — Mac poravnan s telefonom
 
 - Mac: »Others« z mestom med projekti (sinhronizirano prek zapisa `State`, tudi telefon zdaj bere sinhronizirano vrednost), Move Up/Down mimo »Others«, vlečenje naslova projekta premakne kartico, obkljukana naloga ostane ~1,6 s; v fokusu sive kljukice, črta »zdaj« in okvir »zdaj«; izziv v videzu A; ob vsakem začetku fokusa 7 s obvestilo »Your iPhone apps stay locked while you’re in focus.«.
