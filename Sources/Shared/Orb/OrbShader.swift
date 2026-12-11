@@ -38,7 +38,7 @@ struct OrbUniforms {
     float coronaAlpha;
     float digitMix;    // 0..1: the core's points gather into the focus time (`digits`)
     float digitCount;  // points in `digits`
-    float2 padding;
+    float2 ink;        // x: 1 draws dark ink over a light background; y is padding
 };
 
 struct VertexOut {
@@ -249,7 +249,7 @@ vertex VertexOut orb_vertex(uint vid [[vertex_id]],
         float lit = isHalo ? 0.12 : 0.9;
         out.alpha = mix(out.alpha, lit, u.digitMix);
         out.pointSize = mix(out.pointSize, isHalo ? out.pointSize * 0.3 : out.pointSize, u.digitMix);
-        out.color = mix(out.color, float3(1.0), 0.5 * u.digitMix);
+        out.color = mix(out.color, float3(u.ink.x > 0.5 ? 0.0 : 1.0), 0.5 * u.digitMix);
     }
     return out;
 }
@@ -261,6 +261,9 @@ fragment float4 orb_fragment(VertexOut in [[stage_in]],
     float falloff = smoothstep(1.0, 0.0, d);
     falloff *= falloff;
     float a = in.alpha * falloff;
+    // Ink: the same hue, deep, and laid over the background instead of added to it.
+    // Each point is denser: one light point is faint and many add up, ink points only lay over.
+    if (u.ink.x > 0.5) { float ia = min(1.0, a * 3.0); return float4(in.color * 0.3 * ia, ia); }
     return float4(in.color * a, a); // premultiplied, blended additively
 }
 

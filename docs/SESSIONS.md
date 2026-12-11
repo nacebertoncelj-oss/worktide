@@ -1,5 +1,12 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-11 (31) — svetli videz na Macu: Nacetove izbire
+
+- Pas z orbom v svetlem videzu svetel (temen tekst) s tankim robom `BernaColor.border`; orb v svetlem videzu nariše »črnilo« (temni odtenki, prekrivanje namesto seštevanja svetlobe; `isInk` v `OrbView`, nov par cevovodov v `OrbRenderer`).
+- Ozadje okna v svetlem videzu na Macu malo temnejše (`BernaColor.backdrop`). »Add task« v `textTertiary` (med prejšnjo bledo in sivo). Naslov projekta brez spremembe kazalca (vlečenje ostane). Ročke ≡ vedno vidne, meni »…« nespremenjen.
+- Poskus ostane samo za gumb »New project«: Nastavitve › Trial: Now / Glass (isto besedilo, ikona in velikost na Liquid Glass).
+- Preverjeno: Mac 55 ✓, iPhone build ✓, posnetek okna v svetlem videzu pregledan. Ni preverjeno: orb v fokusu in na višjih stopnjah v svetlem videzu.
+
 ## 2026-12-11 (30) — poskusi za svetli videz na Macu
 
 - V svetlem videzu sta bila pas z orbom (bel tekst na svetlem steklu) in »Add task« skoraj nevidna. V Nastavitvah na Macu »Trial: light look« s stikali: Orb band (Now / Black / Light z orbom na črni ploščici), Card edge (Now / Border / Shadow / Darker), Add task (Now / Blue + / Grey), Project menu (Blue / Grey), Drag grips (Always / On hover). Vse začasno v `Sources/Mac/LightTrial.swift`.

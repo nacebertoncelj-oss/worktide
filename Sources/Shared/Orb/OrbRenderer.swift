@@ -36,7 +36,8 @@ final class OrbRenderer: NSObject {
         var coronaAlpha: Float
         var digitMix: Float
         var digitCount: Float
-        var padding: SIMD2<Float> = .zero
+        /// x: 1 draws the orb in dark ink, for a light background; y is padding.
+        var ink: SIMD2<Float> = .zero
     }
 
     /// Still Focused draws 16 000 points at this orb size (points); smaller orbs draw fewer and
@@ -57,10 +58,15 @@ final class OrbRenderer: NSObject {
     private var digits: MTLBuffer
     private var digitCount = 0
     private let device: MTLDevice
+    /// Dark ink in place of light, for a light background (the Mac's light look).
+    var isInk = false
 
     private let commandQueue: MTLCommandQueue
     private let pipeline: MTLRenderPipelineState
     private let coronaPipeline: MTLRenderPipelineState
+    /// The same, laid over what is below instead of added to it: ink darkens, light brightens.
+    private let inkPipeline: MTLRenderPipelineState
+    private let inkCoronaPipeline: MTLRenderPipelineState
     private let particles: MTLBuffer
     private let particleCount: Int
 
@@ -95,8 +101,15 @@ final class OrbRenderer: NSObject {
         guard let pipeline = try? device.makeRenderPipelineState(descriptor: descriptor) else { return nil }
         descriptor.vertexFunction = coronaVertex
         descriptor.fragmentFunction = coronaFragment
+        guard let coronaPipeline = try? device.makeRenderPipelineState(descriptor: descriptor) else { return nil }
+        // Ink: premultiplied colour over what is below.
+        attachment.destinationRGBBlendFactor = .oneMinusSourceAlpha
+        attachment.destinationAlphaBlendFactor = .oneMinusSourceAlpha
+        guard let inkCoronaPipeline = try? device.makeRenderPipelineState(descriptor: descriptor) else { return nil }
+        descriptor.vertexFunction = vertex
+        descriptor.fragmentFunction = fragment
         guard
-            let coronaPipeline = try? device.makeRenderPipelineState(descriptor: descriptor),
+            let inkPipeline = try? device.makeRenderPipelineState(descriptor: descriptor),
             let particles = Self.makeParticles(device: device, count: particleCount),
             let digits = device.makeBuffer(length: MemoryLayout<SIMD2<Float>>.stride)
         else { return nil }
@@ -104,6 +117,8 @@ final class OrbRenderer: NSObject {
         self.commandQueue = queue
         self.pipeline = pipeline
         self.coronaPipeline = coronaPipeline
+        self.inkPipeline = inkPipeline
+        self.inkCoronaPipeline = inkCoronaPipeline
         self.particles = particles
         self.particleCount = particleCount
         self.digits = digits
@@ -253,7 +268,8 @@ final class OrbRenderer: NSObject {
             prominenceAmount: s.prominenceAmount,
             coronaAlpha: s.coronaAlpha,
             digitMix: digitMix,
-            digitCount: Float(digitCount)
+            digitCount: Float(digitCount),
+            ink: SIMD2(isInk ? 1 : 0, 0)
         )
     }
 }
@@ -275,12 +291,12 @@ extension OrbRenderer: MTKViewDelegate {
         // (big, faint sprites), then the sharp points on top.
         if stage.coronaAlpha > 0 {
             var uniforms = uniforms(in: view, pass: 0)
-            encoder.setRenderPipelineState(coronaPipeline)
+            encoder.setRenderPipelineState(isInk ? inkCoronaPipeline : coronaPipeline)
             encoder.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
             encoder.setFragmentBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
             encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
         }
-        encoder.setRenderPipelineState(pipeline)
+        encoder.setRenderPipelineState(isInk ? inkPipeline : pipeline)
         encoder.setVertexBuffer(particles, offset: 0, index: 0)
         encoder.setVertexBuffer(digits, offset: 0, index: 2)
         for passKind: Float in [1, 0] {

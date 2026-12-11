@@ -6,11 +6,6 @@ struct SettingsView: View {
     @EnvironmentObject private var settings: AppSettings
     /// Temporary (Nace, 2026-12-11): which "new project" button the Tasks heading has.
     @AppStorage("trialPlusButton") private var trialPlusButton = false
-    @AppStorage("trialBand") private var trialBand = LightTrial.Band.current
-    @AppStorage("trialAddTask") private var trialAddTask = LightTrial.AddTask.current
-    @AppStorage("trialRowMenu") private var trialRowMenu = LightTrial.RowMenu.current
-    @AppStorage("trialCardEdge") private var trialCardEdge = LightTrial.CardEdge.current
-    @AppStorage("trialGrips") private var trialGrips = LightTrial.Grips.always
 
     private let lengths: [Double] = [0.5, 1, 1.5, 2]
 
@@ -46,22 +41,13 @@ struct SettingsView: View {
             BernaSection("Trial") {
                 BernaRow("New project button") {
                     Picker("New project button", selection: $trialPlusButton) {
-                        Text("Button").tag(false)
-                        Text("Round +").tag(true)
+                        Text("Now").tag(false)
+                        Text("Glass").tag(true)
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
                     .fixedSize()
                 }
-            }
-
-            // Temporary: the light look's options, to choose from (Nace, 2026-12-11).
-            BernaSection("Trial: light look", footer: "Orb band, card edge and backdrop change in the light look only.") {
-                trialRow("Orb band", $trialBand)
-                trialRow("Card edge", $trialCardEdge)
-                trialRow("Add task", $trialAddTask)
-                trialRow("Project menu", $trialRowMenu)
-                trialRow("Drag grips", $trialGrips)
             }
 
             BernaSection("Appearance") {
@@ -80,19 +66,6 @@ struct SettingsView: View {
         .padding(BernaSpacing.xxl)
         .frame(width: WorktideMetrics.settingsWidth)
         .bernaScreenBackground(grouped: true)
-    }
-
-    private func trialRow<Option: Hashable & Identifiable & RawRepresentable & CaseIterable>(
-        _ title: String, _ selection: Binding<Option>
-    ) -> some View where Option.RawValue == String, Option.AllCases: RandomAccessCollection {
-        BernaRow(title) {
-            Picker(title, selection: selection) {
-                ForEach(Option.allCases) { Text($0.rawValue).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .fixedSize()
-        }
     }
 
     private func hourPicker(_ title: String, selection: Binding<Double>, range: ClosedRange<Double>) -> some View {

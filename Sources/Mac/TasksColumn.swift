@@ -9,7 +9,7 @@ struct TasksColumn: View {
     @EnvironmentObject private var store: DayStore
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var groupDrag = GroupDrag()
-    /// Temporary (Nace, 2026-12-11, to choose): the round "+" in place of "New project".
+    /// Temporary (Nace, 2026-12-11, to choose): "New project" on Liquid Glass.
     @AppStorage("trialPlusButton") private var trialPlusButton = false
 
     /// What is for editing leaves first going into focus and comes back last (Berna sequence).
@@ -53,7 +53,7 @@ struct TasksColumn: View {
                 // Focus is not the time for new projects.
                 if !store.isFocusing {
                     if trialPlusButton {
-                        PlusMenu()
+                        GlassNewProjectButton()
                             .transition(.opacity.animation(controlsMotion))
                     } else {
                         Button { withAnimation(BernaMotion.standard) { store.adding = .project } } label: {
@@ -250,7 +250,6 @@ private struct ProjectHeader: View {
 
     @EnvironmentObject private var store: DayStore
     @EnvironmentObject private var groupDrag: GroupDrag
-    @AppStorage("trialRowMenu") private var trialRowMenu = LightTrial.RowMenu.current
 
     var body: some View {
         HStack(alignment: .center, spacing: BernaSpacing.sm) {
@@ -282,7 +281,6 @@ private struct ProjectHeader: View {
                 .menuStyle(.borderlessButton)
                 .menuIndicator(.hidden)
                 .fixedSize()
-                .tint(trialRowMenu == .grey ? BernaColor.textSecondary : nil)
                 .help(project == nil ? "Others options" : "Project options")
                 // Not in focus: the list is then only ticked off.
                 .opacity(store.isFocusing ? 0 : 1)
@@ -291,7 +289,6 @@ private struct ProjectHeader: View {
         .padding(.horizontal, WorktideMetrics.rowPadding)
         .frame(minHeight: WorktideMetrics.row)
         .contentShape(Rectangle())
-        .pointerStyle(store.isFocusing ? nil : groupDrag.isDragging ? .grabActive : .grabIdle)
         .gesture(dragToMove, isEnabled: !store.isFocusing)
         .worktideMenu {
             guard !store.isFocusing else { return [] }
@@ -338,11 +335,9 @@ private struct ProjectHeader: View {
     private var dragToMove: some Gesture {
         DragGesture(coordinateSpace: .named(GroupDrag.space))
             .onChanged { value in
-                groupDrag.isDragging = true
                 guard let target = groupDrag.card(at: value.location), target != project?.id else { return }
                 change { store.moveGroup(project?.id, to: target) }
             }
-            .onEnded { _ in groupDrag.isDragging = false }
     }
 
     private func change(_ action: () -> Void) {
@@ -355,7 +350,6 @@ private final class GroupDrag: ObservableObject {
     static let space = "tasksColumn"
     /// Not published: only read while dragging.
     var frames: [Project.ID?: CGRect] = [:]
-    @Published var isDragging = false
 
     /// The card under the pointer; `.none` between cards.
     func card(at point: CGPoint) -> Project.ID?? {
@@ -363,28 +357,24 @@ private final class GroupDrag: ObservableObject {
     }
 }
 
-/// Temporary (Nace, 2026-12-11, to choose in Settings): the phone's round "+" on glass, with
-/// "New Task" (under "Others") and "New Project".
-private struct PlusMenu: View {
+/// Temporary (Nace, 2026-12-11, to choose in Settings): "New project" as it is, on Liquid Glass
+/// like the floating controls of the other Berna apps.
+private struct GlassNewProjectButton: View {
     @EnvironmentObject private var store: DayStore
 
     var body: some View {
-        Menu {
-            Button("New Task") { withAnimation(BernaMotion.standard) { store.adding = .task(nil) } }
-            Button("New Project") { withAnimation(BernaMotion.standard) { store.adding = .project } }
-        } label: {
-            Image(systemName: "plus")
-                .font(BernaFont.headline)
+        Button { withAnimation(BernaMotion.standard) { store.adding = .project } } label: {
+            Label("New project", systemImage: "plus")
+                .font(BernaFont.footnoteStrong)
                 .foregroundStyle(BernaColor.textPrimary)
-                .frame(width: BernaSize.controlCompact, height: BernaSize.controlCompact)
-                .bernaFloating(in: Circle(), interactive: true)
+                .padding(.horizontal, BernaSpacing.md)
+                .frame(minHeight: BernaSize.controlCompact)
+                .bernaFloating(in: Capsule(), interactive: true)
+                .contentShape(Capsule())
         }
-        .menuStyle(.button)
         .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .help("New task or project")
-        .accessibilityLabel("Add")
+        .bernaClickPointer()
+        .help("New project (⇧⌘N)")
     }
 }
 
@@ -443,7 +433,6 @@ private struct TaskRow: View {
     let task: PlanTask
 
     @EnvironmentObject private var store: DayStore
-    @AppStorage("trialGrips") private var trialGrips = LightTrial.Grips.always
     @State private var isHovered = false
     /// A dragged task is over this row and would be inserted above it.
     @State private var isDropTarget = false
@@ -456,8 +445,8 @@ private struct TaskRow: View {
             Image(systemName: "line.3.horizontal")
                 .font(BernaFont.caption.weight(.medium))
                 .foregroundStyle(isHovered ? BernaColor.textTertiary : BernaColor.iconSubtle)
-                // In focus a task is only ticked: no grip. Trial "On hover": only under the pointer.
-                .opacity(store.isFocusing || (trialGrips == .hover && !isHovered) ? 0 : 1)
+                // In focus a task is only ticked: no grip.
+                .opacity(store.isFocusing ? 0 : 1)
                 .pointerStyle(.grabIdle)
                 .help("Drag to reorder, or onto the schedule")
                 .accessibilityHidden(true)
@@ -548,8 +537,6 @@ private struct TimeSlotLabel: View {
 private struct AddTaskButton: View {
     let action: () -> Void
 
-    @Environment(\.bernaTheme) private var theme
-    @AppStorage("trialAddTask") private var trialAddTask = LightTrial.AddTask.current
     @State private var isHovered = false
 
     var body: some View {
@@ -562,14 +549,14 @@ private struct AddTaskButton: View {
                 Image(systemName: "plus")
                     .font(BernaFont.caption.weight(.medium))
                     .frame(width: BernaSize.icon, height: BernaSize.icon)
-                    .foregroundStyle(trialAddTask == .accentPlus ? theme.accentText : textColor)
                     .accessibilityHidden(true)
                 Text("Add task")
                     .font(BernaFont.footnoteStrong)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            // Quiet, so the tasks have the attention (Nace, 2026-12-08, as on the phone).
-            .foregroundStyle(textColor)
+            // Quiet, so the tasks have the attention (Nace, 2026-12-08, as on the phone), but not
+            // so faint it looks disabled (Nace, 2026-12-11).
+            .foregroundStyle(BernaColor.textTertiary)
             .padding(.horizontal, WorktideMetrics.rowPadding)
             .frame(minHeight: WorktideMetrics.row)
             .contentShape(Rectangle())
@@ -582,10 +569,6 @@ private struct AddTaskButton: View {
         .onHover { isHovered = $0 }
         .animation(BernaMotion.fast, value: isHovered)
         .bernaClickPointer()
-    }
-
-    private var textColor: Color {
-        trialAddTask == .current ? BernaColor.iconSubtle : BernaColor.textSecondary
     }
 }
 

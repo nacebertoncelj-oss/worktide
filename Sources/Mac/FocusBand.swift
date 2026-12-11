@@ -2,7 +2,7 @@ import BernaDesignSystem
 import SwiftUI
 
 /// The band at the top: the orb and how far the day is, on glass like the cards (Mist look,
-/// Nace, 2026-11-15; it was black before).
+/// Nace, 2026-11-15; it was black before), light in the light look (2026-12-11).
 struct FocusBand: View {
     @EnvironmentObject private var store: DayStore
     /// "End focus" asks for the challenge first (Nace, 2026-12-09: a harder exit on both).
@@ -11,7 +11,6 @@ struct FocusBand: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.colorScheme) private var colorScheme
-    @AppStorage("trialBand") private var trialBand = LightTrial.Band.current
     /// The note at focus start that the phone's apps lock too; its id, so an older one's timer
     /// does not hide a newer one.
     @State private var note: UUID?
@@ -27,18 +26,11 @@ struct FocusBand: View {
                 let time = store.focusStart.map {
                     Duration.seconds(max(0, context.date.timeIntervalSince($0))).formatted(.time(pattern: .hourMinute))
                 }
-                OrbView(doneCount: store.doneCount, side: WorktideMetrics.orb, isActive: store.isFocusing, digits: time)
+                // In the light look the orb is drawn in dark ink: its light would not show on the band.
+                OrbView(doneCount: store.doneCount, side: WorktideMetrics.orb, isActive: store.isFocusing, digits: time, isInk: isLight)
                     .accessibilityValue(time.map { "Focus \($0)" } ?? "")
             }
             .frame(width: WorktideMetrics.orb, height: WorktideMetrics.orbBandHeight)
-            // Trial "Light": the orb keeps its black, on a tile of its own.
-            .background {
-                if isLightBand {
-                    RoundedRectangle(cornerRadius: BernaRadius.xl, style: .continuous)
-                        .fill(BernaColor.background)
-                        .environment(\.colorScheme, .dark)
-                }
-            }
 
             VStack(alignment: .leading, spacing: BernaSpacing.xxs) {
                 if store.isLoading {
@@ -84,13 +76,13 @@ struct FocusBand: View {
         .padding(.vertical, BernaSpacing.sm)
         .background {
             BernaGlassSurface()
-            // Trial "Black": the band black in the light look too.
-            if isLight, trialBand == .black {
-                RoundedRectangle(cornerRadius: BernaRadius.xxl, style: .continuous).fill(BernaColor.background)
+            // The glass's white edge does not show on the light backdrop: a thin edge of its own
+            // there, as clear as the edge in the dark look (Nace, 2026-12-11).
+            if isLight {
+                RoundedRectangle(cornerRadius: BernaRadius.xxl, style: .continuous)
+                    .strokeBorder(BernaColor.border, lineWidth: 1)
             }
         }
-        // Trial "Light": the band's text follows the light look; otherwise the band is dark.
-        .environment(\.colorScheme, isLightBand ? .light : .dark)
         // Only for focus that begins now, not one already on at launch; gone when focus ends.
         .onChange(of: store.isFocusing) { _, isFocusing in
             if isFocusing, store.focusIsFresh() {
@@ -101,8 +93,8 @@ struct FocusBand: View {
         }
     }
 
+    /// The band follows the window's look (Nace, 2026-12-11: light in the light look).
     private var isLight: Bool { colorScheme == .light }
-    private var isLightBand: Bool { isLight && trialBand == .light }
 
     private var noteMotion: Animation? { reduceMotion ? nil : BernaMotion.standard }
 

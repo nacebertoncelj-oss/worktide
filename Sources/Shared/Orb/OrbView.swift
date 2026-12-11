@@ -19,12 +19,14 @@ struct OrbView: View {
     var isActive: Bool
     /// The orb draws this text (the focus time) with a fifth of its points.
     var digits: String? = nil
+    /// Dark ink in place of light, for a light background.
+    var isInk = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         OrbMetalView(
-            doneCount: doneCount, side: side, isActive: isActive, digits: digits,
+            doneCount: doneCount, side: side, isActive: isActive, digits: digits, isInk: isInk,
             isRunning: !reduceMotion
         )
             .frame(width: side, height: side)
@@ -44,6 +46,7 @@ private struct OrbMetalView: PlatformViewRepresentable {
     var side: CGFloat
     var isActive: Bool
     var digits: String?
+    var isInk: Bool
     var isRunning: Bool
 
     private var intensity: Float { isActive ? 1 : OrbView.calmIntensity }
@@ -98,6 +101,7 @@ private struct OrbMetalView: PlatformViewRepresentable {
         let stage = DayPlan.orbStage(doneCount: doneCount)
         renderer.targetIntensity = intensity
         renderer.setDigits(digits)
+        renderer.isInk = isInk
         if isRunning {
             if doneCount != coordinator.doneCount {
                 renderer.stepper.setStage(stage, direction: doneCount > coordinator.doneCount ? 1 : -1)
