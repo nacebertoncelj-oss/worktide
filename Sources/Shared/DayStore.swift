@@ -105,10 +105,16 @@ final class DayStore: ObservableObject {
         moveUnfinishedToToday(now: now)
     }
 
-    /// `Application Support/Worktide/worktide.json`
+    /// `Application Support/Worktide/worktide.json`. Debug builds sync with the development iCloud,
+    /// so they keep their data and sync files in `Worktide-Debug`, apart from TestFlight's.
     static var defaultFileURL: URL? {
+        #if DEBUG
+        let name = "Worktide-Debug"
+        #else
+        let name = "Worktide"
+        #endif
         guard let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
-            .appendingPathComponent("Worktide", isDirectory: true) else { return nil }
+            .appendingPathComponent(name, isDirectory: true) else { return nil }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return folder.appendingPathComponent("worktide.json")
     }
