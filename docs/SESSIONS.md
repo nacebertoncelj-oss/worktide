@@ -7,7 +7,9 @@
 - Orb v pasu: Nace ga je pogledal, ostane, kot je.
 - Shema CloudKit razmeščena v Production (Nace). Fokus z Maca zdaj pride na iPhone ✓.
 - iPhone ni zaklenil ničesar: TestFlight namestitev še nikoli ni vprašala za Screen Time in aplikacije (vpraša samo prvi »Start focus« na telefonu). Nace: telefon naj vpraša tudi, ko fokus pride z Maca. Narejeno: ob odprtju aplikacije v fokusu brez izbranih aplikacij enkrat vpraša za dostop in izbor, zaklep velja takoj.
-- Build 7 (iPhone + Mac) naložen v TestFlight. Ni preverjeno na napravi: vprašanje v fokusu z Maca, vrstni red »Others«.
+- Build 7 (iPhone + Mac) naložen v TestFlight. iPhone ga ni dobil, ker je TestFlight na telefonu na drugem Apple ID (nbertoncelj@…), ki vabila v interno skupino »Nace« še ni sprejel; Nace ga je sprejel.
+- Test builda 7 na obeh napravah: fokus z Maca pride na iPhone ✓, Spotify pokaže »You’re in focus« ✓, oznaka »iPhone apps locked« na Macu ✓, premik »Others« na Macu se pokaže na iPhonu ✓. Testna naloga izbrisana, vrstni red vrnjen.
+- Ni preverjeno: vprašanje za aplikacije, ko fokus pride z Maca (Nace je aplikacije že izbral na telefonu).
 
 ## 2026-12-11 (33) — test builda 6 na obeh napravah
 
