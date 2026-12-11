@@ -4,8 +4,6 @@ import SwiftUI
 /// The Settings window (⌘,).
 struct SettingsView: View {
     @EnvironmentObject private var settings: AppSettings
-    /// Temporary (Nace, 2026-12-11): which "new project" button the Tasks heading has.
-    @AppStorage("trialPlusButton") private var trialPlusButton = false
 
     private let lengths: [Double] = [0.5, 1, 1.5, 2]
 
@@ -32,19 +30,6 @@ struct SettingsView: View {
                         Text("Move to today").tag(true)
                         Text("Stay on their day").tag(false)
                     }
-                    .labelsHidden()
-                    .fixedSize()
-                }
-            }
-
-            // Temporary: to choose between the two buttons, then this goes.
-            BernaSection("Trial") {
-                BernaRow("New project button") {
-                    Picker("New project button", selection: $trialPlusButton) {
-                        Text("Now").tag(false)
-                        Text("Glass").tag(true)
-                    }
-                    .pickerStyle(.segmented)
                     .labelsHidden()
                     .fixedSize()
                 }

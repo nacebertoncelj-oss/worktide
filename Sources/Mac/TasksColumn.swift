@@ -9,8 +9,6 @@ struct TasksColumn: View {
     @EnvironmentObject private var store: DayStore
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var groupDrag = GroupDrag()
-    /// Temporary (Nace, 2026-12-11, to choose): "New project" on Liquid Glass.
-    @AppStorage("trialPlusButton") private var trialPlusButton = false
 
     /// What is for editing leaves first going into focus and comes back last (Berna sequence).
     private var controlsMotion: Animation? {
@@ -52,17 +50,12 @@ struct TasksColumn: View {
                 Spacer()
                 // Focus is not the time for new projects.
                 if !store.isFocusing {
-                    if trialPlusButton {
-                        GlassNewProjectButton()
-                            .transition(.opacity.animation(controlsMotion))
-                    } else {
-                        Button { withAnimation(BernaMotion.standard) { store.adding = .project } } label: {
-                            Label("New project", systemImage: "plus")
-                        }
-                        .buttonStyle(.berna(.secondary, size: .compact))
-                        .help("New project (⇧⌘N)")
-                        .transition(.opacity.animation(controlsMotion))
+                    Button { withAnimation(BernaMotion.standard) { store.adding = .project } } label: {
+                        Label("New project", systemImage: "plus")
                     }
+                    .buttonStyle(.berna(.secondary, size: .compact))
+                    .help("New project (⇧⌘N)")
+                    .transition(.opacity.animation(controlsMotion))
                 }
             }
             // As tall as the Schedule heading, so the two cards start level.
@@ -354,27 +347,6 @@ private final class GroupDrag: ObservableObject {
     /// The card under the pointer; `.none` between cards.
     func card(at point: CGPoint) -> Project.ID?? {
         frames.first { $0.value.contains(point) }.map(\.key)
-    }
-}
-
-/// Temporary (Nace, 2026-12-11, to choose in Settings): "New project" as it is, on Liquid Glass
-/// like the floating controls of the other Berna apps.
-private struct GlassNewProjectButton: View {
-    @EnvironmentObject private var store: DayStore
-
-    var body: some View {
-        Button { withAnimation(BernaMotion.standard) { store.adding = .project } } label: {
-            Label("New project", systemImage: "plus")
-                .font(BernaFont.footnoteStrong)
-                .foregroundStyle(BernaColor.textPrimary)
-                .padding(.horizontal, BernaSpacing.md)
-                .frame(minHeight: BernaSize.controlCompact)
-                .bernaFloating(in: Capsule(), interactive: true)
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .bernaClickPointer()
-        .help("New project (⇧⌘N)")
     }
 }
 

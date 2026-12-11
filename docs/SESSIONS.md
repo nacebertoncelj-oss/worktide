@@ -4,7 +4,7 @@
 
 - Pas z orbom v svetlem videzu svetel (temen tekst) s tankim robom `BernaColor.border`; orb v svetlem videzu nariše »črnilo« (temni odtenki, prekrivanje namesto seštevanja svetlobe; `isInk` v `OrbView`, nov par cevovodov v `OrbRenderer`).
 - Ozadje okna v svetlem videzu na Macu malo temnejše (`BernaColor.backdrop`). »Add task« v `textTertiary` (med prejšnjo bledo in sivo). Naslov projekta brez spremembe kazalca (vlečenje ostane). Ročke ≡ vedno vidne, meni »…« nespremenjen.
-- Poskus ostane samo za gumb »New project«: Nastavitve › Trial: Now / Glass (isto besedilo, ikona in velikost na Liquid Glass).
+- Gumb »New project« ostane kot je (Nace izbral »Now«); poskusi in stikala v Nastavitvah odstranjeni.
 - Preverjeno: Mac 55 ✓, iPhone build ✓, posnetek okna v svetlem videzu pregledan. Ni preverjeno: orb v fokusu in na višjih stopnjah v svetlem videzu.
 
 ## 2026-12-11 (30) — poskusi za svetli videz na Macu
