@@ -1,5 +1,12 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-11 (33) — test builda 6 na obeh napravah
+
+- Mac (TestFlight 6, upravljan prek Accessibility): obvestilo ob začetku fokusa ✓, izziv »End focus?« s potegom 1–6 konča fokus ✓, svetli pas z orbom v »črnilu« ✓.
+- iPhone (TestFlight 6, upravljan z začasnim UI testom brez zamenjave aplikacije): fokus z Maca v 60 s ni prišel ✗; seznama na napravah se razlikujeta (telefon: Worktide, Vilintra, Sumi, Estilia; Mac: Others, Worktide, Vilintra, Novacore group …) ✗.
+- Vzrok (verjeten): Debug buildi (UI testi, Debug kopija na Macu) sinhronizirajo z razvojnim okoljem iCloud, TestFlight s produkcijskim, a si delijo isti `sync.json` in `worktide.json` v vsebniku aplikacije; stanja so se pomešala. Potrjeno s podpisom: Debug `aps-environment` development, TestFlight Production.
+- Odprto: odločitev Naceta, katera naprava ima pravi seznam, in popravek (Debug uporablja ločeni datoteki).
+
 ## 2026-12-11 (32) — build 6 naložen
 
 - 1.1 (6): arhivi Release za iPhone (z obema razširitvama, verzije 6 preverjene) in Mac; oba naložena v App Store Connect (»Upload succeeded«, v obdelavi).
