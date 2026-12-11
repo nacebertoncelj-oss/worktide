@@ -90,7 +90,8 @@ final class CloudSync {
                 + difference.deleted.map { .deleteRecord(Self.recordID($0)) })
     }
 
-    func focusChanged() {
+    /// Focus or the place of "Others" changed: both go in the one state record.
+    func stateChanged() {
         guard saved.didFirstUpload else { return }
         engine.state.add(pendingRecordZoneChanges: [.saveRecord(Self.stateID)])
     }
@@ -154,6 +155,7 @@ final class CloudSync {
         if recordID == Self.stateID {
             let record = base(RecordType.state, recordID)
             record["focusStart"] = store.focusStart
+            record["othersPlace"] = store.othersPlace
             return record
         }
         guard let id = UUID(uuidString: name) else { return nil }
@@ -215,6 +217,7 @@ final class CloudSync {
                 // (which can be this device's own earlier change): it wins.
                 guard !engine.state.pendingRecordZoneChanges.contains(.saveRecord(Self.stateID)) else { continue }
                 remote.focusStart = .some(record["focusStart"] as? Date)
+                remote.othersPlace = record["othersPlace"] as? Int
             case RecordType.task:
                 guard let id = UUID(uuidString: name), let day = record["day"] as? Date else { continue }
                 let task = PlanTask(

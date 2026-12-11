@@ -119,11 +119,12 @@ struct ScheduleColumn: View {
 
             if let now, now >= hours.first, now <= hours.last {
                 HStack(spacing: 0) {
+                    // In focus the line has no colour: the orb is the only accent on screen.
                     Circle()
-                        .fill(theme.accent)
+                        .fill(store.isFocusing ? BernaColor.textTertiary : theme.accent)
                         .frame(width: BernaSpacing.sm, height: BernaSpacing.sm)
                     Rectangle()
-                        .fill(theme.accent)
+                        .fill(store.isFocusing ? BernaColor.textTertiary : theme.accent)
                         .frame(height: 1.5)
                 }
                 .padding(.leading, WorktideMetrics.hourGutter - BernaSpacing.sm)
@@ -242,9 +243,9 @@ private struct ScheduleBox: View {
         .padding(.top, BernaSpacing.sm)
         .padding(.bottom, BernaSpacing.xxs)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(isNow || isSelected ? WorktideColor.accentTint : BernaColor.fill, in: shape)
+        .background((isNow || isSelected) && !store.isFocusing ? WorktideColor.accentTint : BernaColor.fill, in: shape)
         .background(BernaColor.fill.opacity(isHovered ? 1 : 0), in: shape)
-        .overlay { shape.strokeBorder(isNow ? theme.accent : .clear, lineWidth: 1) }
+        .overlay { shape.strokeBorder(isNow ? (store.isFocusing ? BernaColor.textTertiary : theme.accent) : .clear, lineWidth: 1) }
         .clipShape(shape)
         .contentShape(shape)
         .pointerStyle(.grabIdle)

@@ -5,18 +5,16 @@ import SwiftUI
 /// 6 in one stroke. A wrong circle or a lifted finger (a released mouse button) starts it over. No
 /// time limit. With VoiceOver the circles are buttons pressed in order, by the same rule.
 ///
-/// The phone shows it as a whole screen, the Mac as a popup's content; the board is the same.
+/// The phone shows it as a whole screen, the Mac as a popup's card; the look is the same (look "A").
 struct ChallengeView: View {
     let onComplete: () -> Void
     let onCancel: () -> Void
 
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
-    #if os(iOS)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var connected = 0
-    /// Done: the screen fades away over the list, calmly, as focus itself changes.
+    /// Done: the screen (the Mac's popup) fades away, calmly, as focus itself changes.
     @State private var isLeaving = false
-    #endif
 
     var body: some View {
         #if os(iOS)
@@ -26,7 +24,34 @@ struct ChallengeView: View {
             .scaleEffect(isLeaving ? 1.04 : 1)
         #else
         macBody
+            .padding(BernaSpacing.lg)
+            .frame(width: WorktideMetrics.popupWidth)
+            // Solid under the glass edge: the popup stands above the dimmed window.
+            .background { BernaGlassSurface() }
+            .background(BernaColor.backgroundGrouped, in: RoundedRectangle(cornerRadius: BernaRadius.xxl, style: .continuous))
+            .opacity(isLeaving ? 0 : 1)
+            .scaleEffect(isLeaving ? 1.04 : 1)
         #endif
+    }
+
+    /// The question and how to answer it, the same on both (look "A").
+    private func words(titleFont: Font) -> some View {
+        VStack(spacing: BernaSpacing.sm) {
+            Text("End focus?")
+                .font(titleFont)
+                .foregroundStyle(BernaColor.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+            Text(voiceOver ? Self.voiceOverHint : "Connect 1 to 6 in one stroke.")
+                .font(BernaFont.subheadline)
+                .foregroundStyle(BernaColor.textSecondary)
+                .multilineTextAlignment(.center)
+        }
+    }
+
+    /// Fades the screen away, then focus ends; at once with Reduce Motion.
+    private func leave() {
+        guard !reduceMotion else { return onComplete() }
+        withAnimation(BernaMotion.calm) { isLeaving = true } completion: { onComplete() }
     }
 
     #if os(iOS)
@@ -42,17 +67,8 @@ struct ChallengeView: View {
             // The words and the progress, centred in the space above the circles.
             Spacer(minLength: BernaSpacing.lg)
 
-            VStack(spacing: BernaSpacing.sm) {
-                Text("End focus?")
-                    .font(BernaFont.display)
-                    .foregroundStyle(BernaColor.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                Text(voiceOver ? Self.voiceOverHint : "Connect 1 to 6 in one stroke.")
-                    .font(BernaFont.subheadline)
-                    .foregroundStyle(BernaColor.textSecondary)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(.horizontal, BernaSpacing.xxxl)
+            words(titleFont: BernaFont.display)
+                .padding(.horizontal, BernaSpacing.xxxl)
 
             ChallengeProgress(connected: connected)
                 .padding(.top, BernaSpacing.xl)
@@ -69,29 +85,24 @@ struct ChallengeView: View {
             .padding(.bottom, BernaSpacing.xl)
         }
     }
-    /// Fades the screen away, then focus ends; at once with Reduce Motion.
-    private func leave() {
-        guard !reduceMotion else { return onComplete() }
-        withAnimation(BernaMotion.calm) { isLeaving = true } completion: { onComplete() }
-    }
     #else
+    /// Look "A" in the popup: the phone's words at the Mac's title size, the progress, then the
+    /// board; "Keep focusing" (or Esc) stays the way out.
     private var macBody: some View {
-        VStack(alignment: .leading, spacing: BernaSpacing.md) {
-            VStack(alignment: .leading, spacing: BernaSpacing.xxs) {
-                Text("Connect 1 to 6")
-                    .font(BernaFont.subheadlineStrong)
-                    .foregroundStyle(BernaColor.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                Text(voiceOver ? Self.voiceOverHint : "In one drag. Let go or miss a number and it starts over.")
-                    .font(BernaFont.footnote)
-                    .foregroundStyle(BernaColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        VStack(spacing: BernaSpacing.md) {
+            words(titleFont: BernaFont.title)
+                .fixedSize(horizontal: false, vertical: true)
 
-            ChallengeBoardView(radius: BernaSize.controlMedium / 2, numberFont: BernaFont.subheadlineStrong, onComplete: onComplete)
-                .frame(width: WorktideMetrics.challengeBoard, height: WorktideMetrics.challengeBoard)
-                .background(BernaColor.fill, in: RoundedRectangle(cornerRadius: BernaRadius.lg, style: .continuous))
-                .bernaClickPointer()
+            ChallengeProgress(connected: connected)
+                .padding(.vertical, BernaSpacing.xs)
+
+            ChallengeBoardView(
+                radius: BernaSize.controlMedium / 2, numberFont: BernaFont.subheadlineStrong,
+                onProgress: { connected = $0 }, onComplete: leave
+            )
+            .frame(width: WorktideMetrics.challengeBoard, height: WorktideMetrics.challengeBoard)
+            .background(BernaColor.fill, in: RoundedRectangle(cornerRadius: BernaRadius.lg, style: .continuous))
+            .bernaClickPointer()
 
             HStack {
                 Spacer()
@@ -144,10 +155,10 @@ private struct ChallengeBoardView: View {
             .onAppear { placeCircles(in: proxy.size) }
         }
         .onChange(of: stroke.connected) { _, connected in onProgress(connected) }
-        #if os(iOS)
         // A miss shakes the board, so the start-over is seen, not only felt.
         .modifier(Shake(count: reduceMotion ? 0 : mistakeCount, distance: radius / 4))
         .animation(reduceMotion ? nil : BernaMotion.standard, value: mistakeCount)
+        #if os(iOS)
         .sensoryFeedback(.error, trigger: mistakeCount)
         .sensoryFeedback(.success, trigger: stroke.isComplete) { _, isComplete in isComplete }
         #endif
@@ -213,7 +224,7 @@ private struct ChallengeBoardView: View {
 private struct ChallengeCircle: View {
     let number: Int
     let isConnected: Bool
-    /// The number to reach next: marked on the phone.
+    /// The number to reach next: marked with a ring.
     let isNext: Bool
     let numberFont: Font
     let animation: Animation?
@@ -233,9 +244,7 @@ private struct ChallengeCircle: View {
             .accessibilityAction(.default, onPress)
     }
 
-    @ViewBuilder
     private var face: some View {
-        #if os(iOS)
         Text("\(number)")
             .font(numberFont)
             .foregroundStyle(isConnected ? theme.onAccent : BernaColor.textPrimary)
@@ -244,17 +253,6 @@ private struct ChallengeCircle: View {
             .bernaFloating(in: Circle())
             // The next number to reach: a ring, so the eye knows where to go.
             .overlay { Circle().strokeBorder(theme.accent, lineWidth: isNext ? 2 : 0) }
-        #else
-        ZStack {
-            Circle()
-                .fill(isConnected ? BernaColor.inverse : BernaColor.fill)
-            Circle()
-                .strokeBorder(BernaColor.border, lineWidth: 1)
-            Text("\(number)")
-                .font(numberFont)
-                .foregroundStyle(isConnected ? BernaColor.textOnInverse : BernaColor.textPrimary)
-        }
-        #endif
     }
 }
 
@@ -273,11 +271,7 @@ private struct StrokePath: View {
             path.move(to: first)
             for point in points.dropFirst() { path.addLine(to: point) }
         }
-        #if os(iOS)
         .stroke(theme.accent, style: StrokeStyle(lineWidth: BernaSpacing.xs, lineCap: .round, lineJoin: .round))
-        #else
-        .stroke(BernaColor.textPrimary, style: StrokeStyle(lineWidth: BernaSpacing.xs, lineCap: .round, lineJoin: .round))
-        #endif
     }
 }
 
@@ -296,7 +290,6 @@ private struct Shake: GeometryEffect {
     }
 }
 
-#if os(iOS)
 /// Six marks under the board: how far the stroke has come.
 private struct ChallengeProgress: View {
     let connected: Int
@@ -319,5 +312,3 @@ private struct ChallengeProgress: View {
         .accessibilityHidden(true)
     }
 }
-
-#endif

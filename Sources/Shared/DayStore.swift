@@ -29,6 +29,11 @@ final class DayStore: ObservableObject {
             onFocusChange?(isFocusing)
         }
     }
+    /// How many projects sit above "Others", the tasks without a project. Synced like focus, and
+    /// not part of `content` either, so undo leaves it alone.
+    @Published private(set) var othersPlace: Int {
+        didSet { settings.defaults.set(othersPlace, forKey: "othersPlace") }
+    }
     /// Told of every change of focus, here or from the other device, also with no view on screen:
     /// the phone's app lock follows it.
     var onFocusChange: ((Bool) -> Void)?
@@ -41,6 +46,7 @@ final class DayStore: ObservableObject {
         var deleted: Set<UUID> = []
         /// `nil`: focus did not change; `.some(nil)`: focus ended.
         var focusStart: Date??
+        var othersPlace: Int?
     }
 
     /// A fresh install is asking iCloud whether a plan already exists. The window shows
@@ -65,6 +71,8 @@ final class DayStore: ObservableObject {
     @Published var adding: Adding?
     /// The task being dragged, so the schedule and the list can show where it would land.
     @Published var draggedTaskID: PlanTask.ID?
+    /// Ticked tasks that stay in the list a moment before they leave (Mac; the phone has its own).
+    @Published var leavingTaskIDs: Set<PlanTask.ID> = []
 
     /// The window's undo manager; the Edit menu's Undo and Redo work through it.
     var undoManager: UndoManager?
@@ -80,6 +88,7 @@ final class DayStore: ObservableObject {
         let today = Calendar.current.startOfDay(for: now)
         day = today
         focusStart = settings.defaults.object(forKey: "focusStart") as? Date
+        othersPlace = settings.defaults.integer(forKey: "othersPlace")
         if let fileURL, let data = try? Data(contentsOf: fileURL),
            let saved = try? JSONDecoder().decode(Content.self, from: data) {
             content = saved
@@ -325,13 +334,13 @@ final class DayStore: ObservableObject {
         // App Store screenshots: the orb shows 42 minutes of focus.
         if CommandLine.arguments.contains("-demo") { focusStart = now.addingTimeInterval(-42 * 60) }
         #endif
-        sync?.focusChanged()
+        sync?.stateChanged()
     }
 
     func endFocus() {
         guard isFocusing else { return }
         focusStart = nil
-        sync?.focusChanged()
+        sync?.stateChanged()
     }
 
     // MARK: The other device
@@ -340,6 +349,7 @@ final class DayStore: ObservableObject {
     /// dropped: undoing them would bring back a plan the other device has moved on from.
     func apply(_ remote: Remote) {
         if let focus = remote.focusStart, focus != focusStart { focusStart = focus }
+        if let place = remote.othersPlace, place != othersPlace { othersPlace = place }
 
         var taskOrder: [UUID: Double] = [:]
         for (index, task) in content.tasks.enumerated() { taskOrder[task.id] = Double(index) }
@@ -408,18 +418,6 @@ final class DayStore: ObservableObject {
         return tasks.isEmpty || tasks.contains { !$0.isDone }
     }
 
-    /// How far `id` moves up (-1) or down (+1) to pass the next project the list shows, so Move
-    /// Up and Move Down change what is on screen; `nil` when there is none that way.
-    func projectStep(_ id: Project.ID, _ direction: Int) -> Int? {
-        guard let index = projects.firstIndex(where: { $0.id == id }) else { return nil }
-        var other = index + direction
-        while projects.indices.contains(other) {
-            if isShown(projects[other]) { return other - index }
-            other += direction
-        }
-        return nil
-    }
-
     func renameProject(_ id: Project.ID, to name: String) {
         change("Rename Project") { content in
             guard let index = content.projects.firstIndex(where: { $0.id == id }) else { return }
@@ -436,10 +434,49 @@ final class DayStore: ObservableObject {
     }
 
     /// Moves the project one place up (−1) or down (+1).
-    func moveProject(_ id: Project.ID, by offset: Int) {
-        guard let index = projects.firstIndex(where: { $0.id == id }),
-              projects.indices.contains(index + offset) else { return }
-        change("Reorder Project") { $0.projects.swapAt(index, index + offset) }
+    /// The groups of the list in order: the projects, with "Others" (`nil`) before the project at
+    /// `othersPlace`.
+    var groupOrder: [Project.ID?] {
+        var order: [Project.ID?] = projects.map(\.id)
+        order.insert(nil, at: min(othersPlace, projects.count))
+        return order
+    }
+
+    /// Puts a group (a project, or "Others" as `nil`) where `target` is, by dragging or by
+    /// Move Up and Down. Projects not on screen (all done) keep their place among the others.
+    func moveGroup(_ group: Project.ID?, to target: Project.ID?) {
+        var order = groupOrder
+        guard group != target, let from = order.firstIndex(of: group), let to = order.firstIndex(of: target) else { return }
+        order.remove(at: from)
+        order.insert(group, at: to)
+        let projectIDs = order.compactMap { $0 }
+        if projectIDs != projects.map(\.id) {
+            change("Reorder Project") { content in
+                content.projects.sort { projectIDs.firstIndex(of: $0.id)! < projectIDs.firstIndex(of: $1.id)! }
+            }
+        }
+        let place = order.firstIndex(of: nil)!
+        if place != othersPlace {
+            othersPlace = place
+            sync?.stateChanged()
+        }
+    }
+
+    /// The group on screen next to `group` (a project the list shows, or "Others" with tasks
+    /// left), to move past with Move Up (-1) or Move Down (1); `nil` when there is none that way.
+    func neighbourGroup(of group: Project.ID?, _ direction: Int) -> Project.ID?? {
+        let order = groupOrder
+        guard let index = order.firstIndex(of: group) else { return nil }
+        var other = index + direction
+        while order.indices.contains(other) {
+            if let id = order[other] {
+                if let project = projects.first(where: { $0.id == id }), isShown(project) { return .some(id) }
+            } else if tasks(in: nil).contains(where: { !$0.isDone }) {
+                return .some(nil)
+            }
+            other += direction
+        }
+        return nil
     }
 
     func taskCount(in id: Project.ID?) -> Int {

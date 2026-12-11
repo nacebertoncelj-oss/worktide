@@ -8,6 +8,16 @@ struct FocusBand: View {
     /// "End focus" asks for the challenge first (Nace, 2026-12-09: a harder exit on both).
     let onEndFocus: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    /// The note at focus start that the phone's apps lock too; its id, so an older one's timer
+    /// does not hide a newer one.
+    @State private var note: UUID?
+
+    /// Long enough to read the note in comfort.
+    static let noteTime = Duration.seconds(7)
+    static let noteText = "Your iPhone apps stay locked while you’re in focus."
+
     var body: some View {
         HStack(spacing: BernaSpacing.lg) {
             // In focus the orb draws how long focus has run, as on the phone (B3).
@@ -39,6 +49,20 @@ struct FocusBand: View {
 
             Spacer(minLength: BernaSpacing.lg)
 
+            // Every focus start on the Mac also locks the apps chosen on the phone (Nace).
+            if note != nil {
+                Text(Self.noteText)
+                    .font(BernaFont.subheadline)
+                    .foregroundStyle(BernaColor.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, BernaSpacing.xl)
+                    .padding(.vertical, BernaSpacing.xs)
+                    .frame(minHeight: BernaSize.controlMedium)
+                    .bernaFloating(in: Capsule())
+                    .onTapGesture { withAnimation(noteMotion) { note = nil } }
+                    .transition(reduceMotion ? BernaTransition.fade : BernaTransition.pop)
+            }
+
             // Focus is one state for the Mac and the phone.
             Button(store.isFocusing ? "End focus" : "Start focus") {
                 if store.isFocusing { onEndFocus() } else { store.startFocus() }
@@ -50,6 +74,29 @@ struct FocusBand: View {
         .padding(.vertical, BernaSpacing.sm)
         .background { BernaGlassSurface() }
         .environment(\.colorScheme, .dark)
+        // Only for focus that begins now, not one already on at launch; gone when focus ends.
+        .onChange(of: store.isFocusing) { _, isFocusing in
+            if isFocusing, store.focusIsFresh() {
+                showNote()
+            } else if !isFocusing {
+                withAnimation(noteMotion) { note = nil }
+            }
+        }
+    }
+
+    private var noteMotion: Animation? { reduceMotion ? nil : BernaMotion.standard }
+
+    /// Once focus has settled, the note comes in, then goes by itself.
+    private func showNote() {
+        let id = UUID()
+        Task {
+            if !reduceMotion { try? await Task.sleep(for: .seconds(BernaMotion.standardDuration * 2)) }
+            guard store.isFocusing else { return }
+            withAnimation(noteMotion) { note = id }
+            AccessibilityNotification.Announcement(Self.noteText).post()
+            try? await Task.sleep(for: voiceOver ? Self.noteTime * 3 : Self.noteTime)
+            if note == id { withAnimation(noteMotion) { note = nil } }
+        }
     }
 }
 
@@ -65,12 +112,8 @@ struct ChallengePopup: View {
                 .ignoresSafeArea()
                 .onTapGesture(perform: close)
 
+            // The card fades away by itself on success (look "A"), then the dimmed window goes.
             ChallengeView(onComplete: endFocus, onCancel: close)
-                .padding(BernaSpacing.lg)
-                .frame(width: WorktideMetrics.popupWidth)
-                // Solid under the glass edge: the popup stands above the dimmed window.
-                .background { BernaGlassSurface() }
-                .background(BernaColor.backgroundGrouped, in: RoundedRectangle(cornerRadius: BernaRadius.xxl, style: .continuous))
                 // VoiceOver stays in the popup, not in the dimmed window behind it.
                 .accessibilityElement(children: .contain)
                 .accessibilityAddTraits(.isModal)

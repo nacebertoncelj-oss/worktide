@@ -164,8 +164,6 @@ private enum TimeMark {
 /// can only be ticked off: nothing is added, renamed, moved or deleted (Nace, 2026-12-07).
 struct TodayView: View {
     @EnvironmentObject private var store: DayStore
-    /// How many projects sit above "Others" (this phone only, not synced).
-    @AppStorage("othersPlace") private var othersPlace = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var list = TodayList()
     /// The keyboard is up.
@@ -509,10 +507,11 @@ struct TodayView: View {
 
     private var own: TaskGroup { TaskGroup(projectID: nil) }
 
-    /// "Others" sits among the projects, before the project at `othersPlace` (this phone only).
+    /// "Others" sits among the projects, before the project at the store's `othersPlace`
+    /// (synced, so the Mac shows the same order).
     private var orderedGroups: [TaskGroup] {
         let above = projectGroups.prefix { group in
-            (store.projects.firstIndex { $0.id == group.projectID } ?? 0) < othersPlace
+            (store.projects.firstIndex { $0.id == group.projectID } ?? 0) < store.othersPlace
         }
         return Array(above) + [own] + projectGroups.dropFirst(above.count)
     }
@@ -622,7 +621,6 @@ private struct ProjectHeading: View {
     @EnvironmentObject private var store: DayStore
     @EnvironmentObject private var list: TodayList
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @AppStorage("othersPlace") private var othersPlace = 0
 
     private var name: String { project?.name ?? "Others" }
 
@@ -660,31 +658,20 @@ private struct ProjectHeading: View {
 
     @ViewBuilder
     private func menu(for project: Project) -> some View {
-        // Past the next project on screen: hidden ones (all done) do not count.
-        let up = store.projectStep(project.id, -1), down = store.projectStep(project.id, 1)
-        // Right below or above "Others", a project moves past it: only "Others"'s place changes.
-        let index = store.projects.firstIndex { $0.id == project.id } ?? 0
-        let place = min(othersPlace, store.projects.count)
+        // Past the next group on screen, "Others" included: hidden projects (all done) do not count.
+        let up = store.neighbourGroup(of: project.id, -1), down = store.neighbourGroup(of: project.id, 1)
         Button("Rename", systemImage: "pencil") {
             list.projectName = project.name
             list.naming = (project.id, true)
         }
         Button("Move Up", systemImage: "arrow.up") {
-            if index == place {
-                withAnimation(motion) { othersPlace = place + 1 }
-            } else if let up {
-                withAnimation(motion) { store.moveProject(project.id, by: up) }
-            }
+            if let up { withAnimation(motion) { store.moveGroup(project.id, to: up) } }
         }
-        .disabled(up == nil && index != place)
+        .disabled(up == nil)
         Button("Move Down", systemImage: "arrow.down") {
-            if index == place - 1 {
-                withAnimation(motion) { othersPlace = place - 1 }
-            } else if let down {
-                withAnimation(motion) { store.moveProject(project.id, by: down) }
-            }
+            if let down { withAnimation(motion) { store.moveGroup(project.id, to: down) } }
         }
-        .disabled(down == nil && index != place - 1)
+        .disabled(down == nil)
         Divider()
         Button("Delete Project", systemImage: "trash", role: .destructive) {
             // A project with tasks is asked about first: they go with it, on every day.
@@ -699,15 +686,15 @@ private struct ProjectHeading: View {
     /// "Others" only moves: it cannot be renamed or deleted.
     @ViewBuilder
     private var othersMenu: some View {
-        let place = min(othersPlace, store.projects.count)
+        let up = store.neighbourGroup(of: nil, -1), down = store.neighbourGroup(of: nil, 1)
         Button("Move Up", systemImage: "arrow.up") {
-            withAnimation(motion) { othersPlace = place - 1 }
+            if let up { withAnimation(motion) { store.moveGroup(nil, to: up) } }
         }
-        .disabled(place == 0)
+        .disabled(up == nil)
         Button("Move Down", systemImage: "arrow.down") {
-            withAnimation(motion) { othersPlace = place + 1 }
+            if let down { withAnimation(motion) { store.moveGroup(nil, to: down) } }
         }
-        .disabled(place == store.projects.count)
+        .disabled(down == nil)
     }
 
     private var motion: Animation? { reduceMotion ? nil : BernaMotion.standard }

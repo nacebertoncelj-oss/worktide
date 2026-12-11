@@ -1,32 +1,36 @@
 import BernaDesignSystem
 import SwiftUI
 
-/// Every task of the day: first the ones on their own, then the ones grouped by project.
+/// Every task of the day, by project, with the ones on their own under "Others" among them.
 /// Projects are optional. Everything is added, renamed and reordered in place.
 struct TasksColumn: View {
     /// The cards scroll in their own box under the heading.
     let scrolls: Bool
     @EnvironmentObject private var store: DayStore
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @StateObject private var groupDrag = GroupDrag()
+    /// Temporary (Nace, 2026-12-11, to choose): the round "+" in place of "New project".
+    @AppStorage("trialPlusButton") private var trialPlusButton = false
 
     /// What is for editing leaves first going into focus and comes back last (Berna sequence).
     private var controlsMotion: Animation? {
         FocusSequence.controls(isFocusing: store.isFocusing, reduceMotion: reduceMotion)
     }
 
-    /// The cards, top to bottom: first the tasks on their own (no heading), then the projects.
-    /// A project whose tasks are all done leaves the list; one with no task today stays, ready
-    /// for new ones (as on the phone). In focus only cards with tasks left.
+    /// The cards, top to bottom: the projects, with "Others" (the tasks on their own) at its place
+    /// among them, as on the phone. A project whose tasks are all done leaves the list; one with no
+    /// task today stays, ready for new ones. "Others" shows while it has tasks left or its field is
+    /// open. In focus only cards with tasks left.
     private var cards: [Project?] {
-        let ownShows = store.isFocusing
-            ? hasOpenTasks(nil)
-            : store.projects.isEmpty || hasOpenTasks(nil) || store.adding == .task(nil)
-        let projects = store.projects.filter { project in
-            store.isFocusing
+        let ownShows = hasOpenTasks(nil) || (!store.isFocusing && store.adding == .task(nil))
+        return store.groupOrder.compactMap { id -> Project?? in
+            guard let id else { return ownShows ? .some(nil) : nil }
+            guard let project = store.projects.first(where: { $0.id == id }) else { return nil }
+            let shows = store.isFocusing
                 ? hasOpenTasks(project.id)
                 : store.tasks(in: project.id).isEmpty || hasOpenTasks(project.id)
+            return shows ? .some(project) : nil
         }
-        return (ownShows ? [nil] : []) + projects.map { Optional($0) }
     }
 
     private func hasOpenTasks(_ projectID: Project.ID?) -> Bool {
@@ -48,12 +52,17 @@ struct TasksColumn: View {
                 Spacer()
                 // Focus is not the time for new projects.
                 if !store.isFocusing {
-                    Button { withAnimation(BernaMotion.standard) { store.adding = .project } } label: {
-                        Label("New project", systemImage: "plus")
+                    if trialPlusButton {
+                        PlusMenu()
+                            .transition(.opacity.animation(controlsMotion))
+                    } else {
+                        Button { withAnimation(BernaMotion.standard) { store.adding = .project } } label: {
+                            Label("New project", systemImage: "plus")
+                        }
+                        .buttonStyle(.berna(.secondary, size: .compact))
+                        .help("New project (⇧⌘N)")
+                        .transition(.opacity.animation(controlsMotion))
                     }
-                    .buttonStyle(.berna(.secondary, size: .compact))
-                    .help("New project (⇧⌘N)")
-                    .transition(.opacity.animation(controlsMotion))
                 }
             }
             // As tall as the Schedule heading, so the two cards start level.
@@ -79,10 +88,12 @@ struct TasksColumn: View {
                                 .transition(BernaTransition.fade)
                         }
 
-                        // Tasks on their own first, without a heading (as on the phone): with ⌘N
-                        // and no task selected a new one goes there.
+                        // With ⌘N and no task selected a new task goes to "Others".
                         ForEach(Array(cards.enumerated()), id: \.element?.id) { index, project in
                             TaskListCard(project: project)
+                                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(GroupDrag.space)) } action: {
+                                    groupDrag.frames[project?.id] = $0
+                                }
                                 .animation(
                                     FocusSequence.card(index, isFocusing: store.isFocusing, reduceMotion: reduceMotion),
                                     value: store.isFocusing
@@ -99,6 +110,9 @@ struct TasksColumn: View {
                             .transition(.opacity.animation(controlsMotion))
                     }
                 }
+                // A project's heading is dragged to move it up or down among the cards.
+                .coordinateSpace(.named(GroupDrag.space))
+                .environmentObject(groupDrag)
             }
         }
     }
@@ -153,8 +167,8 @@ private struct ExamplesNotice: View {
     }
 }
 
-/// One card of tasks: a project's, with its name and menu on top, or with no project the tasks
-/// that stand on their own, which need no heading under "Tasks".
+/// One card of tasks: a project's, or with no project "Others", the tasks that stand on their own;
+/// each with its name and menu on top.
 private struct TaskListCard: View {
     let project: Project?
 
@@ -170,12 +184,10 @@ private struct TaskListCard: View {
         // In focus only the card's outline (as on the phone).
         WorktideCard(padding: WorktideMetrics.rowInset, isOutline: store.isFocusing) {
             VStack(alignment: .leading, spacing: 0) {
-                if let project {
-                    ProjectHeader(project: project, isConfirmingDelete: $isConfirmingDelete)
-                }
+                ProjectHeader(project: project, isConfirmingDelete: $isConfirmingDelete)
 
-                // A ticked task leaves the list; the orb keeps count of it.
-                ForEach(tasks.filter { !$0.isDone }) { task in
+                // A ticked task leaves the list after a moment (as on the phone); the orb keeps count of it.
+                ForEach(tasks.filter { !$0.isDone || store.leavingTaskIDs.contains($0.id) }) { task in
                     TaskRow(task: task)
                         .transition(BernaTransition.fade)
                 }
@@ -230,28 +242,37 @@ private struct TaskListCard: View {
     }
 }
 
-/// A project's name (double-click to rename) and its menu.
+/// A project's name (double-click to rename) and its menu, or "Others", quiet as if disabled
+/// (as on the phone), which only moves. The heading is dragged to move the card up or down.
 private struct ProjectHeader: View {
-    let project: Project
+    let project: Project?
     @Binding var isConfirmingDelete: Bool
 
     @EnvironmentObject private var store: DayStore
+    @EnvironmentObject private var groupDrag: GroupDrag
 
     var body: some View {
         HStack(alignment: .center, spacing: BernaSpacing.sm) {
-            if store.editingProjectID == project.id {
+            if let project, store.editingProjectID == project.id {
                 NameField(name: project.name, placeholder: "Project name", font: BernaFont.footnoteStrong) {
                     store.renameProject(project.id, to: $0)
                 } onEnd: {
                     store.editingProjectID = nil
                 }
             } else {
-                Text(project.name)
+                Text(project?.name ?? "Others")
                     .font(BernaFont.footnoteStrong)
-                    .focusFade(store.isFocusing, normal: BernaColor.textPrimary, focus: BernaColor.textSecondary)
+                    .focusFade(
+                        store.isFocusing,
+                        normal: project == nil ? BernaColor.iconSubtle : BernaColor.textPrimary,
+                        focus: project == nil ? BernaColor.iconSubtle : BernaColor.textSecondary
+                    )
                     .lineLimit(1)
-                    .onTapGesture(count: 2) { if !store.isFocusing { store.editingProjectID = project.id } }
-                    .help("Double-click to rename")
+                    .onTapGesture(count: 2) {
+                        if let project, !store.isFocusing { store.editingProjectID = project.id }
+                    }
+                    .help(project == nil ? "Drag to move" : "Double-click to rename, drag to move")
+                    .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: BernaSpacing.sm)
             }
 
@@ -260,7 +281,7 @@ private struct ProjectHeader: View {
                 .menuStyle(.borderlessButton)
                 .menuIndicator(.hidden)
                 .fixedSize()
-                .help("Project options")
+                .help(project == nil ? "Others options" : "Project options")
                 // Not in focus: the list is then only ticked off.
                 .opacity(store.isFocusing ? 0 : 1)
                 .allowsHitTesting(!store.isFocusing)
@@ -268,14 +289,17 @@ private struct ProjectHeader: View {
         .padding(.horizontal, WorktideMetrics.rowPadding)
         .frame(minHeight: WorktideMetrics.row)
         .contentShape(Rectangle())
+        .pointerStyle(store.isFocusing ? nil : groupDrag.isDragging ? .grabActive : .grabIdle)
+        .gesture(dragToMove, isEnabled: !store.isFocusing)
         .worktideMenu {
             guard !store.isFocusing else { return [] }
-            // Past the next project on screen: hidden ones (all done) do not count.
-            let up = store.projectStep(project.id, -1), down = store.projectStep(project.id, 1)
-            return [
-                .button("Rename") { store.editingProjectID = project.id },
-                .button("Move Up", disabled: up == nil) { if let up { store.moveProject(project.id, by: up) } },
-                .button("Move Down", disabled: down == nil) { if let down { store.moveProject(project.id, by: down) } },
+            let up = store.neighbourGroup(of: project?.id, -1), down = store.neighbourGroup(of: project?.id, 1)
+            let moves: [MenuEntry] = [
+                .button("Move Up", disabled: up == nil) { if let up { store.moveGroup(project?.id, to: up) } },
+                .button("Move Down", disabled: down == nil) { if let down { store.moveGroup(project?.id, to: down) } },
+            ]
+            guard let project else { return moves }
+            return [.button("Rename") { store.editingProjectID = project.id }] + moves + [
                 .divider,
                 .button("Delete Project", destructive: true) {
                     if store.taskCount(in: project.id) == 0 { store.deleteProject(project.id) } else { isConfirmingDelete = true }
@@ -284,27 +308,81 @@ private struct ProjectHeader: View {
         }
     }
 
+    /// Past the next card on screen, "Others" included: hidden projects (all done) do not count.
     @ViewBuilder
     private var menuItems: some View {
-        let up = store.projectStep(project.id, -1), down = store.projectStep(project.id, 1)
-        Button("Rename") { store.editingProjectID = project.id }
-        Button("Move Up") { if let up { change { store.moveProject(project.id, by: up) } } }
+        let up = store.neighbourGroup(of: project?.id, -1), down = store.neighbourGroup(of: project?.id, 1)
+        if let project {
+            Button("Rename") { store.editingProjectID = project.id }
+        }
+        Button("Move Up") { if let up { change { store.moveGroup(project?.id, to: up) } } }
             .disabled(up == nil)
-        Button("Move Down") { if let down { change { store.moveProject(project.id, by: down) } } }
+        Button("Move Down") { if let down { change { store.moveGroup(project?.id, to: down) } } }
             .disabled(down == nil)
-        Divider()
-        Button("Delete Project", role: .destructive) {
-            // An empty project goes at once; one with tasks asks first.
-            if store.taskCount(in: project.id) == 0 {
-                change { store.deleteProject(project.id) }
-            } else {
-                isConfirmingDelete = true
+        if let project {
+            Divider()
+            Button("Delete Project", role: .destructive) {
+                // An empty project goes at once; one with tasks asks first.
+                if store.taskCount(in: project.id) == 0 {
+                    change { store.deleteProject(project.id) }
+                } else {
+                    isConfirmingDelete = true
+                }
             }
         }
     }
 
+    /// The card follows the pointer: over another card, it takes that card's place.
+    private var dragToMove: some Gesture {
+        DragGesture(coordinateSpace: .named(GroupDrag.space))
+            .onChanged { value in
+                groupDrag.isDragging = true
+                guard let target = groupDrag.card(at: value.location), target != project?.id else { return }
+                change { store.moveGroup(project?.id, to: target) }
+            }
+            .onEnded { _ in groupDrag.isDragging = false }
+    }
+
     private func change(_ action: () -> Void) {
         withAnimation(BernaMotion.standard, action)
+    }
+}
+
+/// Where each card is while a heading is dragged.
+private final class GroupDrag: ObservableObject {
+    static let space = "tasksColumn"
+    /// Not published: only read while dragging.
+    var frames: [Project.ID?: CGRect] = [:]
+    @Published var isDragging = false
+
+    /// The card under the pointer; `.none` between cards.
+    func card(at point: CGPoint) -> Project.ID?? {
+        frames.first { $0.value.contains(point) }.map(\.key)
+    }
+}
+
+/// Temporary (Nace, 2026-12-11, to choose in Settings): the phone's round "+" on glass, with
+/// "New Task" (under "Others") and "New Project".
+private struct PlusMenu: View {
+    @EnvironmentObject private var store: DayStore
+
+    var body: some View {
+        Menu {
+            Button("New Task") { withAnimation(BernaMotion.standard) { store.adding = .task(nil) } }
+            Button("New Project") { withAnimation(BernaMotion.standard) { store.adding = .project } }
+        } label: {
+            Image(systemName: "plus")
+                .font(BernaFont.headline)
+                .foregroundStyle(BernaColor.textPrimary)
+                .frame(width: BernaSize.controlCompact, height: BernaSize.controlCompact)
+                .bernaFloating(in: Circle(), interactive: true)
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("New task or project")
+        .accessibilityLabel("Add")
     }
 }
 
@@ -382,7 +460,13 @@ private struct TaskRow: View {
                 .accessibilityHidden(true)
 
             TaskCheck(title: task.title, isDone: task.isDone) {
+                // A ticked task stays a moment, struck through, before it leaves (as on the phone).
+                if !task.isDone { store.leavingTaskIDs.insert(task.id) }
                 withAnimation(BernaMotion.standard) { store.toggleDone(task.id) }
+                Task {
+                    try? await Task.sleep(for: .seconds(BernaMotion.interstitialHold))
+                    withAnimation(BernaMotion.standard) { _ = store.leavingTaskIDs.remove(task.id) }
+                }
             }
 
             if isEditing {

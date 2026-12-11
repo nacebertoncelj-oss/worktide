@@ -11,17 +11,23 @@ struct TaskCheck: View {
     let action: () -> Void
 
     @Environment(\.bernaTheme) private var theme
+    @EnvironmentObject private var store: DayStore
     @State private var isHovered = false
 
     var body: some View {
         Button(action: action) {
             ZStack {
-                Circle().fill(isDone ? theme.accent : .clear)
-                Circle().strokeBorder(isDone || isHovered ? theme.accent : BernaColor.textTertiary, lineWidth: 1.5)
+                // In focus the tick has no colour: the orb is the only accent on screen.
+                Circle().fill(isDone ? (isFocus ? BernaColor.fill : theme.accent) : .clear)
+                Circle().strokeBorder(
+                    isDone ? (isFocus ? .clear : theme.accent)
+                        : isHovered && !isFocus ? theme.accent : BernaColor.textTertiary,
+                    lineWidth: 1.5
+                )
                 if isDone || isHovered {
                     Image(systemName: "checkmark")
                         .font(.system(size: size * 0.55, weight: .bold))
-                        .foregroundStyle(isDone ? theme.onAccent : theme.accentText)
+                        .foregroundStyle(isFocus ? BernaColor.textTertiary : isDone ? theme.onAccent : theme.accentText)
                         .transition(BernaTransition.statusIcon)
                 }
             }
@@ -37,6 +43,8 @@ struct TaskCheck: View {
         .help(isDone ? "Mark not done" : "Mark done")
         .accessibilityLabel((isDone ? "Mark not done: " : "Mark done: ") + title)
     }
+
+    private var isFocus: Bool { store.isFocusing }
 
     private struct PressStyle: ButtonStyle {
         func makeBody(configuration: Configuration) -> some View {

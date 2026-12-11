@@ -16,11 +16,21 @@ struct WorktideApp: App {
     private let sync: CloudSync?
 
     init() {
-        let settings = AppSettings()
-        let store = DayStore(settings: settings, fileURL: DayStore.defaultFileURL)
+        #if DEBUG
+        // Screenshots and checks: a made-up day in memory, nothing synced, and settings and focus
+        // kept apart from the real ones.
+        let isDemo = CommandLine.arguments.contains("-demo")
+        #else
+        let isDemo = false
+        #endif
+        let settings = isDemo ? AppSettings(defaults: UserDefaults(suiteName: "demo")!) : AppSettings()
+        let store = DayStore(settings: settings, fileURL: isDemo ? nil : DayStore.defaultFileURL)
+        #if DEBUG
+        if isDemo { store.showDemo() }
+        #endif
         _settings = StateObject(wrappedValue: settings)
         _store = StateObject(wrappedValue: store)
-        sync = CloudSync.make(for: store)
+        sync = isDemo ? nil : CloudSync.make(for: store)
         store.sync = sync
     }
 

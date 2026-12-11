@@ -132,17 +132,18 @@ No accent colour on the challenge: the accent stays the orb's in focus.
 |---|---|
 | Trigger | "End focus" in `FocusBand` (stays `.berna(.secondary, size: .small)`) opens the challenge. |
 | Presentation | A popup over the window, the same pattern as `NewProjectPopup`: `BernaColor.scrim` over the window, card with `BernaGlassSurface()` on `backgroundGrouped`, radius `BernaRadius.xxl`, padding `BernaSpacing.lg`, width `WorktideMetrics.popupWidth` (336). Reason: one popup style in the Mac app, not a system sheet beside it. |
-| Heading | **"Connect 1 to 6"** — `BernaFont.subheadlineStrong` (15), `textPrimary`, header trait. |
-| Subtitle | **"In one drag. Let go or miss a number and it starts over."** — `BernaFont.footnote` (13), `textSecondary`. |
-| Board | Square, `popupWidth − 2 × BernaSpacing.lg` on each side (new `WorktideMetrics.challengeBoard`), on `BernaColor.fill` with radius `BernaRadius.lg`. Circles `BernaSize.controlMedium` (44) across, numbers `BernaFont.subheadlineStrong` (15). Same colours and stroke as iPhone. Pointer: `bernaClickPointer()` over the board. |
+| Heading | **"End focus?"** — `BernaFont.title` (the popup is too small for `display`), header trait. Look A like the iPhone (Nace, 2026-12-11). |
+| Subtitle | **"Connect 1 to 6 in one stroke."** — as on the iPhone; then `ChallengeProgress`. |
+| Board | Square, `popupWidth − 2 × BernaSpacing.lg` on each side (new `WorktideMetrics.challengeBoard`), on `BernaColor.fill` with radius `BernaRadius.lg`. Circles `BernaSize.controlMedium` (44) across, numbers `BernaFont.subheadlineStrong` (15). Glass circles, accent ring on the next one, accent fill when connected, accent stroke, shake on a mistake: as on the iPhone. Pointer: `bernaClickPointer()` over the board. |
 | Buttons | One, bottom right: **"Keep focusing"** `.berna(.ghost, size: .compact)`, `.keyboardShortcut(.cancelAction)`. No primary button: finishing the drag is the action. |
 | Cancel | Esc, "Keep focusing", or a click on the scrim. Focus continues. |
-| Success | Pause `BernaMotion.standardDuration`, popup closes with `BernaMotion.standard`, focus ends. |
+| Success | The card fades and grows slightly (`BernaMotion.calm`; at once with Reduce Motion), then the popup closes and focus ends. |
 | Feedback | No haptics; reset animates with `BernaMotion.fast`. |
 | Focus ended elsewhere | The popup closes by itself when the phone ends focus. |
 
-**Blocked apps on the Mac: none.** No text, setting or icon about locked apps. Reason: locking
-is phone-only and the phone shows its own banner; the Mac button keeps its current label.
+**Locked apps on the Mac:** no setting or icon. Each time focus begins, a note in the focus band,
+"Your iPhone apps stay locked while you’re in focus.", for 7 s, then it goes (Nace, 2026-12-11:
+starting focus on the Mac also locks the phone's apps, so the Mac says so).
 
 ---
 
@@ -190,9 +191,9 @@ because the numbers are in random places and have to be found.
 | Picker footer | "They stay locked until you end focus." |
 | Refused alert | "Screen Time is off" / "To lock apps in focus, allow Worktide in Settings → Screen Time." / "Try Again" · "Not Now" |
 | Banner | "Other apps stay locked while you’re in focus." |
-| Challenge heading | "End focus?" (iPhone), "Connect 1 to 6" (Mac) |
-| Subtitle, iPhone | "Connect 1 to 6 in one stroke." |
-| Subtitle, Mac | "In one drag. Let go or miss a number and it starts over." |
+| Mac note | "Your iPhone apps stay locked while you’re in focus." |
+| Challenge heading | "End focus?" |
+| Subtitle | "Connect 1 to 6 in one stroke." |
 | Subtitle, VoiceOver | "Find and tap the numbers 1 to 6 in order. A wrong number starts over." |
 | Cancel | "Keep focusing" |
 | Announcements | "2 of 6" · "Wrong number. Start again from 1." · "Focus ended." |

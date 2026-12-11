@@ -1,5 +1,12 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-11 (29) — Mac poravnan s telefonom
+
+- Mac: »Others« z mestom med projekti (sinhronizirano prek zapisa `State`, tudi telefon zdaj bere sinhronizirano vrednost), Move Up/Down mimo »Others«, vlečenje naslova projekta premakne kartico, obkljukana naloga ostane ~1,6 s; v fokusu sive kljukice, črta »zdaj« in okvir »zdaj«; izziv v videzu A; ob vsakem začetku fokusa 7 s obvestilo »Your iPhone apps stay locked while you’re in focus.«.
+- Poskus (začasno): v Nastavitvah na Macu »New project button« Button / Round + (okrogel »+« na steklu z menijem New Task / New Project).
+- `-demo` tudi na Macu (lastne nastavitve, brez sinhronizacije). `projectStep` in `moveProject` zamenjana z `groupOrder`, `moveGroup`, `neighbourGroup`.
+- Preverjeno: Mac 55 ✓ (nov test za »Others«), iPhone build ✓. Ni preverjeno: videz na Macu (posnetek ni uspel, ker je tekla prava aplikacija) in vlečenje naslova v živo.
+
 ## 2026-12-11 (28) — slike 1–3 v slogu 1.0
 
 - Nace: slike z AI fotografijami so bile zamaknjene in v drugem slogu. Nove so v slogu 1.0 (bež ozadje, narisan telefon); okvir izmerjen na sliki 1.0 in preverjen s primerjavo slikovnih točk (rob, polmer, senca, spodnji rez), vogali pregledani povečani.

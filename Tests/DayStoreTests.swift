@@ -98,10 +98,29 @@ struct DayStoreTests {
         store.addTask("Done in B", to: b.id)
         store.toggleDone(store.tasks(in: b.id)[0].id)
         #expect(!store.isShown(b))
-        #expect(store.projectStep(c.id, -1) == -2)
-        store.moveProject(c.id, by: -2)
-        #expect(store.projects.map(\.name) == ["C", "B", "A"])
-        #expect(store.projectStep(c.id, -1) == nil)
+        // "Others" has no open task, so it is passed too.
+        #expect(store.neighbourGroup(of: c.id, -1) == .some(a.id))
+        store.moveGroup(c.id, to: a.id)
+        #expect(store.projects.map(\.name) == ["C", "A", "B"])
+        #expect(store.neighbourGroup(of: c.id, -1) == nil)
+    }
+
+    @Test func othersMovesAmongTheProjectsAndProjectsMovePastIt() {
+        let store = store()
+        store.clearExamples()
+        let a = store.addProject("A"), b = store.addProject("B")
+        store.addTask("Mine", to: nil)
+        #expect(store.groupOrder == [nil, a.id, b.id])
+        store.moveGroup(nil, to: store.neighbourGroup(of: nil, 1)!)
+        #expect(store.groupOrder == [a.id, nil, b.id])
+        #expect(store.othersPlace == 1)
+        // A project right below "Others" moves past it; only the place of "Others" changes.
+        store.moveGroup(b.id, to: store.neighbourGroup(of: b.id, -1)!)
+        #expect(store.groupOrder == [a.id, b.id, nil])
+        #expect(store.projects.map(\.id) == [a.id, b.id])
+        // Dragging a project onto the first card puts it first.
+        store.moveGroup(b.id, to: a.id)
+        #expect(store.groupOrder == [b.id, a.id, nil])
     }
 
     @Test func undoOnThePhonePutsBackExactlyThatTask() {
@@ -252,9 +271,9 @@ struct DayStoreTests {
         store.renameProject(first.id, to: "Renamed")
         #expect(store.projects[0].name == "Renamed")
 
-        store.moveProject(first.id, by: 1)
+        store.moveGroup(first.id, to: second.id)
         #expect(store.projects.map(\.id) == [second.id, first.id])
-        store.moveProject(first.id, by: 1)   // already last: nothing happens
+        store.moveGroup(first.id, to: first.id)   // onto itself: nothing happens
         #expect(store.projects.map(\.id) == [second.id, first.id])
 
         store.deleteProject(first.id)
