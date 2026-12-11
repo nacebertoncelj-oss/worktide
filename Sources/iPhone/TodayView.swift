@@ -492,7 +492,7 @@ struct TodayView: View {
     /// outlines only (Nace, 2026-12-08: "B · obrobe").
     private var sections: some View {
         TimelineView(.everyMinute) { context in
-            let marks = timeMarks(at: context.date)
+            let marks = timeMarks(at: DayStore.markTime(context.date))
             let groups = orderedGroups.filter(showsGroup)
             VStack(alignment: .leading, spacing: store.isFocusing ? BernaSpacing.lg : BernaSpacing.xl) {
                 ForEach(Array(groups.enumerated()), id: \.element) { index, group in

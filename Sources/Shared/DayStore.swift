@@ -571,6 +571,16 @@ final class DayStore: ObservableObject {
 
     // MARK: Example data
 
+    /// The time the day's marks are drawn at. App Store screenshots (`-demo`, DEBUG only): always 10:15.
+    static func markTime(_ date: Date) -> Date {
+        #if DEBUG
+        if CommandLine.arguments.contains("-demo") {
+            return Calendar.current.date(bySettingHour: 10, minute: 15, second: 0, of: date) ?? date
+        }
+        #endif
+        return date
+    }
+
     /// A first day whose tasks say what you can do with them.
     #if DEBUG
     /// App Store screenshots only (`-demo`): a believable day instead of the user's plan.
@@ -586,6 +596,7 @@ final class DayStore: ObservableObject {
             PlanTask(projectID: website.id, title: "Fix the footer links", isDone: true, day: day, start: 8.5, duration: 0.5),
             PlanTask(projectID: report.id, title: "Pull the numbers from finance", day: day, start: 13.5, duration: 1),
             PlanTask(projectID: report.id, title: "Charts for slide 4", day: day),
+            PlanTask(projectID: report.id, title: "Book the meeting room", isDone: true, day: day),
             PlanTask(projectID: studio.id, title: "Order a new desk lamp", day: day),
         ]
         return Content(projects: [website, report, studio], tasks: tasks)

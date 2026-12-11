@@ -1,5 +1,10 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-11 (35) — slike za App Store 1.1
+
+- iPhone 4–6 in Mac 01–04 pripravljene v `docs/app-store/v1.1/` (glej APP-STORE.md). Demo: dodana opravljena naloga (2 od 9, kot v 1.0) in ura oznak 10:15 v `-demo` (samo DEBUG).
+- Čaka Naceta: pregled slik pred oddajo 1.1.
+
 ## 2026-12-11 (34) — oznaka zaklepanja na Macu, temni videz privzet
 
 - Trije videzi obvestila o zaklepanju iPhona (A podnapis, B tiha oznaka, C spuščeno obvestilo); Nace je izbral B: »iPhone apps locked« z ikono levo od »End focus«, ves čas fokusa. Časovno obvestilo in poskusna koda odstranjena.

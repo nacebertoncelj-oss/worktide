@@ -47,7 +47,7 @@ struct ScheduleColumn: View {
                     TimelineView(.everyMinute) { context in
                         timeline(
                             hours: store.hours,
-                            now: store.isToday ? context.date.timeIntervalSince(store.day) / 3600 : nil
+                            now: store.isToday ? DayStore.markTime(context.date).timeIntervalSince(store.day) / 3600 : nil
                         )
                     }
                 }

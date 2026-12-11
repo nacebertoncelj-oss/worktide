@@ -59,7 +59,7 @@ Focus now locks the apps you choose on your iPhone. Open one and Worktide's scre
 
 Mac 01 dobi podnapis »Start focus on the Mac. Your phone locks too.«; ostale slike za Mac ostanejo.
 
-Slike 1–3 so v `docs/app-store/v1.1/iphone-6.9/` (1320 × 2868) in `iphone-6.3/` (1206 × 2622), v slogu slik 1.0: bež ozadje, narisan telefon (okvir izmerjen na sliki 1.0 »iPhone 03«), status 10:15. Zasloni: ščit z iPhona, seznam in izziv iz simulatorja 6,9" (`-demo`: izmišljen dan, fokus 0:42, obvestilo brez Screen Time; `-demoChallenge 3`; oboje samo v DEBUG). Sliki 4–6 sta iz 1.0 (slika 4 še brez naslova »Others«).
+Slike 1–3 so v `docs/app-store/v1.1/iphone-6.9/` (1320 × 2868) in `iphone-6.3/` (1206 × 2622), v slogu slik 1.0: bež ozadje, narisan telefon (okvir izmerjen na sliki 1.0 »iPhone 03«), status 10:15. Zasloni: ščit z iPhona, seznam in izziv iz simulatorja 6,9" (`-demo`: izmišljen dan, fokus 0:42, obvestilo brez Screen Time; `-demoChallenge 3`; oboje samo v DEBUG). Slika 4 je nov posnetek seznama z naslovom »Others« (simulator 6,9", `-demo`; v DEBUG je ura za oznake »Now/Next« v demu vedno 10:15). Slika 5 je slika 4 iz 1.0 z novim podnapisom, slika 6 je slika 5 iz 1.0. Slike za Mac so v `docs/app-store/v1.1/mac/`: 01 z novim podnapisom, 02 nespremenjena, 03 in 04 z novim oknom (demo, temno, »Others«, oznaka »iPhone apps locked«) in na 04 z novim telefonom.
 
 AI fotografije z zelenim zaslonom (v Downloads) niso uporabljene: temne in drugačne od slik 1.0.
 
