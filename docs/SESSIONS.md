@@ -1,5 +1,10 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-11 (32) — build 6 naložen
+
+- 1.1 (6): arhivi Release za iPhone (z obema razširitvama, verzije 6 preverjene) in Mac; oba naložena v App Store Connect (»Upload succeeded«, v obdelavi).
+- Ni preverjeno: build 6 v TestFlightu in ročni test na obeh napravah.
+
 ## 2026-12-11 (31) — svetli videz na Macu: Nacetove izbire
 
 - Pas z orbom v svetlem videzu svetel (temen tekst) s tankim robom `BernaColor.border`; orb v svetlem videzu nariše »črnilo« (temni odtenki, prekrivanje namesto seštevanja svetlobe; `isInk` v `OrbView`, nov par cevovodov v `OrbRenderer`).
