@@ -1,5 +1,11 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-11 (36) — slike za iPhone s fotografijami
+
+- Nace: bež slike s samim telefonom so dolgočasne, zaklepanje ne sme biti glavno, prva slika naj pokaže orb v fokusu. Nov nabor 1–6 v `docs/app-store/v1.1/` (obe velikosti): miza z orbom, seznam pred zamegljeno sobo, ščit v roki, dva zaslona, orb, izziv s prstom. Opis in napisi v APP-STORE.md.
+- Preverjeno: velikosti 1320 × 2868 in 1206 × 2622, slike pregledane (cel nabor in povečani robovi zaslonov). Slike za Mac nespremenjene.
+- Čaka Naceta: pregled; po želji nove fotografije (bližnji posnetek za sliko 1, roka brez palca čez gumb za sliko 3).
+
 ## 2026-12-11 (35) — slike za App Store 1.1
 
 - iPhone 4–6 in Mac 01–04 pripravljene v `docs/app-store/v1.1/` (glej APP-STORE.md). Demo: dodana opravljena naloga (2 od 9, kot v 1.0) in ura oznak 10:15 v `-demo` (samo DEBUG).

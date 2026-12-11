@@ -50,18 +50,24 @@ Focus now locks the apps you choose on your iPhone. Open one and Worktide's scre
 
 | Slika | Naslov | Podnapis |
 |---|---|---|
-| 1 | Your other apps are on lockdown. | Start focus and the apps you pick stay locked until you end it. |
-| 2 | Shh. You're focusing. | Tick things off. Everything else waits. |
-| 3 | Leaving takes a little effort. | Connect 1 to 6 to end focus. Enough to stop an impulse. |
-| 4 | No more "wait, what was I doing?" | One look tells you what you're on and what comes after. |
-| 5 | Two screens, one brain. | Start focus on the Mac and your phone locks too. |
-| 6 | Feed the orb. | It eats finished tasks. Five of them and it turns into a sun. |
+| 1 | Your new desk buddy. | It doesn't talk, but it remembers everything you have to do today. |
+| 2 | No more "wait, what was I doing?" | One look tells you what you're on and what comes after. |
+| 3 | Shh. You're focusing. | The apps you pick stay locked until you end focus. |
+| 4 | Two screens, one brain. | Tick it on the phone, it's gone on the Mac. iCloud does the running around. |
+| 5 | Feed the orb. | It eats finished tasks. Five of them and it turns into a sun. |
+| 6 | Leaving takes a little effort. | Connect 1 to 6 to end focus. Enough to stop an impulse. |
 
 Mac 01 dobi podnapis »Start focus on the Mac. Your phone locks too.«; ostale slike za Mac ostanejo.
 
-Slike 1–3 so v `docs/app-store/v1.1/iphone-6.9/` (1320 × 2868) in `iphone-6.3/` (1206 × 2622), v slogu slik 1.0: bež ozadje, narisan telefon (okvir izmerjen na sliki 1.0 »iPhone 03«), status 10:15. Zasloni: ščit z iPhona, seznam in izziv iz simulatorja 6,9" (`-demo`: izmišljen dan, fokus 0:42, obvestilo brez Screen Time; `-demoChallenge 3`; oboje samo v DEBUG). Slika 4 je nov posnetek seznama z naslovom »Others« (simulator 6,9", `-demo`; v DEBUG je ura za oznake »Now/Next« v demu vedno 10:15). Slika 5 je slika 4 iz 1.0 z novim podnapisom, slika 6 je slika 5 iz 1.0. Slike za Mac so v `docs/app-store/v1.1/mac/`: 01 z novim podnapisom, 02 nespremenjena, 03 in 04 z novim oknom (demo, temno, »Others«, oznaka »iPhone apps locked«) in na 04 z novim telefonom.
+Nace (2026-12-11): slike na bež ozadju s samim telefonom so dolgočasne; hoče fotografije v ozadju, prva slika naj lepo pokaže orb (v fokusu), zaklepanje je ena od funkcij, ne glavna. Zato vrstni red zgoraj in slike v `docs/app-store/v1.1/iphone-6.9/` (1320 × 2868) in `iphone-6.3/` (1206 × 2622):
 
-AI fotografije z zelenim zaslonom (v Downloads) niso uporabljene: temne in drugačne od slik 1.0.
+- 1: fotografija mize s stojalom (`Minimalist Desk with Smartphone Stand`, približana 2×), zaslon fokusa iz simulatorja 6,9" (`-demo`, moder orb).
+- 2: narisan telefon s seznamom pred zamegljeno fotografijo sobe (`Cozy Minimalist Home Office Setup`).
+- 3: ščit v roki (`Hand Holding Green-Screen Smartphone`), temna slika z belim napisom. Palec delno zakrije gumb »Back to work«.
+- 4: kot prej, podnapis spet iz 1.0. 5: orb, nespremenjena.
+- 6: izziv s prstom (`Neon Green Smartphone Swipe`), temna slika.
+
+Fotografije so Nacetove AI slike v `~/Downloads`. Zasloni se v zeleni zaslon vstavijo po štirih premicah ob robovih zelene ploskve (perspektiva), prst ostane spredaj. Napisi: Open Sans Bold 106 / Regular 49, levo 111, vrh 192. Slike za Mac so nespremenjene (`docs/app-store/v1.1/mac/`).
 
 ## App Information
 
