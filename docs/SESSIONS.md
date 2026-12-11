@@ -7,7 +7,9 @@
 - Vzrok (verjeten): Debug buildi (UI testi, Debug kopija na Macu) sinhronizirajo z razvojnim okoljem iCloud, TestFlight s produkcijskim, a si delijo isti `sync.json` in `worktide.json` v vsebniku aplikacije; stanja so se pomešala. Potrjeno s podpisom: Debug `aps-environment` development, TestFlight Production.
 - Nace je izbral seznam z iPhona. Mac ponastavljen (stari datoteki varnostno v `build/backup-2026-12-11/`, tam tudi kopija podatkov iPhona); po zagonu je iz iClouda dobil Worktide, Vilintra, Sumi, Estilia ✓.
 - Popravek: Debug buildi hranijo podatke in sinhronizacijo v `Application Support/Worktide-Debug`, ločeno od TestFlighta. 55 testov ✓.
-- Ponovni test zaklepa iPhona čaka: telefon je bil zaklenjen.
+- Pravi vzrok, da fokus ne pride na iPhone: iCloud zavrne shranjevanje zapisa `state` z napako CKError 12 (invalid arguments). Polje `othersPlace` (novo v buildu 6) ni v produkcijski shemi CloudKit. Brez tega ne deluje sinhronizacija fokusa in mesta »Others« v TestFlightu (in ne bi v App Storu).
+- Rešitev: v CloudKit Console razmestiti shemo iz Development v Production (State.othersPlace, INT64). Potem na Macu znova začeti fokus. Nov build ni potreben.
+- Pravilo za naprej: vsako novo polje v CloudKit pred TestFlightom razmestiti v Production.
 
 ## 2026-12-11 (32) — build 6 naložen
 
