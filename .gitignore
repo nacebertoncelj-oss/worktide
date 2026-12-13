@@ -11,8 +11,9 @@ xcuserdata/
 # The Xcode project is generated from project.yml (xcodegen generate)
 Worktide.xcodeproj/
 
-# Local agent settings
-.claude/
+# Local agent settings; settings.json holds the hook that runs the tests and is shared
+.claude/*
+!.claude/settings.json
 
 # Secrets (none today; keep it that way)
 .env*
