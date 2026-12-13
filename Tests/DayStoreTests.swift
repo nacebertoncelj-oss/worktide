@@ -123,6 +123,27 @@ struct DayStoreTests {
         #expect(store.groupOrder == [b.id, a.id, nil])
     }
 
+    @Test func theKeyboardSelectionFollowsOthersWhenItIsMovedDown() {
+        let store = store()
+        store.clearExamples()
+        let a = store.addProject("A")
+        store.addTask("On its own", to: nil)
+        store.addTask("In A", to: a.id)
+        store.moveGroup(nil, to: a.id)
+        #expect(store.groupOrder == [a.id, nil])
+        #expect(store.listedTasks.map(\.title) == ["In A", "On its own"])
+        store.moveSelection(by: 1)
+        #expect(store.task(store.selectedTaskID)?.title == "In A")
+    }
+
+    @Test func theOpenTaskFieldMovesToOthersWhenTheExamplesAreCleared() {
+        let store = store()
+        let exampleProject = store.projects[1].id
+        store.adding = .task(exampleProject)
+        store.addTask("Mine", to: exampleProject)
+        #expect(store.adding == .task(nil))
+    }
+
     @Test func undoOnThePhonePutsBackExactlyThatTask() {
         let store = store()
         store.clearExamples()

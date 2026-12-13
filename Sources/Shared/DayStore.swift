@@ -144,8 +144,8 @@ final class DayStore: ObservableObject {
         DayPlan.listOrder(dayTasks.filter { $0.projectID == projectID })
     }
 
-    /// The day's tasks as the list shows them, top to bottom: the ones on their own first.
-    var listedTasks: [PlanTask] { tasks(in: nil) + projects.flatMap { tasks(in: $0.id) } }
+    /// The day's tasks as the list shows them, top to bottom, group by group (`groupOrder`).
+    var listedTasks: [PlanTask] { groupOrder.flatMap { tasks(in: $0) } }
 
     func task(_ id: PlanTask.ID?) -> PlanTask? {
         tasks.first { $0.id == id }
@@ -241,6 +241,10 @@ final class DayStore: ObservableObject {
             }
             let index = content.tasks.firstIndex { $0.id == target } ?? content.tasks.endIndex
             content.tasks.insert(task, at: index)
+        }
+        // The examples took their projects along; an open field in one of them moves to "Others".
+        if case .task(let id?) = adding, !projects.contains(where: { $0.id == id }) {
+            adding = .task(nil)
         }
     }
 
