@@ -1,5 +1,11 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-13 (37) — popravki slik 3 in 6
+
+- Slika 6: krogci so bili narisani čez zamegljen prst; zdaj je prst pred zaslonom. Slika 3: palec je zakrival »Back to«, noht je bil delno prosojen; telefon premaknjen pod palec, gumb je cel, palec neprosojen.
+- Slika 4: podnapis ostane iz 1.0 (namenoma, da zaklepanje ni na treh slikah zapored); dogovorjeni »Start focus on the Mac and your phone locks too.« je na Mac 01.
+- Preverjeno: obe velikosti izvoženi, povečave robov pregledane. Čaka Naceta: pregled.
+
 ## 2026-12-11 (36) — slike za iPhone s fotografijami
 
 - Nace: bež slike s samim telefonom so dolgočasne, zaklepanje ne sme biti glavno, prva slika naj pokaže orb v fokusu. Nov nabor 1–6 v `docs/app-store/v1.1/` (obe velikosti): miza z orbom, seznam pred zamegljeno sobo, ščit v roki, dva zaslona, orb, izziv s prstom. Opis in napisi v APP-STORE.md.
