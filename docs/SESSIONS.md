@@ -1,5 +1,13 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-13 (40) — pregled kode, dva popravka, ONBOARDING §3 na novo
+
+- Pregled kode (neodvisen agent): koda je urejena, brez mrtve kode in točk sesutja; največja težava je bil zastarel ONBOARDING §3.
+- Popravljeno: ↑/↓ na Macu zdaj sledi vrstnemu redu na zaslonu, tudi ko je »Others« premaknjen navzdol (`listedTasks` uporablja `groupOrder`); polje za novo nalogo se po čiščenju primerov preseli v »Others«, zato bližnjice na Macu ostanejo vklopljene. Za vsak popravek test, ki je prej padel.
+- ONBOARDING §3 je napisan na novo kot sedanje stanje, po področjih; v tabeli §2 popravljena štiri zastarela dejstva. Zgodovina ostane tukaj.
+- Preverjeno: 57 testov uspe; trditve novega §3 vzorčno preverjene v kodi. Ni preverjeno: popravka v sami aplikaciji na Macu.
+- Odprto (Nace odloči): zastarela mesta v §1, §2, §4, §5, §6; večje čiščenje (eno pravilo vidnosti skupin, testi za `CloudSync`, delitev velikih datotek).
+
 ## 2026-12-13 (39) — testi se zaženejo sami
 
 - Nace: testi naj tečejo vsakič, ne samo, ko se Claude spomni. Dodano: `scripts/test-if-changed.sh` (zažene Mac teste, če so se `Sources/`, `Tests/` ali `project.yml` spremenili od zadnjega uspešnega zagona) in Stop hook v `.claude/settings.json`, ki seje ne pusti končati, dokler testi padajo (po treh zaporednih neuspehih jo spusti z opozorilom). `.claude/settings.json` je zdaj v repozitoriju; pravilo 6 v CLAUDE.md.
