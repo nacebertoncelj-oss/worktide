@@ -1,5 +1,10 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-13 (38) — slika 4 na novi pokončni fotografiji
+
+- Nace: fotografija na sliki 4 naj bo večja, manj praznega belega prostora. Naredil je novo pokončno fotografijo (Mac + iPhone na stojalu, zelena zaslona); slika 4 je zdaj fotografija čez celo sliko z belim napisom, oznako iCloud in lokom, brez treh alinej.
+- Preverjeno: obe velikosti izvoženi, zaslona in miza pregledana povečano (zelen odsev na mizi odstranjen). Čaka Naceta: pregled.
+
 ## 2026-12-13 (37) — popravki slik 3 in 6
 
 - Slika 6: krogci so bili narisani čez zamegljen prst; zdaj je prst pred zaslonom. Slika 3: palec je zakrival »Back to«, noht je bil delno prosojen; telefon premaknjen pod palec, gumb je cel, palec neprosojen.

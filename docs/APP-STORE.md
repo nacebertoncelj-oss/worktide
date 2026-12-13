@@ -64,7 +64,7 @@ Nace (2026-12-11): slike na bež ozadju s samim telefonom so dolgočasne; hoče 
 - 1: fotografija mize s stojalom (`Minimalist Desk with Smartphone Stand`, približana 2×), zaslon fokusa iz simulatorja 6,9" (`-demo`, moder orb).
 - 2: narisan telefon s seznamom pred zamegljeno fotografijo sobe (`Cozy Minimalist Home Office Setup`).
 - 3: ščit v roki (`Hand Holding Green-Screen Smartphone`), temna slika z belim napisom. Telefon je v fotografiji premaknjen 58 px navzgor pod palec, da je gumb »Back to work« cel (retuša: ozadje pod telefonom dopolnjeno).
-- 4: kot prej, podnapis spet iz 1.0. 5: orb, nespremenjena.
+- 4: pokončna fotografija čez celo sliko (`Cozy Evening Workspace with Green Screens`), okno Maca iz `mac/Mac 03-plan.png`, seznam na iPhonu, oznaka iCloud s pikčastim lokom, brez alinej; podnapis iz 1.0. 5: orb, nespremenjena.
 - 6: izziv s prstom (`Neon Green Smartphone Swipe`), temna slika; prst je v celoti pred zaslonom (zaslon samo tam, kjer je zelena skoraj čista).
 
 Fotografije so Nacetove AI slike v `~/Downloads`. Zasloni se v zeleni zaslon vstavijo po štirih premicah ob robovih zelene ploskve (perspektiva), prst ostane spredaj. Napisi: Open Sans Bold 106 / Regular 49, levo 111, vrh 192. Slike za Mac so nespremenjene (`docs/app-store/v1.1/mac/`).
