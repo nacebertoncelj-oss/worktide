@@ -1,5 +1,11 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-13 (39) — testi se zaženejo sami
+
+- Nace: testi naj tečejo vsakič, ne samo, ko se Claude spomni. Dodano: `scripts/test-if-changed.sh` (zažene Mac teste, če so se `Sources/`, `Tests/` ali `project.yml` spremenili od zadnjega uspešnega zagona) in Stop hook v `.claude/settings.json`, ki seje ne pusti končati, dokler testi padajo (po treh zaporednih neuspehih jo spusti z opozorilom). `.claude/settings.json` je zdaj v repozitoriju; pravilo 6 v CLAUDE.md.
+- Preverjeno: 55 testov uspe; brez sprememb se skripta konča takoj; namerno pokvarjen test vrne izhod 2 z imenom testa; po popravku spet uspe.
+- Ni preverjeno: da hook res sproži aplikacija ob koncu seje (velja šele v novi seji v tej mapi).
+
 ## 2026-12-13 (38) — slika 4 na novi pokončni fotografiji
 
 - Nace: fotografija na sliki 4 naj bo večja, manj praznega belega prostora. Naredil je novo pokončno fotografijo (Mac + iPhone na stojalu, zelena zaslona); slika 4 je zdaj fotografija čez celo sliko z belim napisom, oznako iCloud in lokom, brez treh alinej.
