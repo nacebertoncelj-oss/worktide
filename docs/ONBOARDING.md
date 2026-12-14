@@ -35,7 +35,7 @@ Opis sedanjega stanja kode. Kako je do njega prišlo, je v `SESSIONS.md`.
 
 ### Projekt in tarče
 
-- `project.yml` (XcodeGen) → `xcodegen generate` → `Worktide.xcodeproj`. Različica 1.1, build 7; macOS 15 in iOS 18.
+- `project.yml` (XcodeGen) → `xcodegen generate` → `Worktide.xcodeproj`. Različica 1.1, build 8 (Mac; iPhone 7); macOS 15 in iOS 18.
 - `WorktideMac` (`Sources/Mac` in `Sources/Shared`) in `WorktidePhone` (`Sources/iPhone` in `Sources/Shared`; samo iPhone, pokončno) imata isti bundle id `com.nacebertoncelj.worktide`: en zapis v App Store za oba.
 - `WorktideShield` in `WorktideShieldAction` sta razširitvi telefona za zaklenjene aplikacije. Testni tarči sta `WorktideTests` in `WorktidePhoneUITests`.
 - Mac teče v peskovniku; `Resources/container-migration.plist` ob prvem zagonu preseli podatke izpred peskovnika.

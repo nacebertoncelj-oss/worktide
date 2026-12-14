@@ -9,6 +9,7 @@
 - Strežnik je registriran v Claude Code za vse projekte (`claude mcp add -s user worktide`). `WORKTIDE_FOLDER=Worktide-Debug` ga usmeri na Debug build.
 - Preverjeno: 66 testov uspe (9 novih); Debug build na Macu prek strežnika: branje plana, nov projekt, nova naloga ob 15:00, napaka za neznan projekt, brisanje projekta.
 - Ni preverjeno: na Nacetovem pravem planu (TestFlight build 7 nabiralnika nima; potreben je build 8) in klic orodij iz nove seje Clauda.
+- Build 8 samo za Mac (1.1) arhiviran in naložen v App Store Connect (»Upload succeeded«); iPhone ostane na 7, ker se zanj ni nič spremenilo. Ni preverjeno: build 8 v TestFlightu.
 - Spodrsljaj: med preverjanjem različice se je za približno 80 s zagnala druga kopija prave aplikacije; ustavljena, podatki nespremenjeni.
 
 ## 2026-12-13 (40) — pregled kode, dva popravka, ONBOARDING §3 na novo
