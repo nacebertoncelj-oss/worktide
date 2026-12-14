@@ -19,7 +19,8 @@
 - `DayStore`: `addTask` sprejme dan in vrne id, nov `setTime`.
 - Strežnik je registriran v Claude Code za vse projekte (`claude mcp add -s user worktide`). `WORKTIDE_FOLDER=Worktide-Debug` ga usmeri na Debug build.
 - Preverjeno: 66 testov uspe (9 novih); Debug build na Macu prek strežnika: branje plana, nov projekt, nova naloga ob 15:00, napaka za neznan projekt, brisanje projekta.
-- Ni preverjeno: na Nacetovem pravem planu (TestFlight build 7 nabiralnika nima; potreben je build 8) in klic orodij iz nove seje Clauda.
+- Build 9 nameščen iz TestFlighta (Claude sam) in preverjen na pravem planu: branje, nova naloga ob 20:00, preimenovanje, kljukica, brisanje; testna naloga odstranjena. Ni preverjeno: klic orodij iz nove seje Clauda in dodajanje v fokusu na pravi aplikaciji.
+- Prijatelji so v zunanji skupini »Public«; ta dobi build samo, ko ga kdo doda ročno. Claude nalaga samo za notranjo skupino »Nace« in v »Public« ne dodaja ničesar brez Nacetove besede.
 - Build 8 in nato 9 (dodajanje v fokusu) samo za Mac (1.1) arhivirana in naložena v App Store Connect (»Upload succeeded«); iPhone ostane na 7.
 - Spodrsljaj: med preverjanjem različice se je za približno 80 s zagnala druga kopija prave aplikacije; ustavljena, podatki nespremenjeni.
 
