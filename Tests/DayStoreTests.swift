@@ -429,6 +429,161 @@ struct DayStoreTests {
         let second = store(fileURL: file)
         #expect(second.tasks(in: nil).map(\.title) == ["On its own"])
     }
+
+    // MARK: Scheduling
+
+    /// An empty plan on the real today (`isToday` asks the clock), and a moment `hour` hours into it.
+    private func today(at hour: Double) -> (store: DayStore, now: Date) {
+        let now = Calendar.current.startOfDay(for: .now).addingTimeInterval(hour * 3600)
+        let store = store(now: now)
+        store.clearExamples()
+        return (store, now)
+    }
+
+    @Test func theNextFreeSlotStartsFromNowTodayAndFromTheMorningOnOtherDays() {
+        let (store, now) = today(at: 10.25)
+        #expect(store.nextFreeStart(duration: 1, now: now) == 10.5)
+        store.addTask("Busy", to: nil, start: 10.5, duration: 1)
+        #expect(store.nextFreeStart(duration: 1, now: now) == 11.5)
+        // A shorter task has no room before it either: 10:30 is the first start from now.
+        #expect(store.nextFreeStart(duration: 0.5, now: now) == 11.5)
+
+        store.showDay(offsetBy: 1)
+        #expect(store.nextFreeStart(duration: 1, now: now) == store.settings.hours.first)
+    }
+
+    @Test func addToScheduleGivesTheTaskTheNextFreeSlotAndKeepsItsLength() {
+        let (store, now) = today(at: 9)
+        let project = store.addProject("Client")
+        store.addTask("Busy", to: nil, start: 9, duration: 1)
+        let id = store.addTask("Long", to: project.id, duration: 2)
+        store.scheduleInNextFreeSlot(id, now: now)
+        #expect(store.task(id)?.start == 10)
+        #expect(store.task(id)?.duration == 2)
+        #expect(store.scheduled.map(\.title) == ["Busy", "Long"])
+
+        // Off the schedule it stays in its project.
+        store.unschedule(id)
+        #expect(store.task(id)?.start == nil)
+        #expect(store.tasks(in: project.id).map(\.id) == [id])
+        #expect(store.scheduled.map(\.title) == ["Busy"])
+    }
+
+    @Test func aFullDayLeavesTheTaskOffTheSchedule() {
+        let (store, now) = today(at: 8)
+        let hours = store.settings.hours
+        store.addTask("All day", to: nil, start: hours.first, duration: hours.last - hours.first)
+        let id = store.addTask("No room", to: nil)
+        #expect(store.nextFreeStart(duration: 1, now: now) == nil)
+        store.scheduleInNextFreeSlot(id, now: now)
+        #expect(store.task(id)?.start == nil)
+    }
+
+    @Test func lateInTheDayThereIsNoSlotLeftToday() {
+        let (store, now) = today(at: 17.75)
+        #expect(store.nextFreeStart(duration: 1, now: now) == nil)
+        #expect(store.nextFreeStart(duration: 0.5, now: now) == nil)
+    }
+
+    @Test func aTaskDroppedOnTheScheduleSnapsToTheHalfHourInsideTheDay() {
+        let (store, _) = today(at: 9)
+        let id = store.addTask("Dropped", to: nil, duration: 1)
+        store.schedule(id, atHour: 9.2)
+        #expect(store.task(id)?.start == 9)
+        store.schedule(id, atHour: 9.3)
+        #expect(store.task(id)?.start == 9.5)
+        // Not past the end of the day, nor before its start.
+        store.schedule(id, atHour: 23)
+        #expect(store.task(id)?.start == store.settings.hours.last - 1)
+        store.schedule(id, atHour: 2)
+        #expect(store.task(id)?.start == store.settings.hours.first)
+    }
+
+    @Test func theScheduleIsInOrderOfTimeAndWidensForATaskOutsideTheChosenHours() {
+        let (store, _) = today(at: 9)
+        store.addTask("Afternoon", to: nil, start: 14, duration: 1)
+        store.addTask("Morning", to: nil, start: 9, duration: 1)
+        store.addTask("No time", to: nil)
+        #expect(store.scheduled.map(\.title) == ["Morning", "Afternoon"])
+        #expect(store.hours == store.settings.hours)
+
+        store.addTask("Early", to: nil, start: 6.5, duration: 1)
+        store.addTask("Late", to: nil, start: 19, duration: 1.5)
+        #expect(store.hours == DayHours(first: 6, last: 21))
+        // A drop lands anywhere in the hours on screen.
+        let id = store.addTask("Dropped", to: nil, duration: 1)
+        store.schedule(id, atHour: 6.1)
+        #expect(store.task(id)?.start == 6)
+    }
+
+    @Test func theScheduleShowsOnlyTheDayOnScreen() {
+        let (store, _) = today(at: 9)
+        store.addTask("Today", to: nil, start: 9, duration: 1)
+        store.showDay(offsetBy: 1)
+        store.addTask("Tomorrow", to: nil, start: 11, duration: 1)
+        #expect(store.scheduled.map(\.title) == ["Tomorrow"])
+        #expect(!store.isToday)
+        // Tomorrow's 11:00 is not busy today.
+        store.showDay(offsetBy: -1)
+        #expect(store.isToday)
+        #expect(store.scheduled.map(\.title) == ["Today"])
+    }
+
+    @Test func aTaskMovedToTodayLosesItsTimeAndItsSelection() {
+        let (store, now) = today(at: 9)
+        store.showDay(offsetBy: 1)
+        let id = store.addTask("Tomorrow", to: nil, start: 11, duration: 1)
+        store.selectedTaskID = id
+        store.moveTaskToToday(id, now: now)
+        #expect(store.dayTasks.isEmpty)
+        #expect(store.selectedTaskID == nil)
+        store.showToday(now: now)
+        #expect(store.dayTasks.map(\.id) == [id])
+        #expect(store.task(id)?.start == nil)
+    }
+
+    @Test func doneTasksOfEarlierDaysStayOnTheirDay() {
+        let file = temporaryFile()
+        defer { try? FileManager.default.removeItem(at: file) }
+        let yesterday = store(fileURL: file)
+        yesterday.clearExamples()
+        let done = yesterday.addTask("Done", to: nil, start: 9, duration: 1)
+        yesterday.toggleDone(done)
+        let open = yesterday.addTask("Open", to: nil, start: 10, duration: 1)
+
+        let today = store(fileURL: file, now: now.addingTimeInterval(24 * 3600))
+        #expect(today.dayTasks.map(\.id) == [open])
+        #expect(today.task(open)?.start == nil)
+        #expect(today.task(done)?.day == yesterday.day)
+        #expect(today.task(done)?.start == 9)
+    }
+
+    @Test func aTaskPutBackAfterItsProjectWasDeletedGoesToOthers() {
+        let (store, _) = today(at: 9)
+        let project = store.addProject("Client")
+        let id = store.addTask("In the project", to: project.id)
+        let task = store.task(id)!, index = store.taskIndex(id)!
+        store.deleteTask(id)
+        store.deleteProject(project.id)
+
+        store.restoreTask(task, at: index)
+        #expect(store.tasks(in: nil).map(\.id) == [id])
+        // Put back twice it is still there once.
+        store.restoreTask(task, at: index)
+        #expect(store.tasks.count == 1)
+    }
+
+    @Test func nothingIsListedWhileThePlanIsLoading() {
+        let (store, _) = today(at: 9)
+        let project = store.addProject("Client")
+        store.addTask("Timed", to: project.id, start: 9, duration: 1)
+        store.isLoading = true
+        #expect(store.dayTasks.isEmpty)
+        #expect(store.scheduled.isEmpty)
+        #expect(store.listedTasks.isEmpty)
+        store.isLoading = false
+        #expect(store.scheduled.count == 1)
+    }
 }
 
 @MainActor

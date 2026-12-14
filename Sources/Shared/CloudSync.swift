@@ -12,7 +12,7 @@ final class CloudSync {
     static let containerID = "iCloud.com.nacebertoncelj.worktide"
 
     private static let zoneID = CKRecordZone.ID(zoneName: "Worktide")
-    private static let stateID = CKRecord.ID(recordName: "state", zoneID: zoneID)
+    static let stateID = CKRecord.ID(recordName: "state", zoneID: zoneID)
 
     /// The longest the window shows skeletons while a fresh install waits for iCloud.
     private static let loadingLimit: Duration = .seconds(8)
@@ -84,10 +84,14 @@ final class CloudSync {
 
     func contentChanged(from old: DayStore.Content, to new: DayStore.Content) {
         guard saved.didFirstUpload else { return }
+        engine.state.add(pendingRecordZoneChanges: Self.changes(from: old, to: new))
+    }
+
+    /// What iCloud must hear of to get from `old` to `new`: the records to save and to delete.
+    static func changes(from old: DayStore.Content, to new: DayStore.Content) -> [CKSyncEngine.PendingRecordZoneChange] {
         let difference = DayStore.Content.difference(from: old, to: new)
-        engine.state.add(pendingRecordZoneChanges:
-            difference.saved.map { .saveRecord(Self.recordID($0)) }
-                + difference.deleted.map { .deleteRecord(Self.recordID($0)) })
+        return difference.saved.map { .saveRecord(Self.recordID($0)) }
+            + difference.deleted.map { .deleteRecord(Self.recordID($0)) }
     }
 
     /// Focus or the place of "Others" changed: both go in the one state record.
@@ -132,20 +136,25 @@ final class CloudSync {
         if store.content.hasExamples, !fetchedIDs.isEmpty {
             store.keepOnly(fetchedIDs)
         }
-        let content = store.content
-        var names = (content.projects.map(\.id) + content.tasks.map(\.id)).map(\.uuidString)
-        names.append(Self.stateID.recordName)
-        engine.state.add(pendingRecordZoneChanges: names
-            .filter { !fetchedBeforeFirstUpload.contains($0) }
-            .map { .saveRecord(CKRecord.ID(recordName: $0, zoneID: Self.zoneID)) })
+        engine.state.add(pendingRecordZoneChanges: Self.firstUpload(of: store.content, except: fetchedBeforeFirstUpload))
         saved.didFirstUpload = true
         fetchedBeforeFirstUpload = []
         persist()
     }
 
+    /// What this device sends when it first meets iCloud: every project and task and the state
+    /// record, but not the records iCloud has just brought (`fetched`, by record name).
+    static func firstUpload(of content: DayStore.Content, except fetched: Set<String>) -> [CKSyncEngine.PendingRecordZoneChange] {
+        var names = (content.projects.map(\.id) + content.tasks.map(\.id)).map(\.uuidString)
+        names.append(Self.stateID.recordName)
+        return names
+            .filter { !fetched.contains($0) }
+            .map { .saveRecord(CKRecord.ID(recordName: $0, zoneID: Self.zoneID)) }
+    }
+
     // MARK: Records
 
-    private static func recordID(_ id: UUID) -> CKRecord.ID {
+    static func recordID(_ id: UUID) -> CKRecord.ID {
         CKRecord.ID(recordName: id.uuidString, zoneID: zoneID)
     }
 
@@ -154,31 +163,45 @@ final class CloudSync {
         let name = recordID.recordName
         if recordID == Self.stateID {
             let record = base(RecordType.state, recordID)
-            record["focusStart"] = store.focusStart
-            record["othersPlace"] = store.othersPlace
+            Self.write(focusStart: store.focusStart, othersPlace: store.othersPlace, to: record)
             return record
         }
         guard let id = UUID(uuidString: name) else { return nil }
         let content = store.content
         if let index = content.tasks.firstIndex(where: { $0.id == id }) {
-            let task = content.tasks[index]
             let record = base(RecordType.task, recordID)
-            record["title"] = task.title
-            record["isDone"] = task.isDone
-            record["day"] = task.day
-            record["start"] = task.start
-            record["duration"] = task.duration
-            record["projectID"] = task.projectID?.uuidString
-            record["order"] = Double(index)
+            Self.write(content.tasks[index], order: index, to: record)
             return record
         }
         if let index = content.projects.firstIndex(where: { $0.id == id }) {
             let record = base(RecordType.project, recordID)
-            record["name"] = content.projects[index].name
-            record["order"] = Double(index)
+            Self.write(content.projects[index], order: index, to: record)
             return record
         }
         return nil
+    }
+
+    /// The fields of the state record.
+    static func write(focusStart: Date?, othersPlace: Int, to record: CKRecord) {
+        record["focusStart"] = focusStart
+        record["othersPlace"] = othersPlace
+    }
+
+    /// The fields of a task's record; `order` is its place in the list.
+    static func write(_ task: PlanTask, order: Int, to record: CKRecord) {
+        record["title"] = task.title
+        record["isDone"] = task.isDone
+        record["day"] = task.day
+        record["start"] = task.start
+        record["duration"] = task.duration
+        record["projectID"] = task.projectID?.uuidString
+        record["order"] = Double(order)
+    }
+
+    /// The fields of a project's record; `order` is its place in the list.
+    static func write(_ project: Project, order: Int, to record: CKRecord) {
+        record["name"] = project.name
+        record["order"] = Double(order)
     }
 
     /// The record CloudKit already knows, to change it; a new one otherwise.
@@ -211,32 +234,10 @@ final class CloudSync {
             let name = record.recordID.recordName
             remember(record)
             if !saved.didFirstUpload { fetchedBeforeFirstUpload.insert(name) }
-            switch record.recordType {
-            case RecordType.state:
-                // A focus change of this device not sent yet is newer than what iCloud holds
-                // (which can be this device's own earlier change): it wins.
-                guard !engine.state.pendingRecordZoneChanges.contains(.saveRecord(Self.stateID)) else { continue }
-                remote.focusStart = .some(record["focusStart"] as? Date)
-                remote.othersPlace = record["othersPlace"] as? Int
-            case RecordType.task:
-                guard let id = UUID(uuidString: name), let day = record["day"] as? Date else { continue }
-                let task = PlanTask(
-                    id: id,
-                    projectID: (record["projectID"] as? String).flatMap(UUID.init(uuidString:)),
-                    title: record["title"] as? String ?? "",
-                    isDone: record["isDone"] as? Bool ?? false,
-                    day: day,
-                    start: record["start"] as? Double,
-                    duration: record["duration"] as? Double ?? 1
-                )
-                remote.tasks.append((task, record["order"] as? Double ?? 0))
-            case RecordType.project:
-                guard let id = UUID(uuidString: name) else { continue }
-                let project = Project(id: id, name: record["name"] as? String ?? "")
-                remote.projects.append((project, record["order"] as? Double ?? 0))
-            default:
-                break
-            }
+            Self.read(
+                record, into: &remote,
+                stateIsPending: engine.state.pendingRecordZoneChanges.contains(.saveRecord(Self.stateID))
+            )
         }
         for deletion in event.deletions {
             let name = deletion.recordID.recordName
@@ -245,6 +246,38 @@ final class CloudSync {
         }
         store.apply(remote)
         persist()
+    }
+
+    /// Takes one record iCloud brought into `remote`; a record that cannot be read is left out.
+    /// `stateIsPending`: this device has a change of focus or of the place of "Others" not sent yet.
+    static func read(_ record: CKRecord, into remote: inout DayStore.Remote, stateIsPending: @autoclosure () -> Bool) {
+        let name = record.recordID.recordName
+        switch record.recordType {
+        case RecordType.state:
+            // A focus change of this device not sent yet is newer than what iCloud holds
+            // (which can be this device's own earlier change): it wins.
+            guard !stateIsPending() else { return }
+            remote.focusStart = .some(record["focusStart"] as? Date)
+            remote.othersPlace = record["othersPlace"] as? Int
+        case RecordType.task:
+            guard let id = UUID(uuidString: name), let day = record["day"] as? Date else { return }
+            let task = PlanTask(
+                id: id,
+                projectID: (record["projectID"] as? String).flatMap(UUID.init(uuidString:)),
+                title: record["title"] as? String ?? "",
+                isDone: record["isDone"] as? Bool ?? false,
+                day: day,
+                start: record["start"] as? Double,
+                duration: record["duration"] as? Double ?? 1
+            )
+            remote.tasks.append((task, record["order"] as? Double ?? 0))
+        case RecordType.project:
+            guard let id = UUID(uuidString: name) else { return }
+            let project = Project(id: id, name: record["name"] as? String ?? "")
+            remote.projects.append((project, record["order"] as? Double ?? 0))
+        default:
+            break
+        }
     }
 
     private func sent(_ event: CKSyncEngine.Event.SentRecordZoneChanges) {
