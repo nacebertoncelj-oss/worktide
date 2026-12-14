@@ -2,7 +2,16 @@ name: CI
 
 on:
   push:
+    # Commits that only touch docs don't need a build.
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
   pull_request:
+
+# A newer push to the same branch cancels the run still waiting or running for the older one.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-test:
