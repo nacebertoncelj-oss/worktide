@@ -20,19 +20,9 @@ struct TasksColumn: View {
     /// task today stays, ready for new ones. "Others" shows while it has tasks left or its field is
     /// open. In focus only cards with tasks left.
     private var cards: [Project?] {
-        let ownShows = hasOpenTasks(nil) || (!store.isFocusing && store.adding == .task(nil))
-        return store.groupOrder.compactMap { id -> Project?? in
-            guard let id else { return ownShows ? .some(nil) : nil }
-            guard let project = store.projects.first(where: { $0.id == id }) else { return nil }
-            let shows = store.isFocusing
-                ? hasOpenTasks(project.id)
-                : store.tasks(in: project.id).isEmpty || hasOpenTasks(project.id)
-            return shows ? .some(project) : nil
+        store.shownGroups(addingToOthers: store.adding == .task(nil)).map { id in
+            store.projects.first { $0.id == id }
         }
-    }
-
-    private func hasOpenTasks(_ projectID: Project.ID?) -> Bool {
-        store.tasks(in: projectID).contains { !$0.isDone }
     }
 
     /// Every task of the day is done.

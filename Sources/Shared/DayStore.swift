@@ -435,8 +435,26 @@ final class DayStore: ObservableObject {
     /// A project the list shows: one with tasks left today, or with no task today (ready for new
     /// ones). One whose tasks are all done leaves the list.
     func isShown(_ project: Project) -> Bool {
-        let tasks = tasks(in: project.id)
-        return tasks.isEmpty || tasks.contains { !$0.isDone }
+        showsGroup(project.id, inFocus: false)
+    }
+
+    /// The one rule for whether the list shows a group (a project, or "Others" as `nil`). A group
+    /// with tasks left shows; `staying` are ticked tasks that have not left the list yet. Outside
+    /// focus a project with no task today shows too, and "Others" while its new-task field is open.
+    func showsGroup(
+        _ group: Project.ID?, inFocus: Bool, staying: Set<PlanTask.ID> = [], addingToOthers: Bool = false
+    ) -> Bool {
+        let tasks = tasks(in: group)
+        if tasks.contains(where: { !$0.isDone || staying.contains($0.id) }) { return true }
+        guard !inFocus else { return false }
+        return group == nil ? addingToOthers : tasks.isEmpty
+    }
+
+    /// The groups the list shows now, top to bottom (`groupOrder`, `showsGroup`).
+    func shownGroups(staying: Set<PlanTask.ID> = [], addingToOthers: Bool) -> [Project.ID?] {
+        groupOrder.filter {
+            showsGroup($0, inFocus: isFocusing, staying: staying, addingToOthers: addingToOthers)
+        }
     }
 
     func renameProject(_ id: Project.ID, to name: String) {
@@ -490,11 +508,7 @@ final class DayStore: ObservableObject {
         guard let index = order.firstIndex(of: group) else { return nil }
         var other = index + direction
         while order.indices.contains(other) {
-            if let id = order[other] {
-                if let project = projects.first(where: { $0.id == id }), isShown(project) { return .some(id) }
-            } else if tasks(in: nil).contains(where: { !$0.isDone }) {
-                return .some(nil)
-            }
+            if showsGroup(order[other], inFocus: false) { return .some(order[other]) }
             other += direction
         }
         return nil

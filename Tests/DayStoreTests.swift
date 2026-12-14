@@ -123,6 +123,70 @@ struct DayStoreTests {
         #expect(store.groupOrder == [b.id, a.id, nil])
     }
 
+    @Test func theListShowsGroupsWithTasksLeftEmptyProjectsAndOthersWhileAddingToIt() {
+        let store = store()
+        store.clearExamples()
+        let a = store.addProject("A"), b = store.addProject("B"), c = store.addProject("C")
+        store.addTask("Open in A", to: a.id)
+        store.addTask("Done in B", to: b.id)
+        let done = store.tasks(in: b.id)[0].id
+        store.toggleDone(done)
+        // A has a task left, C has none today; B's are all done and "Others" is empty.
+        #expect(store.shownGroups(addingToOthers: false) == [a.id, c.id])
+        #expect(store.isShown(a) && !store.isShown(b) && store.isShown(c))
+        // "Others" shows while its new-task field is open, at its place among the projects.
+        #expect(store.shownGroups(addingToOthers: true) == [nil, a.id, c.id])
+        // A task just ticked keeps its group on screen until it leaves the list.
+        #expect(store.shownGroups(staying: [done], addingToOthers: false) == [a.id, b.id, c.id])
+        // With a task of its own "Others" shows without the field, where it was moved to.
+        store.addTask("On its own", to: nil)
+        store.moveGroup(nil, to: b.id)
+        #expect(store.shownGroups(addingToOthers: false) == [a.id, nil, c.id])
+        // The arrow keys walk the same groups in the same order.
+        #expect(store.listedTasks.filter { !$0.isDone }.map(\.title) == ["Open in A", "On its own"])
+    }
+
+    @Test func inFocusTheListShowsOnlyGroupsWithTasksLeft() {
+        let store = store()
+        store.clearExamples()
+        let a = store.addProject("A"), b = store.addProject("B"), c = store.addProject("C")
+        store.addTask("Open in A", to: a.id)
+        store.addTask("Done in B", to: b.id)
+        let done = store.tasks(in: b.id)[0].id
+        store.toggleDone(done)
+        store.startFocus(now: now)
+        // No empty project, and no "Others" for its open field.
+        #expect(store.shownGroups(addingToOthers: true) == [a.id])
+        #expect(store.shownGroups(staying: [done], addingToOthers: false) == [a.id, b.id])
+        store.endFocus()
+        #expect(store.shownGroups(addingToOthers: true) == [nil, a.id, c.id])
+    }
+
+    @Test func aProjectWithTasksOnlyOnOtherDaysShowsAsEmpty() {
+        let store = store()
+        store.clearExamples()
+        let a = store.addProject("A")
+        store.addTask("Today, done", to: a.id)
+        store.toggleDone(store.tasks(in: a.id)[0].id)
+        #expect(store.shownGroups(addingToOthers: false) == [])
+        store.showDay(offsetBy: 1)
+        #expect(store.shownGroups(addingToOthers: false) == [a.id])
+    }
+
+    @Test func moveUpAndDownPassOthersOnlyWhenItHasTasksLeft() {
+        let store = store()
+        store.clearExamples()
+        let a = store.addProject("A"), b = store.addProject("B")
+        store.addTask("On its own", to: nil)
+        store.moveGroup(nil, to: a.id)
+        #expect(store.groupOrder == [a.id, nil, b.id])
+        #expect(store.neighbourGroup(of: b.id, -1) == .some(nil))
+        store.toggleDone(store.tasks(in: nil)[0].id)
+        #expect(store.neighbourGroup(of: b.id, -1) == .some(a.id))
+        #expect(store.neighbourGroup(of: a.id, 1) == .some(b.id))
+        #expect(store.neighbourGroup(of: b.id, 1) == nil)
+    }
+
     @Test func theKeyboardSelectionFollowsOthersWhenItIsMovedDown() {
         let store = store()
         store.clearExamples()

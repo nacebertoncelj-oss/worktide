@@ -277,14 +277,6 @@ struct TodayView: View {
     /// the gap above the keyboard, so the row being typed in is never faded.
     private var listFade: CGFloat { isTyping ? PhoneMetrics.typingGap : PhoneMetrics.listFade }
 
-    /// The projects with something to show: open tasks, or no task today at all (ready for new
-    /// ones). A project whose tasks are all done leaves the list.
-    private var projectGroups: [TaskGroup] {
-        store.projects.map { TaskGroup(projectID: $0.id) }.filter { group in
-            store.tasks(in: group.projectID).isEmpty || !openTasks(in: group).isEmpty
-        }
-    }
-
     private func openTasks(in group: TaskGroup) -> [PlanTask] {
         // A ticked task leaves the list after a moment; the orb keeps count of it.
         // In the user's own order: a task just ticked stays in its place until it leaves.
@@ -493,7 +485,7 @@ struct TodayView: View {
     private var sections: some View {
         TimelineView(.everyMinute) { context in
             let marks = timeMarks(at: DayStore.markTime(context.date))
-            let groups = orderedGroups.filter(showsGroup)
+            let groups = shownGroups
             VStack(alignment: .leading, spacing: store.isFocusing ? BernaSpacing.lg : BernaSpacing.xl) {
                 ForEach(Array(groups.enumerated()), id: \.element) { index, group in
                     groupCard(group, marks: marks)
@@ -507,19 +499,11 @@ struct TodayView: View {
 
     private var own: TaskGroup { TaskGroup(projectID: nil) }
 
-    /// "Others" sits among the projects, before the project at the store's `othersPlace`
-    /// (synced, so the Mac shows the same order).
-    private var orderedGroups: [TaskGroup] {
-        let above = projectGroups.prefix { group in
-            (store.projects.firstIndex { $0.id == group.projectID } ?? 0) < store.othersPlace
-        }
-        return Array(above) + [own] + projectGroups.dropFirst(above.count)
-    }
-
-    /// The group shows anything at all. In focus only groups with tasks left.
-    private func showsGroup(_ group: TaskGroup) -> Bool {
-        if store.isFocusing { return !openTasks(in: group).isEmpty }
-        return group.projectID != nil || !openTasks(in: group).isEmpty || showsAddRow(for: group)
+    /// The groups on screen, in the store's order (synced, so the Mac shows the same): "Others"
+    /// among the projects. A task just ticked still counts until it leaves the list.
+    private var shownGroups: [TaskGroup] {
+        store.shownGroups(staying: list.leaving, addingToOthers: list.adding == own)
+            .map { TaskGroup(projectID: $0) }
     }
 
     /// A group's tasks, and its "Add task" row where there is one.
