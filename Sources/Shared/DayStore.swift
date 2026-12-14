@@ -432,31 +432,6 @@ final class DayStore: ObservableObject {
         return project
     }
 
-    /// A project the list shows: one with tasks left today, or with no task today (ready for new
-    /// ones). One whose tasks are all done leaves the list.
-    func isShown(_ project: Project) -> Bool {
-        showsGroup(project.id, inFocus: false)
-    }
-
-    /// The one rule for whether the list shows a group (a project, or "Others" as `nil`). A group
-    /// with tasks left shows; `staying` are ticked tasks that have not left the list yet. Outside
-    /// focus a project with no task today shows too, and "Others" while its new-task field is open.
-    func showsGroup(
-        _ group: Project.ID?, inFocus: Bool, staying: Set<PlanTask.ID> = [], addingToOthers: Bool = false
-    ) -> Bool {
-        let tasks = tasks(in: group)
-        if tasks.contains(where: { !$0.isDone || staying.contains($0.id) }) { return true }
-        guard !inFocus else { return false }
-        return group == nil ? addingToOthers : tasks.isEmpty
-    }
-
-    /// The groups the list shows now, top to bottom (`groupOrder`, `showsGroup`).
-    func shownGroups(staying: Set<PlanTask.ID> = [], addingToOthers: Bool) -> [Project.ID?] {
-        groupOrder.filter {
-            showsGroup($0, inFocus: isFocusing, staying: staying, addingToOthers: addingToOthers)
-        }
-    }
-
     func renameProject(_ id: Project.ID, to name: String) {
         change("Rename Project") { content in
             guard let index = content.projects.firstIndex(where: { $0.id == id }) else { return }
@@ -470,15 +445,6 @@ final class DayStore: ObservableObject {
             content.projects.removeAll { $0.id == id }
             content.tasks.removeAll { $0.projectID == id }
         }
-    }
-
-    /// Moves the project one place up (−1) or down (+1).
-    /// The groups of the list in order: the projects, with "Others" (`nil`) before the project at
-    /// `othersPlace`.
-    var groupOrder: [Project.ID?] {
-        var order: [Project.ID?] = projects.map(\.id)
-        order.insert(nil, at: min(othersPlace, projects.count))
-        return order
     }
 
     /// Puts a group (a project, or "Others" as `nil`) where `target` is, by dragging or by
@@ -499,23 +465,6 @@ final class DayStore: ObservableObject {
             othersPlace = place
             sync?.stateChanged()
         }
-    }
-
-    /// The group on screen next to `group` (a project the list shows, or "Others" with tasks
-    /// left), to move past with Move Up (-1) or Move Down (1); `nil` when there is none that way.
-    func neighbourGroup(of group: Project.ID?, _ direction: Int) -> Project.ID?? {
-        let order = groupOrder
-        guard let index = order.firstIndex(of: group) else { return nil }
-        var other = index + direction
-        while order.indices.contains(other) {
-            if showsGroup(order[other], inFocus: false) { return .some(order[other]) }
-            other += direction
-        }
-        return nil
-    }
-
-    func taskCount(in id: Project.ID?) -> Int {
-        tasks.filter { $0.projectID == id }.count
     }
 
     // MARK: Examples
@@ -600,17 +549,6 @@ final class DayStore: ObservableObject {
 
     // MARK: Example data
 
-    /// The time the day's marks are drawn at. App Store screenshots (`-demo`, DEBUG only): always 10:15.
-    static func markTime(_ date: Date) -> Date {
-        #if DEBUG
-        if CommandLine.arguments.contains("-demo") {
-            return Calendar.current.date(bySettingHour: 10, minute: 15, second: 0, of: date) ?? date
-        }
-        #endif
-        return date
-    }
-
-    /// A first day whose tasks say what you can do with them.
     #if DEBUG
     /// App Store screenshots only (`-demo`): a believable day instead of the user's plan.
     func showDemo() { content = Self.demo(day: day) }
@@ -631,56 +569,4 @@ final class DayStore: ObservableObject {
         return Content(projects: [website, report, studio], tasks: tasks)
     }
     #endif
-
-    static func example(day: Date) -> Content {
-        let start = Project(name: "Start here")
-        let client = Project(name: "Example project")
-        #if os(macOS)
-        let hints = [
-            PlanTask(projectID: start.id, title: "Right-click me and choose Add to Schedule", day: day),
-            PlanTask(projectID: start.id, title: "Or drag me onto the schedule", day: day, duration: 0.5),
-            PlanTask(projectID: start.id, title: "Double-click me to rename", day: day),
-        ]
-        #else
-        // The phone's rows are edited by tapping and swiping, which needs no hint in the examples.
-        let hints: [PlanTask] = []
-        #endif
-        let tasks = [
-            PlanTask(projectID: start.id, title: "Tick me: the orb moves one stage", day: day, start: 9, duration: 1),
-        ] + hints + [
-            PlanTask(projectID: start.id, title: "Finished tasks rest at the bottom", isDone: true, day: day, start: 8, duration: 0.5),
-            PlanTask(projectID: client.id, title: "Homepage wireframe", day: day, start: 10.5, duration: 1.5),
-            PlanTask(projectID: client.id, title: "Send preview link", day: day, start: 13.5, duration: 0.5),
-            PlanTask(projectID: client.id, title: "Proposal outline", day: day),
-        ]
-        return Content(projects: [start, client], tasks: tasks, hasExamples: true)
-    }
-}
-
-extension DayStore.Content {
-    /// The projects and tasks to save again and to delete, to get from `old` to `new`. An item
-    /// that only moved in its list is saved too: its place is part of it.
-    static func difference(from old: Self, to new: Self) -> (saved: [UUID], deleted: [UUID]) {
-        var saved: [UUID] = []
-        let oldTasks = Dictionary(uniqueKeysWithValues: old.tasks.enumerated().map { ($1.id, ($0, $1)) })
-        for (index, task) in new.tasks.enumerated() where oldTasks[task.id].map({ $0 == (index, task) }) != true {
-            saved.append(task.id)
-        }
-        let oldProjects = Dictionary(uniqueKeysWithValues: old.projects.enumerated().map { ($1.id, ($0, $1)) })
-        for (index, project) in new.projects.enumerated() where oldProjects[project.id].map({ $0 == (index, project) }) != true {
-            saved.append(project.id)
-        }
-        let kept = Set(new.tasks.map(\.id) + new.projects.map(\.id))
-        let deleted = (old.tasks.map(\.id) + old.projects.map(\.id)).filter { !kept.contains($0) }
-        return (saved, deleted)
-    }
-
-    /// The task with this id, for changing it in place.
-    subscript(id: PlanTask.ID) -> PlanTask? {
-        get { tasks.first { $0.id == id } }
-        set {
-            guard let newValue, let index = tasks.firstIndex(where: { $0.id == id }) else { return }
-            tasks[index] = newValue
-        }
-    }
 }
