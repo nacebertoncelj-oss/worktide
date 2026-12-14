@@ -28,7 +28,7 @@ const tools = [
   tool("add_project", "Add a project (a group of tasks).", { name: { type: "string" } }, ["name"]),
   tool("rename_project", "Rename a project.", { project, name: { type: "string" } }, ["project", "name"]),
   tool("delete_project", "Delete a project together with ALL its tasks on every day. Ask the user first.", { project }, ["project"]),
-  tool("start_focus", "Start focus on the Mac and the iPhone; the iPhone locks the chosen apps. Focus can only be ended by the user in the app. While focus is on, tasks can only be marked done."),
+  tool("start_focus", "Start focus on the Mac and the iPhone; the iPhone locks the chosen apps. Focus can only be ended by the user in the app. While focus is on, tasks can only be added or marked done."),
 ];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

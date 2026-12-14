@@ -108,15 +108,16 @@ struct ClaudeCommandsTests {
         #expect(store.tasks.isEmpty)
     }
 
-    @Test func inFocusTasksCanOnlyBeTicked() {
+    @Test func inFocusTasksCanOnlyBeAddedAndTicked() {
         let store = store()
         let id = store.addTask("Task", to: nil)
 
         #expect(ask(store, #"{"action":"start_focus"}"#).focusing == true)
 
-        #expect(ask(store, #"{"action":"add_task","title":"More"}"#).error != nil)
+        #expect(ask(store, #"{"action":"delete_task","task":"\#(id)"}"#).error != nil)
         #expect(ask(store, #"{"action":"update_task","task":"\#(id)","title":"Other"}"#).error != nil)
         #expect(ask(store, #"{"action":"update_task","task":"\#(id)","done":true}"#).tasks?.first?.done == true)
-        #expect(store.tasks.map(\.title) == ["Task"])
+        #expect(ask(store, #"{"action":"add_task","title":"More"}"#).error == nil)
+        #expect(store.tasks.map(\.title) == ["Task", "More"])
     }
 }

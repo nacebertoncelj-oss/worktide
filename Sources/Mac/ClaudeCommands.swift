@@ -63,11 +63,12 @@ extension DayStore {
         let calendar = Calendar.current
         var day = try request.day.map(Self.day) ?? calendar.startOfDay(for: now)
 
-        // In focus the list is only ticked (Nace, 2026-12-07); the same holds for Claude.
+        // In focus the list is only ticked (Nace, 2026-12-07); Claude may also add a task
+        // (Nace, 2026-12-14).
         let onlyTicks = request.action == "update_task" && request.title == nil && request.project == nil
             && request.day == nil && request.start == nil && request.minutes == nil
-        if isFocusing, request.action != "plan", !onlyTicks {
-            throw ClaudeError("Worktide is in focus: tasks can only be marked done until focus ends.")
+        if isFocusing, !["plan", "add_task"].contains(request.action), !onlyTicks {
+            throw ClaudeError("Worktide is in focus: tasks can only be added or marked done until focus ends.")
         }
 
         switch request.action {
