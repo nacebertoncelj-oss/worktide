@@ -1,5 +1,15 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-14 (42) — čiščenje kode brez spremembe obnašanja
+
+- Eno pravilo za skupine: `DayStore.shownGroups` / `showsGroup` (`DayStoreGroups.swift`) odloča, katere skupine so na zaslonu in v kakšnem vrstnem redu. Uporabljajo ga seznam na Macu (`TasksColumn`), seznam na telefonu (`TodayView`), `isShown` in Move Up / Down (`neighbourGroup`); prej je bilo zapisano na štirih mestih.
+- Testi: `Tests/CloudSyncTests.swift` (18 novih: kaj je v zapisu, branje prejetega zapisa, kaj se pošlje, zlivanje sprememb z druge naprave) in 15 novih v `DayStoreTests` (pravilo skupin, urnik: prosti termin, spust na urnik, razširitev ur, premik na danes). Za teste so v `CloudSync` majhni statični šivi (`write`, `read`, `changes`, `firstUpload`); potek sinhronizacije je enak.
+- Velike datoteke razdeljene, koda samo premaknjena: `TodayView.swift` (1354 → 396 vrstic, 7 novih datotek), `TasksColumn.swift` (687 → 151, 5 novih), `DayStore.swift` (690 → 572; `DayStoreContent`, `DayStoreGroups`, `DayStoreExamples`).
+- Odstopanja: tipi, ki jih zdaj rabi druga datoteka, niso več `private` (drugače se ne prevede). `DayStore.swift` se ne da razdeliti naprej, ne da bi `change`, `save` in nastavljanje `content` nehali biti `private`. Obravnava napak pri pošiljanju (`CloudSync.sent`) ostaja brez testa: rabi dogodke `CKSyncEngine`.
+- Izpuščeno: enotna obravnava Reduce Motion. Ni mehanska: Mac jo ugasne na enem mestu (`.transaction` v `PlanningView`), telefon po pogledih z `@Environment`, razred `TodayList` pa okolja ne more brati (`phoneMotion`). Poenotenje bi spremenilo obnašanje ali pustilo dva načina.
+- Delano v ločenem delovnem drevesu (`../Worktide-cleanup`, odstranjeno), ker je v glavni mapi hkrati tekla seja 41.
+- Preverjeno: 99 testov uspe; shema `WorktidePhone` se prevede; po delitvi so vrstice starih in novih datotek enake. Ni preverjeno: aplikacija na Macu in telefonu (Nace preizkusi ročno), UI testi telefona.
+
 ## 2026-12-14 (41) — Worktide se upravlja iz Clauda (MCP)
 
 - Nace: Worktide naj se upravlja iz Clauda, kot Figma. Narejeno: MCP strežnik `mcp/worktide-mcp.mjs` (Node, brez odvisnosti) in nabiralnik v aplikaciji za Mac (`ClaudeInbox`, `ClaudeCommands`). Strežnik vsako zahtevo zapiše kot datoteko v `Application Support/Worktide/claude/requests`, aplikacija jo izvede z istimi dejanji kot okno (shrani, sinhronizira, korak razveljavitve) in odgovori v `claude/replies`.
