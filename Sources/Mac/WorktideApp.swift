@@ -14,6 +14,7 @@ struct WorktideApp: App {
     @StateObject private var settings: AppSettings
     @StateObject private var store: DayStore
     private let sync: CloudSync?
+    private let inbox: ClaudeInbox?
 
     init() {
         #if DEBUG
@@ -32,6 +33,7 @@ struct WorktideApp: App {
         _store = StateObject(wrappedValue: store)
         sync = isDemo ? nil : CloudSync.make(for: store)
         store.sync = sync
+        inbox = isDemo ? nil : ClaudeInbox.make(for: store)
     }
 
     var body: some Scene {

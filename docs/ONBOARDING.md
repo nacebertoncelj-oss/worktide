@@ -97,6 +97,12 @@ Opis sedanjega stanja kode. Kako je do njega prišlo, je v `SESSIONS.md`.
 - **Vsako novo polje ali vrsto zapisa je treba pred TestFlightom razmestiti iz Development v Production v CloudKit Console.** Brez tega produkcija zapis zavrne (napaka 12).
 - **Debug in TestFlight sta ločena:** Debug buildi sinhronizirajo z razvojnim iCloud in hranijo podatke v `Application Support/Worktide-Debug`.
 
+### Claude (MCP)
+
+- **Worktide se upravlja iz Clauda (Nace, 2026-12-14).** `mcp/worktide-mcp.mjs` je MCP strežnik; zahteve piše kot datoteke v `claude/requests` ob podatkih, `ClaudeInbox` (samo Mac) jih izvede z `DayStore.answer` (`ClaudeCommands.swift`) in odgovori v `claude/replies`. Aplikacija na Macu mora biti odprta.
+- Orodja: branje dneva, dodajanje, spreminjanje in brisanje nalog in projektov, začetek fokusa. Konca fokusa ni (izziv); v fokusu se naloge samo kljukajo.
+- Izklopljeno med enotnimi testi in pri `-demo`.
+
 ### Testi
 
 - **Enotni testi** (`Tests/`, Swift Testing) tečejo na Macu. Zažene jih `scripts/test-if-changed.sh`, kadar so se `Sources/`, `Tests/` ali `project.yml` spremenili po zadnjem uspešnem zagonu; kliče jo Stop hook, zato se seja ne more končati s padlimi testi.

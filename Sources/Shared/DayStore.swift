@@ -188,6 +188,14 @@ final class DayStore: ObservableObject {
         change("Move Task") { $0[id]?.start = start }
     }
 
+    /// A start (`nil`: off the schedule) and a length given as they are, not dropped on the schedule.
+    func setTime(_ id: PlanTask.ID, start: Double?, duration: Double) {
+        change("Move Task") {
+            $0[id]?.start = start
+            $0[id]?.duration = duration
+        }
+    }
+
     /// Takes the task off the schedule; it stays in its project.
     func unschedule(_ id: PlanTask.ID) {
         change("Remove from Schedule") { $0[id]?.start = nil }
@@ -222,13 +230,15 @@ final class DayStore: ObservableObject {
     }
 
     /// Adds a task to a project, or with `nil` on its own. It goes just above `target` when one
-    /// is given, else to the end of the list; `start` puts it on the schedule at once.
+    /// is given, else to the end of the list; `start` puts it on the schedule at once. It belongs
+    /// to the day on screen unless another `day` is given.
+    @discardableResult
     func addTask(
         _ title: String, to projectID: Project.ID?, before target: PlanTask.ID? = nil,
-        start: Double? = nil, duration: Double? = nil
-    ) {
+        start: Double? = nil, duration: Double? = nil, day: Date? = nil
+    ) -> PlanTask.ID {
         let task = PlanTask(
-            projectID: projectID, title: title, day: day,
+            projectID: projectID, title: title, day: day ?? self.day,
             start: start, duration: duration ?? settings.defaultTaskLength
         )
         change("Add Task") { content in
@@ -246,6 +256,7 @@ final class DayStore: ObservableObject {
         if case .task(let id?) = adding, !projects.contains(where: { $0.id == id }) {
             adding = .task(nil)
         }
+        return task.id
     }
 
     /// Puts a deleted task back where it was ("Undo" on the phone).

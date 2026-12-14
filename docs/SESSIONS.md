@@ -1,5 +1,16 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-14 (41) — Worktide se upravlja iz Clauda (MCP)
+
+- Nace: Worktide naj se upravlja iz Clauda, kot Figma. Narejeno: MCP strežnik `mcp/worktide-mcp.mjs` (Node, brez odvisnosti) in nabiralnik v aplikaciji za Mac (`ClaudeInbox`, `ClaudeCommands`). Strežnik vsako zahtevo zapiše kot datoteko v `Application Support/Worktide/claude/requests`, aplikacija jo izvede z istimi dejanji kot okno (shrani, sinhronizira, korak razveljavitve) in odgovori v `claude/replies`.
+- Orodja: `get_plan`, `add_task`, `update_task`, `delete_task`, `add_project`, `rename_project`, `delete_project`, `start_focus`.
+- Odločitve (predpostavke Claude, Nace potrdi): datoteke namesto omrežnih vrat (brez nove pravice v peskovniku, brez odprtih vrat); fokusa Claude ne more končati (konec gre skozi izziv); v fokusu lahko Claude naloge samo kljuka, kot seznam; aplikacija mora biti odprta, strežnik je ne zažene.
+- `DayStore`: `addTask` sprejme dan in vrne id, nov `setTime`.
+- Strežnik je registriran v Claude Code za vse projekte (`claude mcp add -s user worktide`). `WORKTIDE_FOLDER=Worktide-Debug` ga usmeri na Debug build.
+- Preverjeno: 66 testov uspe (9 novih); Debug build na Macu prek strežnika: branje plana, nov projekt, nova naloga ob 15:00, napaka za neznan projekt, brisanje projekta.
+- Ni preverjeno: na Nacetovem pravem planu (TestFlight build 7 nabiralnika nima; potreben je build 8) in klic orodij iz nove seje Clauda.
+- Spodrsljaj: med preverjanjem različice se je za približno 80 s zagnala druga kopija prave aplikacije; ustavljena, podatki nespremenjeni.
+
 ## 2026-12-13 (40) — pregled kode, dva popravka, ONBOARDING §3 na novo
 
 - Pregled kode (neodvisen agent): koda je urejena, brez mrtve kode in točk sesutja; največja težava je bil zastarel ONBOARDING §3.
