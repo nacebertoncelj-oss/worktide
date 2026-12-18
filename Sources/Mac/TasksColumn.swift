@@ -129,23 +129,14 @@ private struct ExamplesNotice: View {
     @EnvironmentObject private var store: DayStore
 
     var body: some View {
-        BernaCard(padding: BernaSpacing.md) {
-            HStack(spacing: BernaSpacing.sm) {
-                VStack(alignment: .leading, spacing: BernaSpacing.xxs) {
-                    Text("These are examples")
-                        .font(BernaFont.footnoteStrong)
-                        .foregroundStyle(BernaColor.textPrimary)
-                    Text("Clear them when you are ready to plan your own day.")
-                        .font(BernaFont.caption)
-                        .foregroundStyle(BernaColor.textSecondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                Button("Keep") { withAnimation(BernaMotion.standard) { store.keepExamples() } }
-                    .buttonStyle(.berna(.ghost, size: .compact))
-                Button("Clear examples") { withAnimation(BernaMotion.standard) { store.clearExamples() } }
-                    .buttonStyle(.berna(.secondary, size: .compact))
-            }
-        }
+        BernaBanner(
+            title: "These are examples",
+            message: "Clear them when you are ready to plan your own day.",
+            actionTitle: "Clear examples",
+            action: { withAnimation(BernaMotion.standard) { store.clearExamples() } },
+            actionVariant: .secondary,
+            secondaryActionTitle: "Keep",
+            secondaryAction: { withAnimation(BernaMotion.standard) { store.keepExamples() } }
+        )
     }
 }

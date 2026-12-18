@@ -25,24 +25,10 @@ struct OrbBand: View {
 /// themselves with the user's first own task or project.
 struct ExamplesRow: View {
     @EnvironmentObject private var store: DayStore
-    @Environment(\.bernaTheme) private var theme
 
     var body: some View {
-        HStack(spacing: BernaSpacing.sm) {
-            Text("These are examples")
-                .font(BernaFont.subheadline)
-                .foregroundStyle(BernaColor.textSecondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button("Clear") {
-                withAnimation(phoneMotion(BernaMotion.standard)) { store.clearExamples() }
-            }
-            .font(BernaFont.subheadlineStrong)
-            .foregroundStyle(theme.accentText)
-            .buttonStyle(.plain)
-            .frame(minHeight: BernaSize.controlMedium)
-            .contentShape(Rectangle())
-            .accessibilityLabel("Clear examples")
+        BernaInlineNotice("These are examples", actionTitle: "Clear") {
+            withAnimation(phoneMotion(BernaMotion.standard)) { store.clearExamples() }
         }
-        .padding(.horizontal, BernaSpacing.lg)
     }
 }
