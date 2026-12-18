@@ -104,7 +104,7 @@ struct TasksColumn: View {
 /// The task list while the plan is still coming from iCloud.
 private struct LoadingCard: View {
     var body: some View {
-        WorktideCard(padding: WorktideMetrics.rowInset) {
+        BernaCard(padding: WorktideMetrics.rowInset) {
             VStack(spacing: 0) {
                 ForEach([0.7, 0.45, 0.6], id: \.self) { share in
                     HStack(spacing: BernaSpacing.sm) {
@@ -129,7 +129,7 @@ private struct ExamplesNotice: View {
     @EnvironmentObject private var store: DayStore
 
     var body: some View {
-        WorktideCard(padding: BernaSpacing.md) {
+        BernaCard(padding: BernaSpacing.md) {
             HStack(spacing: BernaSpacing.sm) {
                 VStack(alignment: .leading, spacing: BernaSpacing.xxs) {
                     Text("These are examples")

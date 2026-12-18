@@ -43,7 +43,7 @@ struct ScheduleColumn: View {
             ColumnScroll(isOn: scrolls) {
                 // In focus the schedule stays, quieter, and is not edited (Nace, 2026-12-08); it
                 // steps back after the first task card, in the sequence.
-                WorktideCard(isOutline: store.isFocusing) {
+                BernaCard {
                     TimelineView(.everyMinute) { context in
                         timeline(
                             hours: store.hours,
@@ -51,6 +51,7 @@ struct ScheduleColumn: View {
                         )
                     }
                 }
+                .bernaSurface(store.isFocusing ? .outline : .glass)
                 .animation(FocusSequence.card(1, isFocusing: store.isFocusing, reduceMotion: reduceMotion), value: store.isFocusing)
             }
         }

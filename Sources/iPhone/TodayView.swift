@@ -162,7 +162,7 @@ struct TodayView: View {
                 Group {
                     if store.isLoading {
                         // The plan is still coming from iCloud.
-                        GlassList {
+                        BernaSection {
                             BernaSkeletonRow(width: PhoneMetrics.orb * 0.6)
                             BernaSkeletonRow(width: PhoneMetrics.orb * 0.4)
                             BernaSkeletonRow(width: PhoneMetrics.orb * 0.5)
@@ -378,7 +378,8 @@ struct TodayView: View {
             ProjectHeading(project: project(of: group), group: group)
                 .padding(.leading, BernaSpacing.lg)
                 .padding(.trailing, BernaSpacing.sm)
-            GlassList(surface: store.isFocusing ? .outline : .glass) { rows(of: group, marks: marks) }
+            BernaSection { rows(of: group, marks: marks) }
+                .bernaSurface(store.isFocusing ? .outline : .glass)
         }
     }
 

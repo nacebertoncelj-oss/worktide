@@ -16,7 +16,7 @@ struct TaskListCard: View {
         let tasks = store.tasks(in: project?.id)
         // Rows reach closer to the card's edge than its text, so their hover highlight has room.
         // In focus only the card's outline (as on the phone).
-        WorktideCard(padding: WorktideMetrics.rowInset, isOutline: store.isFocusing) {
+        BernaCard(padding: WorktideMetrics.rowInset) {
             VStack(alignment: .leading, spacing: 0) {
                 ProjectHeader(project: project, isConfirmingDelete: $isConfirmingDelete)
 
@@ -61,6 +61,7 @@ struct TaskListCard: View {
                 }
             }
         }
+        .bernaSurface(store.isFocusing ? .outline : .glass)
         .animation(BernaMotion.fast, value: isDropTarget)
         .confirmationDialog(
             "Delete “\(project?.name ?? "")” and its \(store.taskCount(in: project?.id)) tasks?",
