@@ -20,11 +20,8 @@ enum WorktideMetrics {
     static let rowRadius = BernaRadius.concentric(in: BernaRadius.xxl, inset: rowInset)
     /// Space between a row's rounded end and its content, so the content clears the corner.
     static let rowPadding = BernaSpacing.sm
-    /// The time slot at the end of a task row.
-    static let timeSlotHeight = BernaSpacing.xl
-    static let timeSlotWidth = BernaSpacing.xxl * 3
-    /// The time slot's gap to the row's edges: the same at the end as above and below.
-    static let timeSlotInset = (row - timeSlotHeight) / 2
+    /// The time chip's gap to the row's edges: the same at the end as above and below.
+    static let timeSlotInset = (row - BernaSize.timeChipHeight) / 2
     /// One hour in the schedule: tall enough that a half-hour box holds its title and its
     /// details on two lines, below the grip on its top edge (Nace, 2026-11-17; it was 56 pt).
     static let hour = BernaSize.controlMedium * 2 + BernaSpacing.sm

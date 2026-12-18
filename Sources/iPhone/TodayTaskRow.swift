@@ -22,10 +22,7 @@ struct TodayTaskRow: View {
 
     @EnvironmentObject private var store: DayStore
     @EnvironmentObject private var list: TodayList
-    @Environment(\.bernaTheme) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var name = ""
-    @FocusState private var isFocused: Bool
 
     private var isEditing: Bool { list.editingID == task.id }
     private var isDragged: Bool { list.drag?.id == task.id }
@@ -149,20 +146,11 @@ struct TodayTaskRow: View {
 
             VStack(alignment: .leading, spacing: BernaSpacing.xxs) {
                 if isEditing {
-                    TextField("Task name", text: $name)
-                        .font(titleFont)
-                        .foregroundStyle(BernaColor.textPrimary)
-                        .tint(theme.accent)
-                        .submitLabel(.done)
-                        .focused($isFocused)
-                        .onSubmit(rename)
-                        .onAppear {
-                            name = task.title
-                            isFocused = true
-                        }
-                        .onChange(of: isFocused) { _, focused in
-                            if !focused { rename() }
-                        }
+                    BernaRenameField(task.title, placeholder: "Task name", font: titleFont) {
+                        store.rename(task.id, to: $0)
+                    } onEnd: {
+                        list.editingID = nil
+                    }
                 } else {
                     Text(task.title)
                         .font(titleFont)
@@ -188,24 +176,15 @@ struct TodayTaskRow: View {
         .contentShape(Rectangle())
     }
 
-    /// "Now" or "Next" and the start time.
+    /// "Now" or "Next" in the accent and the start time; a late task's time in the warning
+    /// colour. All grey in focus, where the orb is the only colour on screen.
     private func timeLabel(_ start: Double) -> some View {
-                HStack(spacing: BernaSpacing.xs) {
-                    if let markLabel {
-                        Text(markLabel)
-                            .font(BernaFont.subheadlineStrong)
-                            .focusFade(isFocus, normal: markColor(inFocus: false), focus: markColor(inFocus: true))
-                    }
-                    Text(DayPlan.timeLabel(start))
-                        .font(BernaFont.subheadline)
-                        .monospacedDigit()
-                        .focusFade(
-                            isFocus,
-                            normal: mark == .late ? markColor(inFocus: false) : BernaColor.textTertiary,
-                            focus: mark == .late ? markColor(inFocus: true) : BernaColor.textTertiary
-                        )
-                }
-                .fixedSize()
+        BernaTimeLabel(
+            DayPlan.timeLabel(start),
+            badge: markLabel,
+            tone: mark == .late ? .warning : markLabel == nil ? .normal : .accent,
+            isMuted: isFocus
+        )
     }
 
     /// Done or not, and where it stands against the clock, for VoiceOver.
@@ -224,21 +203,6 @@ struct TodayTaskRow: View {
         }
     }
 
-    /// The accent for "Now" and "Next", the warning colour for a late task; grey in focus,
-    /// where the orb is the only colour on screen.
-    private func markColor(inFocus: Bool) -> Color {
-        if inFocus { return BernaColor.textSecondary }
-        return mark == .late ? BernaColor.warning : theme.accentText
-    }
-
-    /// Saves the new name; an empty one keeps the old.
-    private func rename() {
-        guard isEditing else { return }
-        let trimmed = name.trimmingCharacters(in: .whitespaces)
-        if !trimmed.isEmpty { store.rename(task.id, to: trimmed) }
-        list.editingID = nil
-    }
-
     private var check: some View {
         // In focus the tick has no colour: the orb is the only accent on screen.
         BernaTick(isOn: task.isDone, isMuted: isFocus)
@@ -246,28 +210,5 @@ struct TodayTaskRow: View {
         .contentShape(Rectangle().inset(by: -BernaSpacing.md))
         .onTapGesture { if !isEditing { tap(onTick: true) } }
         .accessibilityHidden(true)
-    }
-}
-
-/// What follows the finger while a task is dragged.
-/// The lifted task: the row itself, floating over the list under the finger, as in Reminders.
-struct TodayDragPreview: View {
-    let title: String
-
-    var body: some View {
-        HStack(spacing: BernaSpacing.md) {
-            Circle()
-                .strokeBorder(BernaColor.textTertiary, lineWidth: 1.5)
-                .frame(width: PhoneMetrics.check, height: PhoneMetrics.check)
-                .frame(width: BernaSize.icon, height: BernaSize.icon)
-            Text(title)
-                .font(BernaFont.callout)
-                .foregroundStyle(BernaColor.textPrimary)
-                .lineLimit(2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.horizontal, BernaSpacing.lg)
-        .frame(maxHeight: .infinity)
-        .bernaFloating(in: RoundedRectangle(cornerRadius: BernaRadius.lg, style: .continuous))
     }
 }

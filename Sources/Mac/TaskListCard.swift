@@ -34,7 +34,7 @@ struct TaskListCard: View {
                     // Only under tasks: an empty list starts straight with "Add task".
                     if tasks.contains(where: { !$0.isDone }) {
                         BernaDivider()
-                            .overlay { if isDropTarget { DropLine() } }
+                            .overlay { if isDropTarget { BernaDropLine() } }
                             .padding(.horizontal, WorktideMetrics.rowPadding)
                             .padding(.vertical, BernaSpacing.xs)
                     }

@@ -27,8 +27,6 @@ enum PhoneMetrics {
     static let bannerDelay = BernaMotion.standardDuration * 2
     /// How long the list's fade is at the top and bottom edges.
     static let listFade = BernaSpacing.huge
-    /// The tick box, one size in and out of focus.
-    static let check = BernaSpacing.xl
     /// Where a row's text starts, past its tick.
     static let textInset = BernaSpacing.lg + BernaSize.icon + BernaSpacing.md
     /// The "Delete" and "Tomorrow" a swipe uncovers.

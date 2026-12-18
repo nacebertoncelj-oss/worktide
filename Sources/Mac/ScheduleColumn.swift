@@ -25,7 +25,7 @@ struct ScheduleColumn: View {
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 if store.isLoading {
-                    BernaSkeleton(width: WorktideMetrics.timeSlotWidth)
+                    BernaSkeleton(width: BernaSize.timeChipWidth)
                 } else {
                     Text("\(store.scheduled.count) of \(store.dayTasks.count) tasks scheduled")
                         .font(BernaFont.caption)

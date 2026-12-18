@@ -184,7 +184,7 @@ struct TodayView: View {
             // The lifted task, under the finger.
             .overlay(alignment: .topLeading) {
                 if let drag = list.drag, let task = store.task(drag.id) {
-                    TodayDragPreview(title: task.title)
+                    BernaDragPreview(task.title)
                         .frame(width: drag.frame.width, height: drag.frame.height)
                         .offset(x: drag.frame.minX, y: drag.y - drag.grab)
                         .allowsHitTesting(false)

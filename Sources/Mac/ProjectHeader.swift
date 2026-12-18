@@ -13,7 +13,7 @@ struct ProjectHeader: View {
     var body: some View {
         HStack(alignment: .center, spacing: BernaSpacing.sm) {
             if let project, store.editingProjectID == project.id {
-                NameField(name: project.name, placeholder: "Project name", font: BernaFont.footnoteStrong) {
+                BernaRenameField(project.name, placeholder: "Project name", font: BernaFont.footnoteStrong) {
                     store.renameProject(project.id, to: $0)
                 } onEnd: {
                     store.editingProjectID = nil

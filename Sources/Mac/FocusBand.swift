@@ -25,7 +25,7 @@ struct FocusBand: View {
 
             VStack(alignment: .leading, spacing: BernaSpacing.xxs) {
                 if store.isLoading {
-                    BernaSkeleton(width: WorktideMetrics.timeSlotWidth * 2, height: BernaSpacing.lg)
+                    BernaSkeleton(width: BernaSize.timeChipWidth * 2, height: BernaSpacing.lg)
                 } else {
                     Text("\(store.doneCount) of \(store.dayTasks.count) tasks done")
                         .font(BernaFont.subheadlineStrong)

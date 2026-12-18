@@ -1,57 +1,6 @@
 import BernaDesignSystem
 import SwiftUI
 
-/// The accent line that shows where a dragged task will be inserted.
-struct DropLine: View {
-    @Environment(\.bernaTheme) private var theme
-
-    var body: some View {
-        Capsule()
-            .fill(theme.accent)
-            .frame(height: BernaSpacing.xxs)
-    }
-}
-
-/// A name edited in place. Enter, or clicking elsewhere, keeps the new name; Esc, or an emptied
-/// field, keeps the old one.
-struct NameField: View {
-    let name: String
-    let placeholder: String
-    let font: Font
-    let onCommit: (String) -> Void
-    let onEnd: () -> Void
-
-    @State private var draft = ""
-    @State private var isDone = false
-    @FocusState private var isFocused: Bool
-
-    var body: some View {
-        TextField(placeholder, text: $draft)
-            .textFieldStyle(.plain)
-            .font(font)
-            .foregroundStyle(BernaColor.textPrimary)
-            .focused($isFocused)
-            .onSubmit { end(keeping: true) }
-            .onExitCommand { end(keeping: false) }
-            .onChange(of: isFocused) { _, focused in
-                if !focused { end(keeping: true) }
-            }
-            .onAppear {
-                draft = name
-                isFocused = true
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func end(keeping: Bool) {
-        guard !isDone else { return }
-        isDone = true
-        let trimmed = draft.trimmingCharacters(in: .whitespaces)
-        if keeping, !trimmed.isEmpty, trimmed != name { onCommit(trimmed) }
-        onEnd()
-    }
-}
-
 struct TaskRow: View {
     let task: PlanTask
 
@@ -65,14 +14,10 @@ struct TaskRow: View {
 
     var body: some View {
         HStack(spacing: BernaSpacing.sm) {
-            Image(systemName: "line.3.horizontal")
-                .font(BernaFont.caption.weight(.medium))
-                .foregroundStyle(isHovered ? BernaColor.textTertiary : BernaColor.iconSubtle)
+            BernaDragGrip(isHighlighted: isHovered)
                 // In focus a task is only ticked: no grip.
                 .opacity(store.isFocusing ? 0 : 1)
-                .pointerStyle(.grabIdle)
                 .help("Drag to reorder, or onto the schedule")
-                .accessibilityHidden(true)
 
             BernaTickButton(task.title, isOn: task.isDone, isMuted: store.isFocusing) {
                 // A ticked task stays a moment, struck through, before it leaves (as on the phone).
@@ -85,7 +30,7 @@ struct TaskRow: View {
             }
 
             if isEditing {
-                NameField(name: task.title, placeholder: "Task name", font: BernaFont.footnote) {
+                BernaRenameField(task.title, placeholder: "Task name", font: BernaFont.footnote) {
                     store.rename(task.id, to: $0)
                 } onEnd: {
                     store.editingTaskID = nil
@@ -107,8 +52,7 @@ struct TaskRow: View {
             }
 
             if let start = task.start {
-                TimeSlotLabel(text: "Start \(DayPlan.timeLabel(start))")
-                    .background(BernaColor.fill, in: Capsule())
+                BernaTimeChip("Start \(DayPlan.timeLabel(start))")
             }
         }
         .padding(.leading, WorktideMetrics.rowPadding)
@@ -117,7 +61,7 @@ struct TaskRow: View {
         .frame(minHeight: WorktideMetrics.row)
         .background(isSelected ? WorktideColor.accentTint : .clear, in: shape)
         .background(BernaColor.fill.opacity(isHovered || isEditing ? 1 : 0), in: shape)
-        .overlay(alignment: .top) { if isDropTarget { DropLine() } }
+        .overlay(alignment: .top) { if isDropTarget { BernaDropLine() } }
         .contentShape(Rectangle())
         .onHover { isHovered = $0 }
         .animation(BernaMotion.fast, value: isHovered)
@@ -136,19 +80,5 @@ struct TaskRow: View {
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: WorktideMetrics.rowRadius, style: .continuous)
-    }
-}
-
-/// The start time at the end of a scheduled task's row.
-private struct TimeSlotLabel: View {
-    let text: String
-
-    var body: some View {
-        Label(text, systemImage: "calendar")
-            .font(BernaFont.caption)
-            .monospacedDigit()
-            .foregroundStyle(BernaColor.textSecondary)
-            .padding(.horizontal, BernaSpacing.sm)
-            .frame(minWidth: WorktideMetrics.timeSlotWidth, minHeight: WorktideMetrics.timeSlotHeight)
     }
 }
