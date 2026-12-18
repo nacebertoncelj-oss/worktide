@@ -227,10 +227,9 @@ private struct ScheduleBox: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: BernaSpacing.xs) {
-            TaskCheck(
-                title: task.title, isDone: task.isDone,
-                size: WorktideMetrics.checkSmall, hitSize: WorktideMetrics.timeSlotHeight
-            ) { withAnimation(BernaMotion.standard) { store.toggleDone(task.id) } }
+            BernaTickButton(task.title, isOn: task.isDone, size: BernaSize.tickSmall, isMuted: store.isFocusing) {
+                withAnimation(BernaMotion.standard) { store.toggleDone(task.id) }
+            }
 
             // Title and details share a line when they fit, as in the design.
             ViewThatFits(in: .horizontal) {

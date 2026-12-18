@@ -108,7 +108,7 @@ private struct LoadingCard: View {
             VStack(spacing: 0) {
                 ForEach([0.7, 0.45, 0.6], id: \.self) { share in
                     HStack(spacing: BernaSpacing.sm) {
-                        BernaSkeleton(.circle, height: WorktideMetrics.check)
+                        BernaSkeleton(.circle, height: BernaSize.tick)
                             .frame(width: BernaSize.icon)
                         BernaSkeleton()
                             .containerRelativeFrame(.horizontal) { width, _ in width * share }

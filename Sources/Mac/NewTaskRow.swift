@@ -62,7 +62,7 @@ struct NewTaskRow: View {
                 .hidden()
             Circle()
                 .strokeBorder(BernaColor.iconSubtle, lineWidth: 1.5)
-                .frame(width: WorktideMetrics.check, height: WorktideMetrics.check)
+                .frame(width: BernaSize.tick, height: BernaSize.tick)
                 .frame(width: BernaSize.icon, height: BernaSize.icon)
 
             TextField("Task name, then Enter", text: $title)

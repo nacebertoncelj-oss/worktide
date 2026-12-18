@@ -240,21 +240,8 @@ struct TodayTaskRow: View {
     }
 
     private var check: some View {
-        ZStack {
-            // In focus the tick has no colour: the orb is the only accent on screen.
-            Circle().fill(task.isDone ? (isFocus ? BernaColor.fill : theme.accent) : .clear)
-            Circle().strokeBorder(
-                task.isDone ? (isFocus ? .clear : theme.accent) : BernaColor.textTertiary, lineWidth: 1.5
-            )
-            if task.isDone {
-                Image(systemName: "checkmark")
-                    .font(BernaFont.caption.weight(.bold))
-                    .foregroundStyle(isFocus ? BernaColor.textTertiary : theme.onAccent)
-                    .transition(BernaTransition.statusIcon)
-            }
-        }
-        .frame(width: PhoneMetrics.check, height: PhoneMetrics.check)
-        .frame(width: BernaSize.icon, height: BernaSize.icon)
+        // In focus the tick has no colour: the orb is the only accent on screen.
+        BernaTick(isOn: task.isDone, isMuted: isFocus)
         // A finger-sized target around the tick; a tap on it ticks, a tap on the name edits.
         .contentShape(Rectangle().inset(by: -BernaSpacing.md))
         .onTapGesture { if !isEditing { tap(onTick: true) } }

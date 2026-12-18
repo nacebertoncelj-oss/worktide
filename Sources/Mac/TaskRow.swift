@@ -74,7 +74,7 @@ struct TaskRow: View {
                 .help("Drag to reorder, or onto the schedule")
                 .accessibilityHidden(true)
 
-            TaskCheck(title: task.title, isDone: task.isDone) {
+            BernaTickButton(task.title, isOn: task.isDone, isMuted: store.isFocusing) {
                 // A ticked task stays a moment, struck through, before it leaves (as on the phone).
                 if !task.isDone { store.leavingTaskIDs.insert(task.id) }
                 withAnimation(BernaMotion.standard) { store.toggleDone(task.id) }

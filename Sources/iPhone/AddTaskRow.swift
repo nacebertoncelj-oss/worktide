@@ -50,16 +50,7 @@ struct AddTaskRow: View {
             HStack(spacing: BernaSpacing.md) {
                 if isAdding {
                     // The new task's tick, as on the Mac: what is typed is already a task.
-                    Circle()
-                        .strokeBorder(
-                            BernaColor.textTertiary, lineWidth: 1.5
-                        )
-                        .frame(
-                            width: PhoneMetrics.check,
-                            height: PhoneMetrics.check
-                        )
-                        .frame(width: BernaSize.icon, height: BernaSize.icon)
-                        .accessibilityHidden(true)
+                    BernaTick(isOn: false)
                 } else {
                     Image(systemName: "plus")
                         .font(BernaFont.subheadline.weight(.medium))

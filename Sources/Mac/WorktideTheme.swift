@@ -20,9 +20,6 @@ enum WorktideMetrics {
     static let rowRadius = BernaRadius.concentric(in: BernaRadius.xxl, inset: rowInset)
     /// Space between a row's rounded end and its content, so the content clears the corner.
     static let rowPadding = BernaSpacing.sm
-    /// The "done" circle of a task in the list, and in a schedule box.
-    static let check = BernaSpacing.lg
-    static let checkSmall = BernaSpacing.md + BernaSpacing.xxs
     /// The time slot at the end of a task row.
     static let timeSlotHeight = BernaSpacing.xl
     static let timeSlotWidth = BernaSpacing.xxl * 3
