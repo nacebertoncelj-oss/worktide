@@ -29,8 +29,6 @@ enum PhoneMetrics {
     static let listFade = BernaSpacing.huge
     /// Where a row's text starts, past its tick.
     static let textInset = BernaSpacing.lg + BernaSize.icon + BernaSpacing.md
-    /// The "Delete" and "Tomorrow" a swipe uncovers.
-    static let deleteWidth = BernaSize.controlLarge + BernaSpacing.xxl
     /// The gap a field being typed in keeps above the keyboard: the list's fade while typing.
     static let typingGap = BernaSpacing.lg
 }

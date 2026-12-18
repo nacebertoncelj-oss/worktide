@@ -37,11 +37,15 @@ struct TodayTaskRow: View {
 
     var body: some View {
         // In focus a task is only ticked: no swipe, no menu, no dragging (Nace, 2026-12-07).
-        SwipeActions(id: task.id, isEnabled: !isEditing && !isFocus && list.drag == nil) {
-            delete()
-        } onTomorrow: {
-            moveToTomorrow()
-        } content: {
+        // A swipe to the left uncovers "Delete", as in Reminders, a swipe to the right "Tomorrow";
+        // a long swipe does it at once (Nace, 2026-12-08).
+        BernaSwipeRow(
+            id: task.id,
+            openID: $list.swipedID,
+            isEnabled: !isEditing && !isFocus && list.drag == nil,
+            leading: BernaSwipeAction("Tomorrow", action: moveToTomorrow),
+            trailing: BernaSwipeAction("Delete", tone: .destructive, action: delete)
+        ) {
             label
                 .onTapGesture { if !isEditing { tap(onTick: false) } }
                 // A ticked task that is about to leave is not lifted: its row would go from under the finger.
@@ -70,8 +74,6 @@ struct TodayTaskRow: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { toggle() }
         .accessibilityAction(named: "Rename") { if !isFocus { list.editingID = task.id } }
-        .accessibilityAction(named: "Move to Tomorrow") { if !isFocus { moveToTomorrow() } }
-        .accessibilityAction(named: "Delete") { if !isFocus { delete() } }
     }
 
     /// Deletes the task; "Undo" brings it back for a few seconds.
