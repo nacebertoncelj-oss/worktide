@@ -19,7 +19,7 @@ struct ChallengeView: View {
     var body: some View {
         #if os(iOS)
         phoneBody
-            .background { WorktideBackdrop() }
+            .bernaBackdrop()
             .opacity(isLeaving ? 0 : 1)
             .scaleEffect(isLeaving ? 1.04 : 1)
         #else

@@ -33,7 +33,7 @@ struct PlanningView: View {
                 content
             }
         }
-        .background { WorktideBackdrop() }
+        .bernaBackdrop()
         // New project opens as a popup over the window.
         .overlay {
             if store.adding == .project {

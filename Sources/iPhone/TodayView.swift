@@ -292,7 +292,7 @@ struct TodayView: View {
             withAnimation(reduceMotion ? nil : BernaMotion.fast) { isTyping = false }
         }
         // The Edges backdrop behind the glass cards, in focus too.
-        .background { WorktideBackdrop() }
+        .bernaBackdrop()
         // Into focus and out, as a sequence (Nace, 2026-12-08; Berna "Mode change: a sequence"),
         // also when the Mac starts focus.
         .animation(reduceMotion ? nil : BernaMotion.calm, value: store.isFocusing)
