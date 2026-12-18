@@ -25,7 +25,7 @@ struct ChallengeView: View {
         #else
         macBody
             .padding(BernaSpacing.lg)
-            .frame(width: WorktideMetrics.popupWidth)
+            .frame(width: BernaSize.popupWidth)
             // Solid under the glass edge: the popup stands above the dimmed window.
             .background { BernaGlassSurface() }
             .background(BernaColor.backgroundGrouped, in: RoundedRectangle(cornerRadius: BernaRadius.xxl, style: .continuous))
