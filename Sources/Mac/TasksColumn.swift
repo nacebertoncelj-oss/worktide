@@ -12,7 +12,7 @@ struct TasksColumn: View {
 
     /// What is for editing leaves first going into focus and comes back last (Berna sequence).
     private var controlsMotion: Animation? {
-        FocusSequence.controls(isFocusing: store.isFocusing, reduceMotion: reduceMotion)
+        BernaModeSequence.controls(isEntering: store.isFocusing, reduceMotion: reduceMotion)
     }
 
     /// The cards, top to bottom: the projects, with "Others" (the tasks on their own) at its place
@@ -78,7 +78,7 @@ struct TasksColumn: View {
                                     groupDrag.frames[project?.id] = $0
                                 }
                                 .animation(
-                                    FocusSequence.card(index, isFocusing: store.isFocusing, reduceMotion: reduceMotion),
+                                    BernaModeSequence.part(index, isEntering: store.isFocusing, reduceMotion: reduceMotion),
                                     value: store.isFocusing
                                 )
                                 .transition(BernaTransition.fade.animation(controlsMotion))

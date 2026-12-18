@@ -19,10 +19,10 @@ struct ProjectHeading: View {
                 // One size in and out of focus: a changing size moved the name apart from its card
                 // on the way into focus; only the colour quietens. "Others" is quiet throughout,
                 // as if disabled (Nace, 2026-12-10: as in Reminders).
-                .focusFade(
+                .bernaColorFade(
                     store.isFocusing,
                     normal: project == nil ? BernaColor.iconSubtle : BernaColor.textPrimary,
-                    focus: project == nil ? BernaColor.iconSubtle : BernaColor.textSecondary
+                    muted: project == nil ? BernaColor.iconSubtle : BernaColor.textSecondary
                 )
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)

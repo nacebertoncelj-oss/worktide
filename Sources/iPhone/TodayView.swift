@@ -318,11 +318,11 @@ struct TodayView: View {
     }
 
     private var controlsMotion: Animation? {
-        FocusSequence.controls(isFocusing: store.isFocusing, reduceMotion: reduceMotion)
+        BernaModeSequence.controls(isEntering: store.isFocusing, reduceMotion: reduceMotion)
     }
 
     private func cardMotion(_ index: Int) -> Animation? {
-        FocusSequence.card(index, isFocusing: store.isFocusing, reduceMotion: reduceMotion)
+        BernaModeSequence.part(index, isEntering: store.isFocusing, reduceMotion: reduceMotion)
     }
 
     // MARK: The list

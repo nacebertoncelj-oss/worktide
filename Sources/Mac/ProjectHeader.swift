@@ -21,10 +21,10 @@ struct ProjectHeader: View {
             } else {
                 Text(project?.name ?? "Others")
                     .font(BernaFont.footnoteStrong)
-                    .focusFade(
+                    .bernaColorFade(
                         store.isFocusing,
                         normal: project == nil ? BernaColor.iconSubtle : BernaColor.textPrimary,
-                        focus: project == nil ? BernaColor.iconSubtle : BernaColor.textSecondary
+                        muted: project == nil ? BernaColor.iconSubtle : BernaColor.textSecondary
                     )
                     .lineLimit(1)
                     .onTapGesture(count: 2) {

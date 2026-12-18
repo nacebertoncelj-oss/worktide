@@ -39,10 +39,10 @@ struct TaskRow: View {
                 Text(task.title)
                     .font(BernaFont.footnote)
                     .strikethrough(task.isDone)
-                    .focusFade(
+                    .bernaColorFade(
                         store.isFocusing,
                         normal: task.isDone ? BernaColor.textTertiary : BernaColor.textPrimary,
-                        focus: task.isDone ? BernaColor.textTertiary : BernaColor.textSecondary
+                        muted: task.isDone ? BernaColor.textTertiary : BernaColor.textSecondary
                     )
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)

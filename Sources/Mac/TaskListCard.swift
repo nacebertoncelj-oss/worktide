@@ -49,7 +49,7 @@ struct TaskListCard: View {
                     }
                 }
                 .contentShape(Rectangle())
-                .transition(.opacity.animation(FocusSequence.controls(isFocusing: store.isFocusing, reduceMotion: reduceMotion)))
+                .transition(.opacity.animation(BernaModeSequence.controls(isEntering: store.isFocusing, reduceMotion: reduceMotion)))
                 .onDrop(of: [.text], isTargeted: $isDropTarget) { providers in
                     guard !store.isFocusing else { return false }
                     return providers.loadTaskID { id in

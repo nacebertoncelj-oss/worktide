@@ -52,7 +52,7 @@ struct ScheduleColumn: View {
                     }
                 }
                 .bernaSurface(store.isFocusing ? .outline : .glass)
-                .animation(FocusSequence.card(1, isFocusing: store.isFocusing, reduceMotion: reduceMotion), value: store.isFocusing)
+                .animation(BernaModeSequence.part(1, isEntering: store.isFocusing, reduceMotion: reduceMotion), value: store.isFocusing)
             }
         }
     }

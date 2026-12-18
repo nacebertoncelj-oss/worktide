@@ -157,7 +157,7 @@ struct TodayTaskRow: View {
                     Text(task.title)
                         .font(titleFont)
                         .strikethrough(task.isDone)
-                        .focusFade(isFocus, normal: titleColor(inFocus: false), focus: titleColor(inFocus: true))
+                        .bernaColorFade(isFocus, normal: titleColor(inFocus: false), muted: titleColor(inFocus: true))
                         .multilineTextAlignment(.leading)
                 }
                 // At the largest text sizes the time goes under the name, which keeps the width.
