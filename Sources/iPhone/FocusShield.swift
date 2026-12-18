@@ -230,19 +230,10 @@ struct LockButton: View {
     @State private var isRefusedAlertShown = false
 
     var body: some View {
-        Button {
+        // A settings icon, not a lock (Nace, 2026-12-10).
+        BernaIconButton(systemImage: "gearshape", label: "Locked apps", isQuiet: true) {
             if shield.status == .denied { isRefusedAlertShown = true } else { askAndChoose() }
-        } label: {
-            // A settings icon, not a lock (Nace, 2026-12-10).
-            Image(systemName: "gearshape")
-                .font(BernaFont.headline)
-                .foregroundStyle(BernaColor.textSecondary)
-                .frame(width: BernaSize.controlMedium, height: BernaSize.controlMedium)
-                .bernaFloating(in: Circle(), interactive: true)
-                .contentShape(Circle())
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Locked apps")
         .accessibilityValue(value)
         .alert("Screen Time is off", isPresented: $isRefusedAlertShown) {
             Button("Try Again", action: askAndChoose)
