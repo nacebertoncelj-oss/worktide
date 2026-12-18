@@ -5,6 +5,7 @@ struct TaskRow: View {
     let task: PlanTask
 
     @EnvironmentObject private var store: DayStore
+    @Environment(\.bernaTheme) private var theme
     @State private var isHovered = false
     /// A dragged task is over this row and would be inserted above it.
     @State private var isDropTarget = false
@@ -59,7 +60,7 @@ struct TaskRow: View {
         // The time label keeps the same gap to the row's end as to its top and bottom.
         .padding(.trailing, WorktideMetrics.timeSlotInset)
         .frame(minHeight: WorktideMetrics.row)
-        .background(isSelected ? WorktideColor.accentTint : .clear, in: shape)
+        .background(isSelected ? theme.accentTint : .clear, in: shape)
         .background(BernaColor.fill.opacity(isHovered || isEditing ? 1 : 0), in: shape)
         .overlay(alignment: .top) { if isDropTarget { BernaDropLine() } }
         .contentShape(Rectangle())

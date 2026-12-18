@@ -203,7 +203,7 @@ private struct DropGhost: View {
             .padding(.horizontal, BernaSpacing.sm)
             .padding(.vertical, BernaSpacing.xxs)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(WorktideColor.accentTint, in: shape)
+            .background(theme.accentTint, in: shape)
             .overlay { shape.strokeBorder(theme.accent, style: StrokeStyle(lineWidth: 1, dash: [4, 3])) }
     }
 
@@ -243,7 +243,7 @@ private struct ScheduleBox: View {
         .padding(.top, BernaSpacing.sm)
         .padding(.bottom, BernaSpacing.xxs)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background((isNow || isSelected) && !store.isFocusing ? WorktideColor.accentTint : BernaColor.fill, in: shape)
+        .background((isNow || isSelected) && !store.isFocusing ? theme.accentTint : BernaColor.fill, in: shape)
         .background(BernaColor.fill.opacity(isHovered ? 1 : 0), in: shape)
         .overlay { shape.strokeBorder(isNow ? (store.isFocusing ? BernaColor.textTertiary : theme.accent) : .clear, lineWidth: 1) }
         .clipShape(shape)

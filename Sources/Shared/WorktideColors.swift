@@ -10,8 +10,3 @@ extension BernaTheme {
         onAccent: Color(light: 0xFFFFFF, dark: 0x000000)
     )
 }
-
-enum WorktideColor {
-    /// Fill of the schedule box of the task happening now.
-    static let accentTint = Color(light: 0x2756D9, lightAlpha: 0.08, dark: 0x5B8CFF, darkAlpha: 0.16)
-}
