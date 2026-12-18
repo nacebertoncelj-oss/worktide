@@ -228,12 +228,14 @@ struct TodayView: View {
         .overlay {
             // After a tick or a delete, "Undo" takes the focus button's place for a few seconds.
             VStack(spacing: BernaSpacing.sm) {
+                // At focus start, when apps lock: the toast without an action, above "End focus".
                 if lockBanner != nil {
-                    LockBanner { withAnimation(bannerMotion) { lockBanner = nil } }
+                    BernaToast(Self.lockText)
+                        .onTapGesture { withAnimation(bannerMotion) { lockBanner = nil } }
                         .transition(reduceMotion ? BernaTransition.fade : BernaTransition.pop)
                 }
                 if let offer = list.undo {
-                    UndoBar(message: offer.message) {
+                    BernaToast(offer.message, actionTitle: "Undo") {
                         withAnimation(reduceMotion ? nil : BernaMotion.standard) {
                             offer.revert()
                             list.leaving.remove(offer.taskID)
@@ -300,6 +302,8 @@ struct TodayView: View {
 
     private var bannerMotion: Animation? { reduceMotion ? nil : BernaMotion.standard }
 
+    private static let lockText = "Other apps stay locked while you’re in focus."
+
     /// Once focus has settled, says that the chosen apps are locked, for as long as "Undo" stays.
     private func showLockBanner() {
         let id = UUID()
@@ -307,7 +311,7 @@ struct TodayView: View {
             if !reduceMotion { try? await Task.sleep(for: .seconds(PhoneMetrics.bannerDelay)) }
             guard store.isFocusing, list.undo == nil else { return }
             withAnimation(bannerMotion) { lockBanner = id }
-            AccessibilityNotification.Announcement(LockBanner.text).post()
+            AccessibilityNotification.Announcement(Self.lockText).post()
             try? await Task.sleep(for: UIAccessibility.isVoiceOverRunning ? PhoneMetrics.undoTime * 3 : PhoneMetrics.undoTime)
             if lockBanner == id { withAnimation(bannerMotion) { lockBanner = nil } }
         }
