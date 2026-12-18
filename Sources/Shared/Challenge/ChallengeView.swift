@@ -70,7 +70,9 @@ struct ChallengeView: View {
             words(titleFont: BernaFont.display)
                 .padding(.horizontal, BernaSpacing.xxxl)
 
-            ChallengeProgress(connected: connected)
+            BernaSegmentProgress(value: connected, of: ChallengeBoard.circleCount)
+                // VoiceOver presses the numbered circles in order; the marks add nothing.
+                .accessibilityHidden(true)
                 .padding(.top, BernaSpacing.xl)
 
             Spacer(minLength: BernaSpacing.xl)
@@ -93,7 +95,9 @@ struct ChallengeView: View {
             words(titleFont: BernaFont.title)
                 .fixedSize(horizontal: false, vertical: true)
 
-            ChallengeProgress(connected: connected)
+            BernaSegmentProgress(value: connected, of: ChallengeBoard.circleCount)
+                // VoiceOver presses the numbered circles in order; the marks add nothing.
+                .accessibilityHidden(true)
                 .padding(.vertical, BernaSpacing.xs)
 
             ChallengeBoardView(
@@ -287,28 +291,5 @@ private struct Shake: GeometryEffect {
 
     func effectValue(size: CGSize) -> ProjectionTransform {
         ProjectionTransform(CGAffineTransform(translationX: distance * sin(animatableData * .pi * 6), y: 0))
-    }
-}
-
-/// Six marks under the board: how far the stroke has come.
-private struct ChallengeProgress: View {
-    let connected: Int
-    @Environment(\.bernaTheme) private var theme
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        // Wide and thick enough to be seen filling: each new mark pops (Nace: satisfying).
-        HStack(spacing: BernaSpacing.sm) {
-            ForEach(0 ..< ChallengeBoard.circleCount, id: \.self) { index in
-                Capsule()
-                    .fill(index < connected ? theme.accent : BernaColor.fill)
-                    .frame(width: BernaSpacing.xxl, height: BernaSpacing.sm)
-                    .scaleEffect(index == connected - 1 && !reduceMotion ? 1.15 : 1)
-                    .shadow(color: index < connected ? theme.accent : .clear, radius: BernaSpacing.xs)
-            }
-        }
-        .animation(reduceMotion ? nil : BernaMotion.standard, value: connected)
-        .accessibilityHidden(true)
     }
 }
