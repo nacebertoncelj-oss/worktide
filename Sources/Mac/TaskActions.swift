@@ -45,9 +45,9 @@ private struct TaskActions: ViewModifier {
             // A click selects the task, for the keyboard and the Task menu.
             .simultaneousGesture(TapGesture().onEnded { store.selectedTaskID = task.id })
             // In focus a task is only ticked (as on the phone): no menu.
-            .worktideMenu(onOpen: { store.selectedTaskID = task.id }) {
+            .bernaContextMenu(onOpen: { store.selectedTaskID = task.id }) {
                 guard !store.isFocusing else { return [] }
-                var entries: [MenuEntry] = [
+                var entries: [BernaMenuEntry] = [
                     .button(task.isDone ? "Mark as Not Done" : "Mark as Done") { store.toggleDone(task.id) },
                 ]
                 if task.start == nil {

@@ -16,7 +16,6 @@ struct PlanningView: View {
     private var isNarrow: Bool {
         columnsWidth < WorktideMetrics.tasksMinWidth + WorktideMetrics.scheduleMinWidth + BernaSpacing.xxl
     }
-    @StateObject private var menu = WorktideMenu()
     /// Which way the columns slide when another day comes in: +1 from the right (a later day),
     /// −1 from the left, 0 only a fade.
     @State private var slide: CGFloat = 0
@@ -43,8 +42,8 @@ struct PlanningView: View {
                 ChallengePopup(isShown: $isEndingFocus).transition(BernaTransition.fade)
             }
         }
-        // Worktide's own right-click menu, above everything in the window.
-        .worktideMenuHost(menu)
+        // Worktide's own right-click menu, above everything in the window. Focus closes it.
+        .bernaMenuHost(isEnabled: !store.isFocusing)
         .frame(
             minWidth: WorktideMetrics.scheduleMinWidth + BernaSpacing.xxl * 2,
             maxWidth: .infinity,
@@ -98,14 +97,13 @@ struct PlanningView: View {
         // phone starts focus.
         .animation(reduceMotion ? nil : BernaMotion.calm, value: store.isFocusing)
         // Focus starts, here or on the phone: names being typed are kept (the fields end as on a
-        // click elsewhere), the New project popup and a menu close, and the undo steps from
-        // before focus go: in focus nothing is edited, also not by ⌘Z.
+        // click elsewhere), the New project popup closes (an open menu closes in `bernaMenuHost`),
+        // and the undo steps from before focus go: in focus nothing is edited, also not by ⌘Z.
         .onChange(of: store.isFocusing) { _, isFocusing in
             // Focus ended on the phone: the challenge is not needed any more.
             guard isFocusing else { isEndingFocus = false; return }
             NSApp.keyWindow?.makeFirstResponder(nil)
             if store.adding == .project { store.adding = nil }
-            menu.shown = nil
             undoManager?.removeAllActions()
         }
         // Reduce Motion: every change in the window cuts instead of moving.

@@ -49,10 +49,10 @@ struct ProjectHeader: View {
         .frame(minHeight: WorktideMetrics.row)
         .contentShape(Rectangle())
         .gesture(dragToMove, isEnabled: !store.isFocusing)
-        .worktideMenu {
+        .bernaContextMenu {
             guard !store.isFocusing else { return [] }
             let up = store.neighbourGroup(of: project?.id, -1), down = store.neighbourGroup(of: project?.id, 1)
-            let moves: [MenuEntry] = [
+            let moves: [BernaMenuEntry] = [
                 .button("Move Up", disabled: up == nil) { if let up { store.moveGroup(project?.id, to: up) } },
                 .button("Move Down", disabled: down == nil) { if let down { store.moveGroup(project?.id, to: down) } },
             ]
