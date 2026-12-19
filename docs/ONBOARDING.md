@@ -53,7 +53,8 @@ Opis sedanjega stanja kode. Kako je do njega prišlo, je v `SESSIONS.md`.
 - **Primeri:** prvi zagon pokaže razlagalne primere. Prva lastna naloga ali projekt jih počisti (Nace, 2026-12-08), da jih prvi odgovor iCloud ne more pobrisati skupaj z uporabnikovimi podatki.
 - **Orb (`Orb/`):** `OrbView` je isti za obe platformi. Vsaka opravljena naloga ga premakne za eno fazo (6 faz, nato znova); korake vodi `OrbStepper`. Zunaj fokusa je miren, v fokusu 15 % večji in živ (`isActive`, `focusGrowth`) in iz svojih delcev izriše čas fokusa (`digits`).
 - **Izziv (`Challenge/`):** »End focus?« – poveži kroge 1 do 6 v eni potezi; isti `ChallengeView` za obe platformi.
-- **Ostalo:** `WorktideColors` (tema `BernaTheme.worktide`), `WorktideBackdrop` (ozadje za steklenimi karticami), `WorktideLaunch` (zagonska animacija Ripple, na obeh napravah), `FocusSequence` (prehod v fokus kot zaporedje), `WorktideMenu` (lasten meni na desni klik, samo Mac).
+- **Ostalo:** `WorktideColors` (tema `BernaTheme.worktide`), `WorktideLaunch` (zagonska animacija Ripple, na obeh napravah).
+- **Berna komponente (od 2026-12-18):** Worktide nima več lastnih kopij tega, kar je prevzel Berna. Ozadje je `.bernaBackdrop()`, kartice `BernaCard` in `BernaSection` (v fokusu `.bernaSurface(.outline)`), kljukice `BernaTickButton` / `BernaTick`, poteg `BernaSwipeRow`, »Undo« in obvestilo o zaklepanju `BernaToast`, meni na desni klik `.bernaContextMenu` / `.bernaMenuHost`, okence za projekt `BernaPopup`, prehod v fokus `BernaModeSequence` in `.bernaColorFade`, primeri `BernaBanner` (Mac) in `BernaInlineNotice` (telefon). V aplikaciji ostanejo vrstice nalog (`TaskRow`, `TodayTaskRow`) in vrstice za dodajanje, sestavljene iz Berna delov, ker Berna vrstice (`BernaCheckRow`, `BernaAddRow`, `BernaAddField`) nimajo ročke, urejanja imena v vrstici in telefonovega polja, ki obdrži tipkovnico; ter izziv, urnik, `DropGhost`, orb in zagonska animacija.
 
 ### iPhone (`Sources/iPhone`)
 
