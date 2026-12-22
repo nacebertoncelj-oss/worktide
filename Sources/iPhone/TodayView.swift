@@ -157,8 +157,9 @@ struct TodayView: View {
     }
 
     /// In focus, the task scheduled at `date`; one just ticked stays until it leaves the list.
+    /// None with the Original highlight, where the task stays in its list.
     private func currentTask(at date: Date) -> PlanTask? {
-        guard store.isFocusing, store.isToday else { return nil }
+        guard store.isFocusing, store.isToday, highlight != .original else { return nil }
         let hour = hour(of: date)
         return store.scheduled.first { task in
             guard let start = task.start, start <= hour, hour < start + task.duration else { return false }

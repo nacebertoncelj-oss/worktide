@@ -5,6 +5,9 @@ import SwiftUI
 /// steps of less highlight to choose from in Tweaks (Nace, 2026-12-22: the hero card, but less).
 /// An old stored choice (the earlier options) falls back to the default.
 enum FocusHighlight: String, CaseIterable, Hashable {
+    /// Focus as before the hero card: the task on now stays in its project's list, no highlight;
+    /// to compare with the hero cards (Nace, 2026-12-22).
+    case original
     /// A faint accent tint and a soft accent edge, no glow.
     case soft = "heroSoft"
     /// The glass of the other cards with a slightly brighter edge.
@@ -14,6 +17,7 @@ enum FocusHighlight: String, CaseIterable, Hashable {
 
     var title: String {
         switch self {
+        case .original: "Original"
         case .soft: "Hero 1 · Soft"
         case .subtle: "Hero 2 · Subtle"
         case .minimal: "Hero 3 · Minimal"
@@ -68,6 +72,9 @@ struct FocusHeroCard: View {
 
     @ViewBuilder private var background: some View {
         switch highlight {
+        case .original:
+            // Not shown: with Original the task stays in its list.
+            EmptyView()
         case .soft:
             BernaGlassSurface()
             shape.fill(WorktideColor.accentTintFaint)

@@ -1,5 +1,10 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-22 (47) — »Original« v Tweaks za primerjavo
+
+- Nace: poleg treh hero kartic želi videti fokus brez sprememb. Tweaks »Focus highlight« ima zdaj prvo možnost »Original«: naloga, ki je na urniku zdaj, ostane v seznamu svojega projekta kot vse druge vrstice, brez hero kartice in brez poudarka (kot pred commitom 461c3b1). `currentTask` pri tej izbiri ne vrne naloge. Privzeto ostane Hero 1; hero različice niso spremenjene.
+- Preverjeno: Mac testi uspejo, Debug build za telefon, nameščen in zagnan na Nacetovem iPhonu. Ni preverjeno: videz (Nace pogleda na telefonu).
+
 ## 2026-12-22 (46) — hero kartica brez večjega naslova
 
 - Nace: naloga na hero kartici ne sme biti večja od ostalih. Kljukica, naslov in »Now« z uro so zdaj isti kot v vrstici v fokusu: skupna `TaskCheck`, `TaskTime`, `TodayTaskRow.titleFont` in `titleColor` (izločeno iz `TodayTaskRow`, obnašanje vrstice enako). Ura je kot v vrstici desno od naslova, ne več pod njim. Ime projekta nad nalogo ostane (manjše od naslova).
