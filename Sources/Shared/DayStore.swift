@@ -553,6 +553,39 @@ final class DayStore: ObservableObject {
     /// App Store screenshots only (`-demo`): a believable day instead of the user's plan.
     func showDemo() { content = Self.demo(day: day) }
 
+    /// Debug phone builds (Tweaks): replaces the plan with a realistic day scheduled around `now`,
+    /// so focus has a task on now without the Mac. Debug syncs only with the development iCloud.
+    func loadTestDay(now: Date = .now) {
+        let today = calendar.startOfDay(for: now)
+        change("Load Test Day") { $0 = Self.testDay(day: today, now: now) }
+        day = today
+    }
+
+    /// One task done, one on now, the rest back to back later today; none past midnight.
+    static func testDay(day: Date, now: Date) -> Content {
+        let vilintra = Project(name: "Vilintra"), devleet = Project(name: "Devleet"), personal = Project(name: "Personal")
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: now)
+        // The half hour that holds now; the task on now started half an hour before it.
+        let half = Double(parts.hour ?? 0) + ((parts.minute ?? 0) >= 30 ? 0.5 : 0)
+        let plan: [(Project?, String, Double, Double, Bool)] = [
+            (vilintra, "Check the review comments on SOP-014", -1, 0.5, true),
+            (vilintra, "Finish the signing step in the document workflow and send it to the team for review", -0.5, 1, false),
+            (devleet, "Reply to Mark about the offer", 0.5, 0.5, false),
+            (devleet, "Draft the proposal for the new client onboarding project with timeline and budget", 1, 1, false),
+            (personal, "Call the dentist", 2, 0.5, false),
+            (vilintra, "Fix the table spacing in Files", 2.5, 1, false),
+            (devleet, "Send the December invoices", 3.5, 0.5, false),
+            (personal, "Gym", 4, 1, false),
+            (nil, "Plan tomorrow", 5, 0.5, false),
+        ]
+        let tasks = plan.compactMap { project, title, offset, duration, isDone -> PlanTask? in
+            let start = half + offset
+            guard start >= 0, start + duration <= 24 else { return nil }
+            return PlanTask(projectID: project?.id, title: title, isDone: isDone, day: day, start: start, duration: duration)
+        }
+        return Content(projects: [vilintra, devleet, personal], tasks: tasks)
+    }
+
     private static func demo(day: Date) -> Content {
         let website = Project(name: "Website relaunch"), report = Project(name: "Quarterly report"), studio = Project(name: "Studio")
         let tasks = [

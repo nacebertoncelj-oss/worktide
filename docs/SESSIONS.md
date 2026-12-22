@@ -1,5 +1,12 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-22 (44) — testni dan na telefonu (Debug)
+
+- Nace ni mogel preizkusiti poudarka v fokusu: Debug build na telefonu sinhronizira z razvojnim iCloudom (in ima svojo mapo `Worktide-Debug`), Mac (TestFlight 9) s produkcijskim, zato telefon ni imel njegovega plana. Po njegovi odločitvi telefon ostane na ločenih podatkih.
+- Nov gumb v Tweaks (samo Debug, v fokusu): »Test data« → »Load test day«. Plan zamenja z realnim dnem okoli trenutne ure: Vilintra, Devleet, Personal in »Others«, 9 nalog, vse na urniku zaporedno; ena opravljena, ena »zdaj« (začela se je pol ure pred trenutnim polurnim terminom), ostale kasneje danes, nič čez polnoč. Ponoven pritisk ga postavi znova glede na uro. `DayStore.loadTestDay` / `testDay`, test v `DayStoreTests`.
+- »Ne morem razporediti nalog«: telefon nima urejanja urnika (dan se načrtuje na Macu, ONBOARDING §1); to ni napaka zadnjega commita. Testni dan je zato že razporejen.
+- Preverjeno: testi uspejo, Debug build za telefon (razvojni iCloud), nameščen in zagnan na Nacetovem iPhonu. Ni preverjeno: gumb in videz na telefonu (Nace pritisne sam).
+
 ## 2026-12-22 (43) — tri možnosti za trenutno nalogo v fokusu (Tweaks)
 
 - Nace: v fokusu naj bo naloga, ki je na urniku zdaj, poudarjena; pripravi tri različice, izbere eno. Na telefonu je zdaj konzola Tweaks (spodaj desno, samo v fokusu, kjer ni »+«) s skupino »Focus highlight«: A · Hero card (privzeto), B · In place, C · Timer. Izbira je shranjena v `@AppStorage("focusHighlight")`.

@@ -584,6 +584,22 @@ struct DayStoreTests {
         store.isLoading = false
         #expect(store.scheduled.count == 1)
     }
+
+    @Test func theTestDayHasOneTaskOnNowAndTheRestLater() {
+        let calendar = Calendar.current
+        let day = calendar.startOfDay(for: now)
+        let at1040 = calendar.date(bySettingHour: 10, minute: 40, second: 0, of: now)!
+        let content = DayStore.testDay(day: day, now: at1040)
+        let hour = 10 + 40.0 / 60
+        let onNow = content.tasks.filter { !$0.isDone && $0.start! <= hour && hour < $0.start! + $0.duration }
+        #expect(onNow.count == 1)
+        #expect(content.tasks.filter(\PlanTask.isDone).count == 1)
+        #expect(content.tasks.allSatisfy { $0.start != nil && $0.day == day })
+        #expect(content.projects.map(\Project.name) == ["Vilintra", "Devleet", "Personal"])
+
+        let late = calendar.date(bySettingHour: 22, minute: 10, second: 0, of: now)!
+        #expect(DayStore.testDay(day: day, now: late).tasks.allSatisfy { $0.start! + $0.duration <= 24 })
+    }
 }
 
 @MainActor
@@ -686,4 +702,5 @@ struct DayStoreTests {
         #expect(store.projects.isEmpty)
         #expect(!store.content.hasExamples)
     }
+
 }

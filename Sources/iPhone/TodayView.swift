@@ -298,6 +298,13 @@ struct TodayView: View {
                     TweakSection("Focus highlight") {
                         BernaChipPicker(selection: $highlight, options: FocusHighlight.allCases, horizontalInset: 0) { $0.title }
                     }
+                    #if DEBUG
+                    // A scheduled day around now, to try focus on the phone alone (Debug only).
+                    TweakSection("Test data") {
+                        Button("Load test day") { store.loadTestDay() }
+                            .buttonStyle(BernaButtonStyle(.outline, size: .small))
+                    }
+                    #endif
                 }
                 .padding(.horizontal, BernaSpacing.lg)
                 .padding(.bottom, BernaSpacing.sm)
