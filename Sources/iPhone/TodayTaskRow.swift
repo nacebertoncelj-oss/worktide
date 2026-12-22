@@ -30,13 +30,16 @@ struct TodayTaskRow: View {
     private var isEditing: Bool { list.editingID == task.id }
     private var isDragged: Bool { list.drag?.id == task.id }
     private var isFocus: Bool { store.isFocusing }
-    /// One size in and out of focus, so the list does not jump when focus starts.
-    private var titleFont: Font { BernaFont.callout }
+    /// One size in and out of focus, so the list does not jump when focus starts. Also the
+    /// focus hero card's name, which is no bigger than a row's (Nace, 2026-12-22).
+    static var titleFont: Font { BernaFont.callout }
+    private var titleFont: Font { Self.titleFont }
     /// The name's colour out of focus and in it.
-    private func titleColor(inFocus: Bool) -> Color {
-        if task.isDone { return BernaColor.textTertiary }
+    static func titleColor(isDone: Bool, inFocus: Bool) -> Color {
+        if isDone { return BernaColor.textTertiary }
         return inFocus ? BernaColor.textSecondary : BernaColor.textPrimary
     }
+    private func titleColor(inFocus: Bool) -> Color { Self.titleColor(isDone: task.isDone, inFocus: inFocus) }
 
     var body: some View {
         // In focus a task is only ticked: no swipe, no menu, no dragging (Nace, 2026-12-07).
@@ -177,22 +180,7 @@ struct TodayTaskRow: View {
 
     /// "Now" or "Next" and the start time.
     private func timeLabel(_ start: Double) -> some View {
-                HStack(spacing: BernaSpacing.xs) {
-                    if let markLabel {
-                        Text(markLabel)
-                            .font(BernaFont.subheadlineStrong)
-                            .focusFade(isFocus, normal: markColor(inFocus: false), focus: markColor(inFocus: true))
-                    }
-                    Text(DayPlan.timeLabel(start))
-                        .font(BernaFont.subheadline)
-                        .monospacedDigit()
-                        .focusFade(
-                            isFocus,
-                            normal: mark == .late ? markColor(inFocus: false) : BernaColor.textTertiary,
-                            focus: mark == .late ? markColor(inFocus: true) : BernaColor.textTertiary
-                        )
-                }
-                .fixedSize()
+        TaskTime(start: start, mark: mark, isFocus: isFocus)
     }
 
     /// Done or not, and where it stands against the clock, for VoiceOver.
@@ -203,20 +191,7 @@ struct TodayTaskRow: View {
         return parts.joined(separator: ", ")
     }
 
-    private var markLabel: String? {
-        switch mark {
-        case .now: "Now"
-        case .next: "Next"
-        case .late, nil: nil
-        }
-    }
-
-    /// The accent for "Now" and "Next", the warning colour for a late task; grey in focus,
-    /// where the orb is the only colour on screen.
-    private func markColor(inFocus: Bool) -> Color {
-        if inFocus { return BernaColor.textSecondary }
-        return mark == .late ? BernaColor.warning : theme.accentText
-    }
+    private var markLabel: String? { TaskTime.label(mark) }
 
     /// Saves the new name; an empty one keeps the old.
     private func rename() {
@@ -227,13 +202,29 @@ struct TodayTaskRow: View {
     }
 
     private var check: some View {
+        TaskCheck(isDone: task.isDone, isFocus: isFocus)
+        // A finger-sized target around the tick; a tap on it ticks, a tap on the name edits.
+        .contentShape(Rectangle().inset(by: -BernaSpacing.md))
+        .onTapGesture { if !isEditing { tap(onTick: true) } }
+        .accessibilityHidden(true)
+    }
+}
+
+/// A task's tick circle, in a row and on the focus hero card.
+struct TaskCheck: View {
+    let isDone: Bool
+    let isFocus: Bool
+
+    @Environment(\.bernaTheme) private var theme
+
+    var body: some View {
         ZStack {
             // In focus the tick has no colour: the orb is the only accent on screen.
-            Circle().fill(task.isDone ? (isFocus ? BernaColor.fill : theme.accent) : .clear)
+            Circle().fill(isDone ? (isFocus ? BernaColor.fill : theme.accent) : .clear)
             Circle().strokeBorder(
-                task.isDone ? (isFocus ? .clear : theme.accent) : BernaColor.textTertiary, lineWidth: 1.5
+                isDone ? (isFocus ? .clear : theme.accent) : BernaColor.textTertiary, lineWidth: 1.5
             )
-            if task.isDone {
+            if isDone {
                 Image(systemName: "checkmark")
                     .font(BernaFont.caption.weight(.bold))
                     .foregroundStyle(isFocus ? BernaColor.textTertiary : theme.onAccent)
@@ -242,10 +233,49 @@ struct TodayTaskRow: View {
         }
         .frame(width: PhoneMetrics.check, height: PhoneMetrics.check)
         .frame(width: BernaSize.icon, height: BernaSize.icon)
-        // A finger-sized target around the tick; a tap on it ticks, a tap on the name edits.
-        .contentShape(Rectangle().inset(by: -BernaSpacing.md))
-        .onTapGesture { if !isEditing { tap(onTick: true) } }
-        .accessibilityHidden(true)
+    }
+}
+
+/// "Now" or "Next" and a task's start time, in a row and on the focus hero card.
+struct TaskTime: View {
+    let start: Double
+    let mark: TimeMark?
+    let isFocus: Bool
+
+    @Environment(\.bernaTheme) private var theme
+
+    static func label(_ mark: TimeMark?) -> String? {
+        switch mark {
+        case .now: "Now"
+        case .next: "Next"
+        case .late, nil: nil
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: BernaSpacing.xs) {
+            if let label = Self.label(mark) {
+                Text(label)
+                    .font(BernaFont.subheadlineStrong)
+                    .focusFade(isFocus, normal: markColor(inFocus: false), focus: markColor(inFocus: true))
+            }
+            Text(DayPlan.timeLabel(start))
+                .font(BernaFont.subheadline)
+                .monospacedDigit()
+                .focusFade(
+                    isFocus,
+                    normal: mark == .late ? markColor(inFocus: false) : BernaColor.textTertiary,
+                    focus: mark == .late ? markColor(inFocus: true) : BernaColor.textTertiary
+                )
+        }
+        .fixedSize()
+    }
+
+    /// The accent for "Now" and "Next", the warning colour for a late task; grey in focus,
+    /// where the orb is the only colour on screen.
+    private func markColor(inFocus: Bool) -> Color {
+        if inFocus { return BernaColor.textSecondary }
+        return mark == .late ? BernaColor.warning : theme.accentText
     }
 }
 

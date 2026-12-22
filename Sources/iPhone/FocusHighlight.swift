@@ -5,11 +5,11 @@ import SwiftUI
 /// steps of less highlight to choose from in Tweaks (Nace, 2026-12-22: the hero card, but less).
 /// An old stored choice (the earlier options) falls back to the default.
 enum FocusHighlight: String, CaseIterable, Hashable {
-    /// A faint accent tint and a soft accent edge, no glow; "Now" on a pill.
+    /// A faint accent tint and a soft accent edge, no glow.
     case soft = "heroSoft"
-    /// The glass of the other cards with a slightly brighter edge; "Now" in accent text.
+    /// The glass of the other cards with a slightly brighter edge.
     case subtle = "heroSubtle"
-    /// The same card as the lists; it stands out only by its place and its larger title.
+    /// The same card as the lists; it stands out only by its place.
     case minimal = "heroMinimal"
 
     var title: String {
@@ -21,44 +21,9 @@ enum FocusHighlight: String, CaseIterable, Hashable {
     }
 }
 
-/// "Now" and the start time, styled by how strong the highlight is.
-private struct NowTime: View {
-    let start: Double?
-    let highlight: FocusHighlight
-
-    @Environment(\.bernaTheme) private var theme
-
-    var body: some View {
-        HStack(spacing: BernaSpacing.xs) {
-            switch highlight {
-            case .soft:
-                Text("Now")
-                    .font(BernaFont.footnoteStrong)
-                    .foregroundStyle(theme.accentText)
-                    .padding(.horizontal, BernaSpacing.sm)
-                    .padding(.vertical, BernaSpacing.xxs)
-                    .background(Capsule().fill(WorktideColor.accentTint))
-            case .subtle:
-                Text("Now")
-                    .font(BernaFont.subheadlineStrong)
-                    .foregroundStyle(theme.accentText)
-            case .minimal:
-                Text("Now")
-                    .font(BernaFont.subheadlineStrong)
-                    .foregroundStyle(BernaColor.textSecondary)
-            }
-            if let start {
-                Text(DayPlan.timeLabel(start))
-                    .font(BernaFont.subheadline)
-                    .monospacedDigit()
-                    .foregroundStyle(BernaColor.textSecondary)
-            }
-        }
-    }
-}
-
-/// The task scheduled now, lifted out of its list onto a larger card under the orb. The whole
-/// card ticks, as a row does in focus.
+/// The task scheduled now, lifted out of its list onto its own card under the orb. Its tick, name
+/// and time are a focus row's, no bigger (Nace, 2026-12-22); only the card's place and its
+/// highlight set it apart. The whole card ticks, as a row does in focus.
 struct FocusHeroCard: View {
     let task: PlanTask
     let projectName: String
@@ -75,18 +40,19 @@ struct FocusHeroCard: View {
                 .font(BernaFont.footnoteStrong)
                 .foregroundStyle(BernaColor.textSecondary)
                 .lineLimit(1)
-            HStack(alignment: .firstTextBaseline, spacing: BernaSpacing.md) {
-                BernaTick(isOn: task.isDone, isMuted: true)
-                    .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + BernaSpacing.xs }
+            HStack(spacing: BernaSpacing.md) {
+                TaskCheck(isDone: task.isDone, isFocus: true)
                 Text(task.title)
-                    .font(BernaFont.title)
+                    .font(TodayTaskRow.titleFont)
                     .strikethrough(task.isDone)
-                    .foregroundStyle(task.isDone ? BernaColor.textTertiary : BernaColor.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(TodayTaskRow.titleColor(isDone: task.isDone, inFocus: true))
+                    .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .layoutPriority(1)
+                if let start = task.start {
+                    TaskTime(start: start, mark: .now, isFocus: true)
+                }
             }
-            NowTime(start: task.start, highlight: highlight)
-                .padding(.leading, BernaSize.tick + BernaSpacing.md)
         }
         .padding(BernaSpacing.xl)
         .frame(maxWidth: .infinity, alignment: .leading)

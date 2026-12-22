@@ -1,5 +1,11 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-22 (46) — hero kartica brez večjega naslova
+
+- Nace: naloga na hero kartici ne sme biti večja od ostalih. Kljukica, naslov in »Now« z uro so zdaj isti kot v vrstici v fokusu: skupna `TaskCheck`, `TaskTime`, `TodayTaskRow.titleFont` in `titleColor` (izločeno iz `TodayTaskRow`, obnašanje vrstice enako). Ura je kot v vrstici desno od naslova, ne več pod njim. Ime projekta nad nalogo ostane (manjše od naslova).
+- Hero 1/2/3 se zdaj razlikujejo samo po podlagi in robu kartice; »Now« ni več na modri oznaki (Hero 1) ali modro (Hero 2), ampak sivo kot v vrstici. Naslov je v fokusu siv kot v vrsticah.
+- Preverjeno: Mac testi uspejo, Debug build za telefon, nameščen in zagnan na Nacetovem iPhonu. Ni preverjeno: videz (Nace pogleda na telefonu).
+
 ## 2026-12-22 (45) — trenutna naloga v fokusu: tri mehkejše hero kartice
 
 - Nace: hero kartica mu je všeč, a je poudarka preveč. Možnosti B (In place) in C (Timer) sta izbrisani (tudi `FocusTimerTitle`, `NowPill`, »Up next« in `isCurrent` / `isCompact` v `TodayTaskRow`); logika kljukice `TodayList.toggle` ostane.
