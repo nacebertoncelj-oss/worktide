@@ -1,5 +1,11 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-22 (48) — testni dan: trije Vilintra taski, poudarjen samo trenutni
+
+- Nace: pokriti je treba primer, ko ima projekt trenutne naloge tri naloge v fokusu, poudarjena pa je samo ena. »Load test day« ima zdaj v projektu Vilintra točno tri naloge: trenutno (»Finish the signing step …«, zdaj) in dve kasneje (»Fix the table spacing in Files«, »Rename Retire to Archive in the document menu«). Opravljena naloga je zdaj pri Devleet (»Reply to Mark about the offer«). Devleet ima 3 naloge (1 opravljena), Personal 2, Others 1; vse zaporedno, nič čez polnoč. Test v `DayStoreTests` preveri še, da ima projekt trenutne naloge tri naloge.
+- Pregled kode: pri Original ostanejo vse tri v kartici Vilintra, trenutna ima samo oznako »Now« pri uri kot vsaka vrstica. Pri Hero 1/2/3 gre trenutna na hero kartico (z imenom projekta nad njo), drugi dve ostaneta v kartici Vilintra pod naslovom projekta; nobena naloga ni podvojena. Ime »Vilintra« je tako dvakrat: na hero kartici in nad seznamom.
+- Preverjeno: Mac testi uspejo, Debug build za telefon, nameščen in zagnan na Nacetovem iPhonu. Ni preverjeno: videz (Nace pritisne »Load test day« in pogleda).
+
 ## 2026-12-22 (47) — »Original« v Tweaks za primerjavo
 
 - Nace: poleg treh hero kartic želi videti fokus brez sprememb. Tweaks »Focus highlight« ima zdaj prvo možnost »Original«: naloga, ki je na urniku zdaj, ostane v seznamu svojega projekta kot vse druge vrstice, brez hero kartice in brez poudarka (kot pred commitom 461c3b1). `currentTask` pri tej izbiri ne vrne naloge. Privzeto ostane Hero 1; hero različice niso spremenjene.

@@ -561,22 +561,23 @@ final class DayStore: ObservableObject {
         day = today
     }
 
-    /// One task done, one on now, the rest back to back later today; none past midnight.
+    /// One task done, one on now, the rest back to back later today; none past midnight. The
+    /// project of the task on now has three tasks today, so focus shows it with two left in its list.
     static func testDay(day: Date, now: Date) -> Content {
         let vilintra = Project(name: "Vilintra"), devleet = Project(name: "Devleet"), personal = Project(name: "Personal")
         let parts = Calendar.current.dateComponents([.hour, .minute], from: now)
         // The half hour that holds now; the task on now started half an hour before it.
         let half = Double(parts.hour ?? 0) + ((parts.minute ?? 0) >= 30 ? 0.5 : 0)
         let plan: [(Project?, String, Double, Double, Bool)] = [
-            (vilintra, "Check the review comments on SOP-014", -1, 0.5, true),
+            (devleet, "Reply to Mark about the offer", -1, 0.5, true),
             (vilintra, "Finish the signing step in the document workflow and send it to the team for review", -0.5, 1, false),
-            (devleet, "Reply to Mark about the offer", 0.5, 0.5, false),
-            (devleet, "Draft the proposal for the new client onboarding project with timeline and budget", 1, 1, false),
-            (personal, "Call the dentist", 2, 0.5, false),
-            (vilintra, "Fix the table spacing in Files", 2.5, 1, false),
-            (devleet, "Send the December invoices", 3.5, 0.5, false),
-            (personal, "Gym", 4, 1, false),
-            (nil, "Plan tomorrow", 5, 0.5, false),
+            (devleet, "Draft the proposal for the new client onboarding project with timeline and budget", 0.5, 1, false),
+            (vilintra, "Fix the table spacing in Files", 1.5, 1, false),
+            (personal, "Call the dentist", 2.5, 0.5, false),
+            (vilintra, "Rename Retire to Archive in the document menu", 3, 1, false),
+            (devleet, "Send the December invoices", 4, 0.5, false),
+            (personal, "Gym", 4.5, 1, false),
+            (nil, "Plan tomorrow", 5.5, 0.5, false),
         ]
         let tasks = plan.compactMap { project, title, offset, duration, isDone -> PlanTask? in
             let start = half + offset

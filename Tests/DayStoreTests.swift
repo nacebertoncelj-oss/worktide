@@ -593,6 +593,11 @@ struct DayStoreTests {
         let hour = 10 + 40.0 / 60
         let onNow = content.tasks.filter { !$0.isDone && $0.start! <= hour && hour < $0.start! + $0.duration }
         #expect(onNow.count == 1)
+        // The project of the task on now has three tasks today: that one and two later.
+        let project = onNow.first?.projectID
+        let inProject = content.tasks.filter { $0.projectID == project }
+        #expect(project != nil && inProject.count == 3)
+        #expect(inProject.allSatisfy { !$0.isDone && $0.start! >= onNow[0].start! })
         #expect(content.tasks.filter(\PlanTask.isDone).count == 1)
         #expect(content.tasks.allSatisfy { $0.start != nil && $0.day == day })
         #expect(content.projects.map(\Project.name) == ["Vilintra", "Devleet", "Personal"])
