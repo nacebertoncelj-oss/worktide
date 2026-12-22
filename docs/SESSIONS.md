@@ -1,5 +1,12 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-22 (43) — tri možnosti za trenutno nalogo v fokusu (Tweaks)
+
+- Nace: v fokusu naj bo naloga, ki je na urniku zdaj, poudarjena; pripravi tri različice, izbere eno. Na telefonu je zdaj konzola Tweaks (spodaj desno, samo v fokusu, kjer ni »+«) s skupino »Focus highlight«: A · Hero card (privzeto), B · In place, C · Timer. Izbira je shranjena v `@AppStorage("focusHighlight")`.
+- A: naloga gre iz seznama na svojo večjo stekleno kartico pod orbom (projekt, velik naslov, »Now« in ura, mehak modri odsev). B: naloga ostane v svojem seznamu, vrstica dobi modro podlago, rob in oznako »Now«. C: velik sredinski naslov pod orbom, pod njim »Up next« in nižje vrstice.
+- Brez naloge zdaj so vse tri enake kot prej; projekt, ki ima samo trenutno nalogo, pri A in C izgine iz seznamov. Logika kljukice je premaknjena v `TodayList.toggle`, da jo uporabljajo tudi nove kartice. Mac ni spremenjen (ima svoj `FocusBand`).
+- Preverjeno: build za telefon, nameščeno in zagnano na Nacetovem iPhonu, Mac testi uspejo. Ni preverjeno: videz (Nace pogleda na telefonu).
+
 ## 2026-12-14 (42) — čiščenje kode brez spremembe obnašanja
 
 - Eno pravilo za skupine: `DayStore.shownGroups` / `showsGroup` (`DayStoreGroups.swift`) odloča, katere skupine so na zaslonu in v kakšnem vrstnem redu. Uporabljajo ga seznam na Macu (`TasksColumn`), seznam na telefonu (`TodayView`), `isShown` in Move Up / Down (`neighbourGroup`); prej je bilo zapisano na štirih mestih.

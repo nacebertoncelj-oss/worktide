@@ -15,6 +15,8 @@ struct TodayView: View {
     @EnvironmentObject private var shield: FocusShield
     /// "Other apps stay locked while you’re in focus." is shown; a new id each time focus starts.
     @State private var lockBanner: UUID?
+    /// How focus shows the task scheduled now; chosen in Tweaks.
+    @AppStorage("focusHighlight") private var highlight: FocusHighlight = .hero
 
     var body: some View {
         ScrollViewReader { scroll in
@@ -135,8 +137,7 @@ struct TodayView: View {
     /// Where each scheduled, unfinished task stands at `date`: on now, next, or late.
     private func timeMarks(at date: Date) -> [PlanTask.ID: TimeMark] {
         guard store.isToday else { return [:] }
-        let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
-        let hour = Double(parts.hour ?? 0) + Double(parts.minute ?? 0) / 60
+        let hour = hour(of: date)
         var marks: [PlanTask.ID: TimeMark] = [:]
         let open = store.scheduled.filter { !$0.isDone }
         for task in open {
@@ -148,6 +149,25 @@ struct TodayView: View {
             marks[next.id] = .next
         }
         return marks
+    }
+
+    private func hour(of date: Date) -> Double {
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+        return Double(parts.hour ?? 0) + Double(parts.minute ?? 0) / 60
+    }
+
+    /// In focus, the task scheduled at `date`; one just ticked stays until it leaves the list.
+    private func currentTask(at date: Date) -> PlanTask? {
+        guard store.isFocusing, store.isToday else { return nil }
+        let hour = hour(of: date)
+        return store.scheduled.first { task in
+            guard let start = task.start, start <= hour, hour < start + task.duration else { return false }
+            return !task.isDone || list.leaving.contains(task.id)
+        }
+    }
+
+    private func projectName(of task: PlanTask) -> String {
+        store.projects.first { $0.id == task.projectID }?.name ?? "Others"
     }
 
     private var screen: some View {
@@ -270,6 +290,19 @@ struct TodayView: View {
                     .transition(BernaTransition.pop.animation(controlsMotion))
             }
         }
+        // Tweaks: how focus shows the task scheduled now (Nace, 2026-12-22). Only in focus, where
+        // the "+" is not.
+        .overlay(alignment: .bottomTrailing) {
+            if !isTyping, store.isFocusing {
+                TweaksConsole {
+                    TweakSection("Focus highlight") {
+                        BernaChipPicker(selection: $highlight, options: FocusHighlight.allCases, horizontalInset: 0) { $0.title }
+                    }
+                }
+                .padding(.horizontal, BernaSpacing.lg)
+                .padding(.bottom, BernaSpacing.sm)
+            }
+        }
         // As in Notes: while typing, a tick at the top confirms and closes the keyboard; Return
         // on the keyboard goes on to the next task.
         .overlay(alignment: .topTrailing) {
@@ -328,11 +361,33 @@ struct TodayView: View {
     /// outlines only (Nace, 2026-12-08: "B · obrobe").
     private var sections: some View {
         TimelineView(.everyMinute) { context in
-            let marks = timeMarks(at: DayStore.markTime(context.date))
-            let groups = shownGroups
+            let date = DayStore.markTime(context.date)
+            let marks = timeMarks(at: date)
+            let current = currentTask(at: date)
+            // Options A and C take the task scheduled now out of its project's list.
+            let lifted = highlight == .inPlace ? nil : current
+            let groups = shownGroups.filter { group in
+                lifted == nil || list.adding == group || openTasks(in: group).contains { $0.id != lifted?.id }
+            }
             VStack(alignment: .leading, spacing: store.isFocusing ? BernaSpacing.lg : BernaSpacing.xl) {
+                if let lifted {
+                    let tick = { list.toggle(lifted, in: store) }
+                    if highlight == .hero {
+                        FocusHeroCard(task: lifted, projectName: projectName(of: lifted), onTick: tick)
+                            .padding(.bottom, BernaSpacing.sm)
+                    } else {
+                        FocusTimerTitle(task: lifted, projectName: projectName(of: lifted), onTick: tick)
+                        if !groups.isEmpty {
+                            Text("Up next")
+                                .font(BernaFont.subheadlineStrong)
+                                .foregroundStyle(BernaColor.textSecondary)
+                                .padding(.leading, BernaSpacing.lg)
+                                .accessibilityAddTraits(.isHeader)
+                        }
+                    }
+                }
                 ForEach(Array(groups.enumerated()), id: \.element) { index, group in
-                    groupCard(group, marks: marks)
+                    groupCard(group, marks: marks, current: current?.id, lifted: lifted?.id)
                         .animation(cardMotion(index), value: store.isFocusing)
                         // Projects with nothing left to do leave with the editing things.
                         .transition(.opacity.animation(controlsMotion))
@@ -352,11 +407,18 @@ struct TodayView: View {
 
     /// A group's tasks, and its "Add task" row where there is one.
     @ViewBuilder
-    private func rows(of group: TaskGroup, marks: [PlanTask.ID: TimeMark]) -> some View {
-        ForEach(openTasks(in: group)) { task in
+    private func rows(
+        of group: TaskGroup, marks: [PlanTask.ID: TimeMark], current: PlanTask.ID?, lifted: PlanTask.ID?
+    ) -> some View {
+        ForEach(openTasks(in: group).filter { $0.id != lifted }) { task in
             // Where a dragged task would land, the rows make room for it, as in Reminders.
             if list.target == .before(task.id) { dragGap }
-            TodayTaskRow(task: task, mark: marks[task.id])
+            TodayTaskRow(
+                task: task,
+                mark: marks[task.id],
+                isCurrent: highlight == .inPlace && task.id == current,
+                isCompact: store.isFocusing && highlight == .timer
+            )
         }
         if list.target == .end(group) { dragGap }
         // In focus the list is only ticked off: nothing is added (Nace, 2026-12-07).
@@ -372,13 +434,15 @@ struct TodayView: View {
     }
 
     /// A group on a card of its own, a project's heading above it. In focus only the card's outline.
-    private func groupCard(_ group: TaskGroup, marks: [PlanTask.ID: TimeMark]) -> some View {
+    private func groupCard(
+        _ group: TaskGroup, marks: [PlanTask.ID: TimeMark], current: PlanTask.ID?, lifted: PlanTask.ID?
+    ) -> some View {
         VStack(alignment: .leading, spacing: BernaSpacing.xs) {
             // "Others" too has a heading, quiet, as in Reminders (Nace, 2026-12-10).
             ProjectHeading(project: project(of: group), group: group)
                 .padding(.leading, BernaSpacing.lg)
                 .padding(.trailing, BernaSpacing.sm)
-            GlassList(surface: store.isFocusing ? .outline : .glass) { rows(of: group, marks: marks) }
+            GlassList(surface: store.isFocusing ? .outline : .glass) { rows(of: group, marks: marks, current: current, lifted: lifted) }
         }
     }
 

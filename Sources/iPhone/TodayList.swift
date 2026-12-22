@@ -50,6 +50,22 @@ final class TodayList: ObservableObject {
     /// When a press and hold last had the finger down: lifting the finger after it is not a tap.
     var heldAt: Date?
 
+    /// Ticks the task or takes its tick back.
+    func toggle(_ task: PlanTask, in store: DayStore) {
+        let wasDone = task.isDone, id = task.id
+        withAnimation(phoneMotion(BernaMotion.standard)) { store.toggleDone(id) }
+        // A tick stays a moment, struck through, and can be undone; a tick taken back in that
+        // moment keeps the task in the list, and its "Undo" goes.
+        if wasDone {
+            leaving.remove(id)
+            if undo?.taskID == id { undo = nil }
+        } else {
+            ticked(id) { [store] in
+                if store.task(id)?.isDone == true { store.toggleDone(id) }
+            }
+        }
+    }
+
     /// A task was ticked: it stays in the list a moment, and the tick can be undone.
     func ticked(_ id: PlanTask.ID, revert: @escaping () -> Void) {
         leaving.insert(id)

@@ -19,6 +19,10 @@ struct TodayTaskRow: View {
     let task: PlanTask
     /// Where the task stands against the clock, if it is scheduled and not done.
     var mark: TimeMark?
+    /// In focus, option B: the task scheduled now, tinted, with a "Now" pill (`FocusHighlight`).
+    var isCurrent = false
+    /// In focus, option C: shorter rows under the task scheduled now.
+    var isCompact = false
 
     @EnvironmentObject private var store: DayStore
     @EnvironmentObject private var list: TodayList
@@ -35,6 +39,7 @@ struct TodayTaskRow: View {
     /// The name's colour out of focus and in it.
     private func titleColor(inFocus: Bool) -> Color {
         if task.isDone { return BernaColor.textTertiary }
+        if isCurrent { return BernaColor.textPrimary }
         return inFocus ? BernaColor.textSecondary : BernaColor.textPrimary
     }
 
@@ -128,20 +133,7 @@ struct TodayTaskRow: View {
         }
     }
 
-    private func toggle() {
-        let wasDone = task.isDone, id = task.id
-        withAnimation(phoneMotion(BernaMotion.standard)) { store.toggleDone(id) }
-        // A tick stays a moment, struck through, and can be undone; a tick taken back in that
-        // moment keeps the task in the list, and its "Undo" goes.
-        if wasDone {
-            list.leaving.remove(id)
-            if list.undo?.taskID == id { list.undo = nil }
-        } else {
-            list.ticked(id) { [store] in
-                if store.task(id)?.isDone == true { store.toggleDone(id) }
-            }
-        }
-    }
+    private func toggle() { list.toggle(task, in: store) }
 
     private var label: some View {
         HStack(spacing: BernaSpacing.md) {
@@ -183,15 +175,25 @@ struct TodayTaskRow: View {
         }
         .padding(.horizontal, BernaSpacing.lg)
         // One height in and out of focus, so the list stays put when focus starts.
-        .padding(.vertical, BernaSpacing.md)
-        .frame(minHeight: BernaSize.rowMinHeight)
+        .padding(.vertical, isCompact ? BernaSpacing.sm : BernaSpacing.md)
+        .frame(minHeight: isCompact ? BernaSize.controlMedium : BernaSize.rowMinHeight)
+        .background {
+            if isCurrent {
+                WorktideColor.accentTint
+                    .overlay(alignment: .leading) {
+                        Rectangle().fill(theme.accent).frame(width: BernaSpacing.xs)
+                    }
+            }
+        }
         .contentShape(Rectangle())
     }
 
     /// "Now" or "Next" and the start time.
     private func timeLabel(_ start: Double) -> some View {
                 HStack(spacing: BernaSpacing.xs) {
-                    if let markLabel {
+                    if isCurrent {
+                        NowPill()
+                    } else if let markLabel {
                         Text(markLabel)
                             .font(BernaFont.subheadlineStrong)
                             .focusFade(isFocus, normal: markColor(inFocus: false), focus: markColor(inFocus: true))
