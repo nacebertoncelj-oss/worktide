@@ -1,46 +1,52 @@
 import BernaDesignSystem
 import SwiftUI
 
-/// How focus shows the task scheduled now; three options to choose from in Tweaks
-/// (Nace, 2026-12-22). Outside focus, and with nothing scheduled now, all three look the same.
+/// How strongly focus highlights the task scheduled now, on its own card under the orb; three
+/// steps of less highlight to choose from in Tweaks (Nace, 2026-12-22: the hero card, but less).
+/// An old stored choice (the earlier options) falls back to the default.
 enum FocusHighlight: String, CaseIterable, Hashable {
-    /// The task on its own large card under the orb, out of its project's list.
-    case hero
-    /// The task in its place in the list, its row tinted, with a "Now" pill.
-    case inPlace
-    /// The task's name large under the orb; the lists below are "Up next".
-    case timer
+    /// A faint accent tint and a soft accent edge, no glow; "Now" on a pill.
+    case soft = "heroSoft"
+    /// The glass of the other cards with a slightly brighter edge; "Now" in accent text.
+    case subtle = "heroSubtle"
+    /// The same card as the lists; it stands out only by its place and its larger title.
+    case minimal = "heroMinimal"
 
     var title: String {
         switch self {
-        case .hero: "A · Hero card"
-        case .inPlace: "B · In place"
-        case .timer: "C · Timer"
+        case .soft: "Hero 1 · Soft"
+        case .subtle: "Hero 2 · Subtle"
+        case .minimal: "Hero 3 · Minimal"
         }
     }
 }
 
-/// "Now" on a small tinted capsule.
-struct NowPill: View {
+/// "Now" and the start time, styled by how strong the highlight is.
+private struct NowTime: View {
+    let start: Double?
+    let highlight: FocusHighlight
+
     @Environment(\.bernaTheme) private var theme
 
     var body: some View {
-        Text("Now")
-            .font(BernaFont.footnoteStrong)
-            .foregroundStyle(theme.accentText)
-            .padding(.horizontal, BernaSpacing.sm)
-            .padding(.vertical, BernaSpacing.xxs)
-            .background(Capsule().fill(WorktideColor.accentTint))
-    }
-}
-
-/// "Now · 10:00": the pill and the start time.
-struct NowTime: View {
-    let start: Double?
-
-    var body: some View {
         HStack(spacing: BernaSpacing.xs) {
-            NowPill()
+            switch highlight {
+            case .soft:
+                Text("Now")
+                    .font(BernaFont.footnoteStrong)
+                    .foregroundStyle(theme.accentText)
+                    .padding(.horizontal, BernaSpacing.sm)
+                    .padding(.vertical, BernaSpacing.xxs)
+                    .background(Capsule().fill(WorktideColor.accentTint))
+            case .subtle:
+                Text("Now")
+                    .font(BernaFont.subheadlineStrong)
+                    .foregroundStyle(theme.accentText)
+            case .minimal:
+                Text("Now")
+                    .font(BernaFont.subheadlineStrong)
+                    .foregroundStyle(BernaColor.textSecondary)
+            }
             if let start {
                 Text(DayPlan.timeLabel(start))
                     .font(BernaFont.subheadline)
@@ -51,14 +57,13 @@ struct NowTime: View {
     }
 }
 
-/// A: the task scheduled now, lifted out of its list onto a larger card with a soft accent glow.
-/// The whole card ticks, as a row does in focus.
+/// The task scheduled now, lifted out of its list onto a larger card under the orb. The whole
+/// card ticks, as a row does in focus.
 struct FocusHeroCard: View {
     let task: PlanTask
     let projectName: String
+    let highlight: FocusHighlight
     let onTick: () -> Void
-
-    @Environment(\.bernaTheme) private var theme
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: BernaRadius.xxl, style: .continuous)
@@ -80,17 +85,12 @@ struct FocusHeroCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            NowTime(start: task.start)
+            NowTime(start: task.start, highlight: highlight)
                 .padding(.leading, BernaSize.tick + BernaSpacing.md)
         }
         .padding(BernaSpacing.xl)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            BernaGlassSurface()
-            shape.fill(WorktideColor.accentTint)
-            shape.strokeBorder(theme.accent, lineWidth: BernaStroke.hairline)
-        }
-        .shadow(color: WorktideColor.accentTint, radius: BernaSpacing.xxl)
+        .background { background }
         .contentShape(shape)
         .onTapGesture(perform: onTick)
         .accessibilityElement(children: .combine)
@@ -99,42 +99,19 @@ struct FocusHeroCard: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { onTick() }
     }
-}
 
-/// C: the task scheduled now, large and centred under the orb, as what the timer counts for.
-/// A tap ticks it.
-struct FocusTimerTitle: View {
-    let task: PlanTask
-    let projectName: String
-    let onTick: () -> Void
-
-    var body: some View {
-        VStack(spacing: BernaSpacing.sm) {
-            Text(projectName)
-                .font(BernaFont.footnoteStrong)
-                .textCase(.uppercase)
-                .foregroundStyle(BernaColor.textSecondary)
-                .lineLimit(1)
-            Text(task.title)
-                .font(BernaFont.display)
-                .strikethrough(task.isDone)
-                .foregroundStyle(task.isDone ? BernaColor.textTertiary : BernaColor.textPrimary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: BernaSpacing.sm) {
-                BernaTick(isOn: task.isDone, size: BernaSize.tickSmall, isMuted: true)
-                NowTime(start: task.start)
-            }
+    @ViewBuilder private var background: some View {
+        switch highlight {
+        case .soft:
+            BernaGlassSurface()
+            shape.fill(WorktideColor.accentTintFaint)
+            shape.strokeBorder(WorktideColor.accentEdgeSoft, lineWidth: BernaStroke.hairline)
+        case .subtle:
+            BernaGlassSurface()
+            shape.strokeBorder(WorktideColor.edgeBright, lineWidth: BernaStroke.hairline)
+        case .minimal:
+            // As the project cards in focus: their outline only.
+            shape.strokeBorder(BernaColor.border, lineWidth: BernaStroke.hairline)
         }
-        .padding(.horizontal, BernaSpacing.lg)
-        .padding(.bottom, BernaSpacing.xl)
-        .frame(maxWidth: .infinity)
-        .contentShape(Rectangle())
-        .onTapGesture(perform: onTick)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(projectName), \(task.title)")
-        .accessibilityValue(task.isDone ? "Done, now" : "Not done, now")
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction { onTick() }
     }
 }

@@ -1,5 +1,13 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-22 (45) — trenutna naloga v fokusu: tri mehkejše hero kartice
+
+- Nace: hero kartica mu je všeč, a je poudarka preveč. Možnosti B (In place) in C (Timer) sta izbrisani (tudi `FocusTimerTitle`, `NowPill`, »Up next« in `isCurrent` / `isCompact` v `TodayTaskRow`); logika kljukice `TodayList.toggle` ostane.
+- Tweaks »Focus highlight« ima zdaj tri različice iste kartice (postavitev in vsebina enaki), vsaka z manj poudarka: Hero 1 · Soft (privzeto; brez sija, rahla modra podlaga, mehak moder rob, modra oznaka »Now«), Hero 2 · Subtle (navadno steklo, rob malo svetlejši, »Now« modro besedilo brez podlage), Hero 3 · Minimal (samo obroba kot kartice projektov v fokusu, »Now« sivo). Nove barve v `WorktideColor`: `accentTintFaint`, `accentEdgeSoft`, `edgeBright`.
+- Nove vrednosti v `@AppStorage("focusHighlight")`; stara izbira (hero, inPlace, timer) se ne prebere in pade na privzeto Hero 1.
+- Odstopanje: »enak slog kot seznami« pri Hero 3 pomeni obrobo brez stekla, ker so seznami v fokusu samo obrobe.
+- Preverjeno: testi uspejo, Debug build za telefon, nameščen in zagnan na Nacetovem iPhonu. Ni preverjeno: videz (Nace pogleda na telefonu).
+
 ## 2026-12-22 (44) — testni dan na telefonu (Debug)
 
 - Nace ni mogel preizkusiti poudarka v fokusu: Debug build na telefonu sinhronizira z razvojnim iCloudom (in ima svojo mapo `Worktide-Debug`), Mac (TestFlight 9) s produkcijskim, zato telefon ni imel njegovega plana. Po njegovi odločitvi telefon ostane na ločenih podatkih.
