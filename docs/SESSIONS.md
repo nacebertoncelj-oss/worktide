@@ -1,5 +1,16 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-22 (50) — Tweaks »Active task«: pet slogov poudarka aktivne naloge
+
+- Nace: všeč mu je bil Hero 1 · Soft, ne pa velik naslov in naloga zunaj projekta. Nov Tweaks »Active task« (`@AppStorage("activeTask")`, `ActiveTaskStyle`), velja samo za aktivno vrstico, pisava enaka kot drugje:
+  - Grey: sivo polnilo čez vso vrstico (kot v seji 49), »Now« sivo.
+  - Soft (privzeto): rahla modra podlaga in mehak moder rob, »Now« na modri oznaki.
+  - Soft tint: samo rahla modra podlaga, »Now« modro.
+  - Soft edge: samo mehak moder rob, »Now« na modri oznaki.
+  - Soft accent: rahla modra podlaga in kratka modra črta (2 pt, zaobljena) levo v vrstici, »Now« modro.
+- Podlaga in rob pri Soft slogih sta za `BernaSpacing.sm` znotraj vrstice z vseh strani, polmer `BernaRadius.concentric(in: xxl, inset: sm)`, zato se ne dotakneta vogalov kartice ne črt med vrsticami (te so v fokusu skrite). Vrnjeni barvi `WorktideColor.accentTintFaint` in `accentEdgeSoft`; ime je v vseh svetlo.
+- Preverjeno: Mac testi (`scripts/test-if-changed.sh`), Debug build za telefon, nameščen in zagnan na Nacetovem iPhonu. Ni preverjeno: videz na zaslonu (Right/Below, dolgi naslovi, prva/srednja/zadnja vrstica, Others); po kodi so vsi primeri pokriti z istim notranjim odmikom.
+
 ## 2026-12-22 (49) — aktivna naloga poudarjena na mestu, projekt na vrh, ura od–do
 
 - Nace: hero kartice niso dobre; poudarjena naj bo naloga, ne projekt, ker ima projekt več nalog. Hero 1/2/3, `FocusHeroCard`, `FocusHighlight` in Tweaks »Focus highlight« so izbrisani (tudi barve `accentTintFaint`, `accentEdgeSoft`, `edgeBright`). Nobena naloga ne gre več iz svojega seznama.

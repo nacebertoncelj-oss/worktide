@@ -17,6 +17,8 @@ struct TodayView: View {
     @State private var lockBanner: UUID?
     /// Where a row shows its time; chosen in Tweaks.
     @AppStorage("taskTime") private var timePlacement: TaskTimePlacement = .below
+    /// How the active task's row is highlighted in focus; chosen in Tweaks.
+    @AppStorage("activeTask") private var activeStyle: ActiveTaskStyle = .soft
 
     var body: some View {
         ScrollViewReader { scroll in
@@ -280,6 +282,9 @@ struct TodayView: View {
         .overlay(alignment: .bottomTrailing) {
             if !isTyping, store.isFocusing {
                 TweaksConsole {
+                    TweakSection("Active task") {
+                        BernaChipPicker(selection: $activeStyle, options: ActiveTaskStyle.allCases, horizontalInset: 0) { $0.title }
+                    }
                     TweakSection("Task time") {
                         BernaChipPicker(selection: $timePlacement, options: TaskTimePlacement.allCases, horizontalInset: 0) { $0.title }
                     }
