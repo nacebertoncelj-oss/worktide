@@ -11,35 +11,55 @@ enum TimeMark {
     case late
 }
 
+/// Where a scheduled task shows its time; chosen in Tweaks (Nace, 2026-12-22).
+enum TaskTimePlacement: String, CaseIterable, Hashable {
+    /// On the name's first line, at the right.
+    case right
+    /// On its own line under the name, smaller.
+    case below
+
+    var title: String {
+        switch self {
+        case .right: "Right"
+        case .below: "Below"
+        }
+    }
+}
+
 /// One task: tap the tick to tick it and the name to edit it; swipe left to delete it, right to
 /// move it to tomorrow; press and hold to drag it to another place, also another project. No
 /// menu (Nace, 2026-12-08). In focus the whole row only ticks.
-/// A scheduled task shows its start.
+/// A scheduled task shows its start and end. In focus the active task (on now) is highlighted
+/// in its row: its name bright and a faint fill (Nace, 2026-12-22).
 struct TodayTaskRow: View {
     let task: PlanTask
     /// Where the task stands against the clock, if it is scheduled and not done.
     var mark: TimeMark?
+    /// In focus, the one task on now.
+    var isActive = false
 
     @EnvironmentObject private var store: DayStore
     @EnvironmentObject private var list: TodayList
     @Environment(\.bernaTheme) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage("taskTime") private var timePlacement: TaskTimePlacement = .below
     @State private var name = ""
     @FocusState private var isFocused: Bool
 
     private var isEditing: Bool { list.editingID == task.id }
     private var isDragged: Bool { list.drag?.id == task.id }
     private var isFocus: Bool { store.isFocusing }
-    /// One size in and out of focus, so the list does not jump when focus starts. Also the
-    /// focus hero card's name, which is no bigger than a row's (Nace, 2026-12-22).
-    static var titleFont: Font { BernaFont.callout }
-    private var titleFont: Font { Self.titleFont }
-    /// The name's colour out of focus and in it.
-    static func titleColor(isDone: Bool, inFocus: Bool) -> Color {
-        if isDone { return BernaColor.textTertiary }
-        return inFocus ? BernaColor.textSecondary : BernaColor.textPrimary
+    /// One size in and out of focus, so the list does not jump when focus starts; the active
+    /// task's name too, no bigger than the others (Nace, 2026-12-22).
+    private var titleFont: Font { BernaFont.callout }
+    /// The name's colour out of focus and in it: in focus grey, the active task's bright.
+    private func titleColor(inFocus: Bool) -> Color {
+        if task.isDone { return BernaColor.textTertiary }
+        return inFocus && !isActive ? BernaColor.textSecondary : BernaColor.textPrimary
     }
-    private func titleColor(inFocus: Bool) -> Color { Self.titleColor(isDone: task.isDone, inFocus: inFocus) }
+    /// The time on its own line under the name: as chosen, and always at the largest text sizes,
+    /// which keeps the name's width.
+    private var timeBelow: Bool { timePlacement == .below || typeSize.isAccessibilitySize }
 
     var body: some View {
         // In focus a task is only ticked: no swipe, no menu, no dragging (Nace, 2026-12-07).
@@ -160,14 +180,13 @@ struct TodayTaskRow: View {
                         .focusFade(isFocus, normal: titleColor(inFocus: false), focus: titleColor(inFocus: true))
                         .multilineTextAlignment(.leading)
                 }
-                // At the largest text sizes the time goes under the name, which keeps the width.
-                if typeSize.isAccessibilitySize, let start = task.start { timeLabel(start) }
+                if timeBelow, let start = task.start { timeLabel(start) }
             }
             // The name takes all the room the row has before it wraps.
             .frame(maxWidth: .infinity, alignment: .leading)
             .layoutPriority(1)
 
-            if !typeSize.isAccessibilitySize, let start = task.start {
+            if !timeBelow, let start = task.start {
                 timeLabel(start)
             }
         }
@@ -175,19 +194,21 @@ struct TodayTaskRow: View {
         // One height in and out of focus, so the list stays put when focus starts.
         .padding(.vertical, BernaSpacing.md)
         .frame(minHeight: BernaSize.rowMinHeight)
+        // The active task's faint fill, edge to edge; the card clips it at its corners.
+        .background { BernaColor.fill.opacity(isActive ? 1 : 0) }
         .contentShape(Rectangle())
     }
 
-    /// "Now" or "Next" and the start time.
+    /// "Now" or "Next" and the start and end time.
     private func timeLabel(_ start: Double) -> some View {
-        TaskTime(start: start, mark: mark, isFocus: isFocus)
+        TaskTime(start: start, end: start + task.duration, mark: mark, isFocus: isFocus, isSmall: timeBelow)
     }
 
     /// Done or not, and where it stands against the clock, for VoiceOver.
     private var accessibilityStatus: String {
         var parts = [task.isDone ? "Done" : "Not done"]
         if let markLabel { parts.append(markLabel) } else if mark == .late { parts.append("Late") }
-        if let start = task.start { parts.append(DayPlan.timeLabel(start)) }
+        if let start = task.start { parts.append(TaskTime.range(start, start + task.duration)) }
         return parts.joined(separator: ", ")
     }
 
@@ -210,7 +231,7 @@ struct TodayTaskRow: View {
     }
 }
 
-/// A task's tick circle, in a row and on the focus hero card.
+/// A task's tick circle.
 struct TaskCheck: View {
     let isDone: Bool
     let isFocus: Bool
@@ -236,11 +257,14 @@ struct TaskCheck: View {
     }
 }
 
-/// "Now" or "Next" and a task's start time, in a row and on the focus hero card.
+/// "Now" or "Next" and a task's start and end time, "10:00–10:45".
 struct TaskTime: View {
     let start: Double
+    let end: Double
     let mark: TimeMark?
     let isFocus: Bool
+    /// On its own line under the name: a size smaller.
+    var isSmall = false
 
     @Environment(\.bernaTheme) private var theme
 
@@ -252,15 +276,19 @@ struct TaskTime: View {
         }
     }
 
+    static func range(_ start: Double, _ end: Double) -> String {
+        "\(DayPlan.timeLabel(start))–\(DayPlan.timeLabel(end))"
+    }
+
     var body: some View {
         HStack(spacing: BernaSpacing.xs) {
             if let label = Self.label(mark) {
                 Text(label)
-                    .font(BernaFont.subheadlineStrong)
+                    .font(isSmall ? BernaFont.footnoteStrong : BernaFont.subheadlineStrong)
                     .focusFade(isFocus, normal: markColor(inFocus: false), focus: markColor(inFocus: true))
             }
-            Text(DayPlan.timeLabel(start))
-                .font(BernaFont.subheadline)
+            Text(Self.range(start, end))
+                .font(isSmall ? BernaFont.footnote : BernaFont.subheadline)
                 .monospacedDigit()
                 .focusFade(
                     isFocus,

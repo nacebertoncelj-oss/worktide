@@ -162,6 +162,39 @@ struct DayStoreTests {
         #expect(store.shownGroups(addingToOthers: true) == [nil, a.id, c.id])
     }
 
+    @Test func inFocusTheActiveTasksGroupGoesFirst() {
+        let (store, now) = today(at: 10.5)
+        let a = store.addProject("A"), b = store.addProject("B"), c = store.addProject("C")
+        store.addTask("A later", to: a.id, start: 14, duration: 1)
+        store.addTask("B later", to: b.id, start: 15, duration: 1)
+        let c1 = store.addTask("C now", to: c.id, start: 10, duration: 1)
+        store.addTask("C later", to: c.id, start: 11, duration: 1)
+        store.addTask("C later too", to: c.id, start: 12, duration: 1)
+        store.addTask("Others early", to: nil, start: 8, duration: 1)
+        // Every group has a task left, so focus shows them all in the user's order; C is not first.
+        store.moveGroup(nil, to: c.id)
+        let order = store.groupOrder
+        #expect(order.first != c.id && order.first != nil && order.count == 4)
+        // Out of focus there is no active task and the order is the user's.
+        #expect(store.activeTask(at: 10.5) == nil)
+        store.startFocus(now: now)
+        let active = store.activeTask(at: 10.5)
+        #expect(active?.id == c1)
+        #expect(store.shownGroups(addingToOthers: false) == order)
+        // The active task's project goes first, the others keep their order.
+        #expect(store.shownGroups(addingToOthers: false, active: active) == [c.id] + order.filter { $0 != c.id })
+        // An active task on its own puts "Others" first.
+        let others = store.activeTask(at: 8.5)
+        #expect(others?.projectID == nil && others?.title == "Others early")
+        #expect(store.shownGroups(addingToOthers: false, active: others) == [nil] + order.filter { $0 != nil })
+        // Nothing on now: the normal order.
+        #expect(store.activeTask(at: 9.5) == nil)
+        // A ticked task stays active until it leaves the list, then nothing is active.
+        store.toggleDone(c1)
+        #expect(store.activeTask(at: 10.5, staying: [c1])?.id == c1)
+        #expect(store.activeTask(at: 10.5) == nil)
+    }
+
     @Test func aProjectWithTasksOnlyOnOtherDaysShowsAsEmpty() {
         let store = store()
         store.clearExamples()
@@ -600,7 +633,7 @@ struct DayStoreTests {
         #expect(inProject.allSatisfy { !$0.isDone && $0.start! >= onNow[0].start! })
         #expect(content.tasks.filter(\PlanTask.isDone).count == 1)
         #expect(content.tasks.allSatisfy { $0.start != nil && $0.day == day })
-        #expect(content.projects.map(\Project.name) == ["Vilintra", "Devleet", "Personal"])
+        #expect(content.projects.map(\Project.name) == ["Devleet", "Personal", "Vilintra"])
 
         let late = calendar.date(bySettingHour: 22, minute: 10, second: 0, of: now)!
         #expect(DayStore.testDay(day: day, now: late).tasks.allSatisfy { $0.start! + $0.duration <= 24 })

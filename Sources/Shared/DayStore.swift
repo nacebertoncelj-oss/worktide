@@ -584,7 +584,8 @@ final class DayStore: ObservableObject {
             guard start >= 0, start + duration <= 24 else { return nil }
             return PlanTask(projectID: project?.id, title: title, isDone: isDone, day: day, start: start, duration: duration)
         }
-        return Content(projects: [vilintra, devleet, personal], tasks: tasks)
+        // Vilintra last, so focus visibly brings the active task's project to the top.
+        return Content(projects: [devleet, personal, vilintra], tasks: tasks)
     }
 
     private static func demo(day: Date) -> Content {

@@ -28,10 +28,28 @@ extension DayStore {
         return group == nil ? addingToOthers : tasks.isEmpty
     }
 
-    /// The groups the list shows now, top to bottom (`groupOrder`, `showsGroup`).
-    func shownGroups(staying: Set<PlanTask.ID> = [], addingToOthers: Bool) -> [Project.ID?] {
-        groupOrder.filter {
+    /// The groups the list shows now, top to bottom (`groupOrder`, `showsGroup`). The group of
+    /// the `active` task goes first; the others keep their order (Nace, 2026-12-22).
+    func shownGroups(
+        staying: Set<PlanTask.ID> = [], addingToOthers: Bool, active: PlanTask? = nil
+    ) -> [Project.ID?] {
+        var groups = groupOrder.filter {
             showsGroup($0, inFocus: isFocusing, staying: staying, addingToOthers: addingToOthers)
+        }
+        if let active, let index = groups.firstIndex(of: active.projectID) {
+            groups.insert(groups.remove(at: index), at: 0)
+        }
+        return groups
+    }
+
+    /// In focus today, the task on the schedule at `hour`: the active task, highlighted in its
+    /// row, its project first in the list. The earliest when several overlap; one just ticked
+    /// (`staying`) stays active until it leaves the list.
+    func activeTask(at hour: Double, staying: Set<PlanTask.ID> = []) -> PlanTask? {
+        guard isFocusing, isToday else { return nil }
+        return scheduled.first { task in
+            guard let start = task.start, start <= hour, hour < start + task.duration else { return false }
+            return !task.isDone || staying.contains(task.id)
         }
     }
 

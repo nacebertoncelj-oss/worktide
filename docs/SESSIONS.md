@@ -1,5 +1,13 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-22 (49) — aktivna naloga poudarjena na mestu, projekt na vrh, ura od–do
+
+- Nace: hero kartice niso dobre; poudarjena naj bo naloga, ne projekt, ker ima projekt več nalog. Hero 1/2/3, `FocusHeroCard`, `FocusHighlight` in Tweaks »Focus highlight« so izbrisani (tudi barve `accentTintFaint`, `accentEdgeSoft`, `edgeBright`). Nobena naloga ne gre več iz svojega seznama.
+- Aktivna naloga (v fokusu, danes, v urniku zdaj; ob prekrivanju prva; obkljukana ostane aktivna, dokler ne zapusti seznama) ima v vrstici ime v `textPrimary` (ostale v fokusu `textSecondary`) in polnilo `BernaColor.fill` čez vso vrstico; velikost pisave ista. Pravilo v `DayStore.activeTask(at:staying:)`.
+- Pravilo: v fokusu gre projekt aktivne naloge (ali »Others«) na vrh seznama, ostali ohranijo vrstni red; brez aktivne naloge navaden vrstni red (`shownGroups(active:)`). Test `inFocusTheActiveTasksGroupGoesFirst`. Testni dan ima zdaj projekte v vrstnem redu Devleet, Personal, Vilintra, da se pravilo vidi.
+- Ura: vsaka razporejena vrstica na telefonu kaže »10:00–10:45« (pomišljaj, 24-urni zapis kot prej), aktivna »Now 10:00–10:45«; nerazporejena nič. Tweaks »Task time«: Below (privzeto; ura pod imenom, `footnote`) ali Right (desno, kot prej, `subheadline`). Konzola Tweaks je še vedno samo v fokusu; izbira velja tudi zunaj fokusa.
+- Preverjeno: Mac testi (`scripts/test-if-changed.sh`), Debug build za telefon, nameščen in zagnan na Nacetovem iPhonu. Ni preverjeno: videz (dolgi naslovi pri Right, polnilo); Nace pritisne »Load test day« v fokusu.
+
 ## 2026-12-22 (48) — testni dan: trije Vilintra taski, poudarjen samo trenutni
 
 - Nace: pokriti je treba primer, ko ima projekt trenutne naloge tri naloge v fokusu, poudarjena pa je samo ena. »Load test day« ima zdaj v projektu Vilintra točno tri naloge: trenutno (»Finish the signing step …«, zdaj) in dve kasneje (»Fix the table spacing in Files«, »Rename Retire to Archive in the document menu«). Opravljena naloga je zdaj pri Devleet (»Reply to Mark about the offer«). Devleet ima 3 naloge (1 opravljena), Personal 2, Others 1; vse zaporedno, nič čez polnoč. Test v `DayStoreTests` preveri še, da ima projekt trenutne naloge tri naloge.
