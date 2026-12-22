@@ -91,4 +91,8 @@ struct DayPlanTests {
         #expect(DayPlan.timeLabel(8) == "08:00")
         #expect(DayPlan.timeLabel(13.5) == "13:30")
     }
+
+    @Test func timeRange() {
+        #expect(DayPlan.timeRange(10, 10.75) == "10:00–10:45")
+    }
 }

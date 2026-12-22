@@ -148,4 +148,9 @@ enum DayPlan {
         let minutes = Int((hour * 60).rounded())
         return String(format: "%02d:%02d", minutes / 60, minutes % 60)
     }
+
+    /// "10:00–10:45": a scheduled task's start and end, on the phone and the Mac.
+    static func timeRange(_ start: Double, _ end: Double) -> String {
+        "\(timeLabel(start))–\(timeLabel(end))"
+    }
 }

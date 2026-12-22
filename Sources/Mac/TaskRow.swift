@@ -106,9 +106,13 @@ struct TaskRow: View {
                     .help("Double-click to rename")
             }
 
+            // Start and end, as on the phone; "Now" in front while it is on (Nace, 2026-12-22).
             if let start = task.start {
-                TimeSlotLabel(text: "Start \(DayPlan.timeLabel(start))")
-                    .background(BernaColor.fill, in: Capsule())
+                TimelineView(.everyMinute) { context in
+                    TimeSlotLabel(text: timeText(start, at: context.date))
+                        .fixedSize()
+                        .background(BernaColor.fill, in: Capsule())
+                }
             }
         }
         .padding(.leading, WorktideMetrics.rowPadding)
@@ -137,9 +141,17 @@ struct TaskRow: View {
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: WorktideMetrics.rowRadius, style: .continuous)
     }
+
+    /// "10:00–10:45", or "Now 10:00–10:45" while an open task is on the schedule today.
+    private func timeText(_ start: Double, at date: Date) -> String {
+        let range = DayPlan.timeRange(start, start + task.duration)
+        guard store.isToday, !task.isDone else { return range }
+        let hour = DayStore.markTime(date).timeIntervalSince(store.day) / 3600
+        return start <= hour && hour < start + task.duration ? "Now \(range)" : range
+    }
 }
 
-/// The start time at the end of a scheduled task's row.
+/// The start and end time at the end of a scheduled task's row.
 private struct TimeSlotLabel: View {
     let text: String
 

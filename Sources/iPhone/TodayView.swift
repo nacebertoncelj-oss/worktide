@@ -15,10 +15,6 @@ struct TodayView: View {
     @EnvironmentObject private var shield: FocusShield
     /// "Other apps stay locked while you’re in focus." is shown; a new id each time focus starts.
     @State private var lockBanner: UUID?
-    /// Where a row shows its time; chosen in Tweaks.
-    @AppStorage("taskTime") private var timePlacement: TaskTimePlacement = .below
-    /// How the active task's row is highlighted in focus; chosen in Tweaks.
-    @AppStorage("activeTask") private var activeStyle: ActiveTaskStyle = .soft
 
     var body: some View {
         ScrollViewReader { scroll in
@@ -278,28 +274,22 @@ struct TodayView: View {
                     .transition(BernaTransition.pop.animation(controlsMotion))
             }
         }
-        // Tweaks: where a row shows its time (Nace, 2026-12-22). Only in focus, where the "+" is not.
+        #if DEBUG
+        // Tweaks: a scheduled day around now, to try focus on the phone alone (Debug only). Only
+        // in focus, where the "+" is not.
         .overlay(alignment: .bottomTrailing) {
             if !isTyping, store.isFocusing {
                 TweaksConsole {
-                    TweakSection("Active task") {
-                        BernaChipPicker(selection: $activeStyle, options: ActiveTaskStyle.allCases, horizontalInset: 0) { $0.title }
-                    }
-                    TweakSection("Task time") {
-                        BernaChipPicker(selection: $timePlacement, options: TaskTimePlacement.allCases, horizontalInset: 0) { $0.title }
-                    }
-                    #if DEBUG
-                    // A scheduled day around now, to try focus on the phone alone (Debug only).
                     TweakSection("Test data") {
                         Button("Load test day") { store.loadTestDay() }
                             .buttonStyle(BernaButtonStyle(.outline, size: .small))
                     }
-                    #endif
                 }
                 .padding(.horizontal, BernaSpacing.lg)
                 .padding(.bottom, BernaSpacing.sm)
             }
         }
+        #endif
         // As in Notes: while typing, a tick at the top confirms and closes the keyboard; Return
         // on the keyboard goes on to the next task.
         .overlay(alignment: .topTrailing) {

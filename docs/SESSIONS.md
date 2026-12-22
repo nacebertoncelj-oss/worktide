@@ -1,5 +1,11 @@
 # Worktide — dnevnik sej (najnovejša na vrhu)
 
+## 2026-12-22 (51) — aktivna naloga samo »Soft tint«, ura pod imenom, ura od–do tudi na Macu
+
+- Nace izbral »Soft tint« in »Below«. Ostali slogi (Grey, Soft, Soft edge, Soft accent), izbiri »Active task« in »Task time« v Tweaks, postavitev »Right« in barva `accentEdgeSoft` so izbrisani; `ActiveTaskStyle`, `TaskTimePlacement` in oznaka »Now« na modri oznaki ne obstajajo več. Stari shranjeni vrednosti (`activeTask`, `taskTime`) se ne bereta več. Tweaks je zdaj samo v Debug buildu (»Load test day«).
+- Mac: vrstica naloge kaže namesto »Start 09:00« začetek in konec (»10:00–10:45«), v teku danes »Now 10:00–10:45«; na istem mestu in v isti oznaki kot prej, velikost `caption`. Skupni zapis `DayPlan.timeRange` (test `timeRange`). Pas fokusa nespremenjen.
+- Preverjeno: Mac build in testi (`scripts/test-if-changed.sh`), Debug build za telefon, nameščen in zagnan na Nacetovem iPhonu. Ni preverjeno: videz na zaslonu (Mac vrstica z daljšo oznako v ozkem stolpcu).
+
 ## 2026-12-22 (50) — Tweaks »Active task«: pet slogov poudarka aktivne naloge
 
 - Nace: všeč mu je bil Hero 1 · Soft, ne pa velik naslov in naloga zunaj projekta. Nov Tweaks »Active task« (`@AppStorage("activeTask")`, `ActiveTaskStyle`), velja samo za aktivno vrstico, pisava enaka kot drugje:

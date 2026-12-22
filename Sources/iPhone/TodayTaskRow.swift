@@ -11,55 +11,6 @@ enum TimeMark {
     case late
 }
 
-/// Where a scheduled task shows its time; chosen in Tweaks (Nace, 2026-12-22).
-enum TaskTimePlacement: String, CaseIterable, Hashable {
-    /// On the name's first line, at the right.
-    case right
-    /// On its own line under the name, smaller.
-    case below
-
-    var title: String {
-        switch self {
-        case .right: "Right"
-        case .below: "Below"
-        }
-    }
-}
-
-/// How the active task's row is highlighted in focus; chosen in Tweaks (Nace, 2026-12-22: the
-/// Hero 1 · Soft treatment, in place and at the same size). Only the active row changes.
-enum ActiveTaskStyle: String, CaseIterable, Hashable {
-    /// A faint grey fill across the row.
-    case grey
-    /// A faint blue tint and a soft blue edge inside the card; "Now" on a blue pill.
-    case soft
-    /// Only the faint blue tint; "Now" in blue.
-    case softTint
-    /// Only the soft blue edge; "Now" on a blue pill.
-    case softEdge
-    /// The faint blue tint and a short soft-blue line at the leading edge; "Now" in blue.
-    case softAccent
-
-    var title: String {
-        switch self {
-        case .grey: "Grey"
-        case .soft: "Soft"
-        case .softTint: "Soft tint"
-        case .softEdge: "Soft edge"
-        case .softAccent: "Soft accent"
-        }
-    }
-
-    /// How "Now" is shown on the active row.
-    var now: TaskTime.NowStyle {
-        switch self {
-        case .grey: .plain
-        case .soft, .softEdge: .pill
-        case .softTint, .softAccent: .accent
-        }
-    }
-}
-
 /// One task: tap the tick to tick it and the name to edit it; swipe left to delete it, right to
 /// move it to tomorrow; press and hold to drag it to another place, also another project. No
 /// menu (Nace, 2026-12-08). In focus the whole row only ticks.
@@ -75,9 +26,6 @@ struct TodayTaskRow: View {
     @EnvironmentObject private var store: DayStore
     @EnvironmentObject private var list: TodayList
     @Environment(\.bernaTheme) private var theme
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @AppStorage("taskTime") private var timePlacement: TaskTimePlacement = .below
-    @AppStorage("activeTask") private var activeStyle: ActiveTaskStyle = .soft
     @State private var name = ""
     @FocusState private var isFocused: Bool
 
@@ -92,9 +40,6 @@ struct TodayTaskRow: View {
         if task.isDone { return BernaColor.textTertiary }
         return inFocus && !isActive ? BernaColor.textSecondary : BernaColor.textPrimary
     }
-    /// The time on its own line under the name: as chosen, and always at the largest text sizes,
-    /// which keeps the name's width.
-    private var timeBelow: Bool { timePlacement == .below || typeSize.isAccessibilitySize }
 
     var body: some View {
         // In focus a task is only ticked: no swipe, no menu, no dragging (Nace, 2026-12-07).
@@ -215,15 +160,11 @@ struct TodayTaskRow: View {
                         .focusFade(isFocus, normal: titleColor(inFocus: false), focus: titleColor(inFocus: true))
                         .multilineTextAlignment(.leading)
                 }
-                if timeBelow, let start = task.start { timeLabel(start) }
+                // The time on its own line under the name (Nace, 2026-12-22: "Below").
+                if let start = task.start { timeLabel(start) }
             }
             // The name takes all the room the row has before it wraps.
             .frame(maxWidth: .infinity, alignment: .leading)
-            .layoutPriority(1)
-
-            if !timeBelow, let start = task.start {
-                timeLabel(start)
-            }
         }
         .padding(.horizontal, BernaSpacing.lg)
         // One height in and out of focus, so the list stays put when focus starts.
@@ -233,47 +174,19 @@ struct TodayTaskRow: View {
         .contentShape(Rectangle())
     }
 
-    /// The inset shape of the Soft styles: inside the card by `sm` on every side, so it keeps
-    /// clear of the card's outline and of the lines between rows, its corners concentric with
-    /// the card's.
-    private var insetShape: RoundedRectangle {
+    /// The active task's highlight behind its row (Nace, 2026-12-22: "Soft tint"): only a faint
+    /// blue tint, inside the card by `sm` on every side, so it keeps clear of the card's outline
+    /// and of the lines between rows, its corners concentric with the card's.
+    private var highlight: some View {
         RoundedRectangle(cornerRadius: BernaRadius.concentric(in: BernaRadius.xxl, inset: BernaSpacing.sm), style: .continuous)
-    }
-
-    /// The active task's highlight behind its row.
-    @ViewBuilder private var highlight: some View {
-        switch activeStyle {
-        case .grey:
-            // Edge to edge; the card clips it at its corners.
-            BernaColor.fill
-        case .soft:
-            insetShape.fill(WorktideColor.accentTintFaint)
-                .overlay { insetShape.strokeBorder(WorktideColor.accentEdgeSoft, lineWidth: BernaStroke.hairline) }
-                .padding(BernaSpacing.sm)
-        case .softTint:
-            insetShape.fill(WorktideColor.accentTintFaint)
-                .padding(BernaSpacing.sm)
-        case .softEdge:
-            insetShape.strokeBorder(WorktideColor.accentEdgeSoft, lineWidth: BernaStroke.hairline)
-                .padding(BernaSpacing.sm)
-        case .softAccent:
-            insetShape.fill(WorktideColor.accentTintFaint)
-                .overlay(alignment: .leading) {
-                    Capsule()
-                        .fill(WorktideColor.accentEdgeSoft)
-                        .frame(width: BernaStroke.mark)
-                        .padding(.vertical, BernaSpacing.md)
-                        .padding(.leading, BernaSpacing.xs)
-                }
-                .padding(BernaSpacing.sm)
-        }
+            .fill(WorktideColor.accentTintFaint)
+            .padding(BernaSpacing.sm)
     }
 
     /// "Now" or "Next" and the start and end time.
     private func timeLabel(_ start: Double) -> some View {
         TaskTime(
-            start: start, end: start + task.duration, mark: mark, isFocus: isFocus, isSmall: timeBelow,
-            now: isActive ? activeStyle.now : .plain
+            start: start, end: start + task.duration, mark: mark, isFocus: isFocus, isActive: isActive
         )
     }
 
@@ -281,7 +194,7 @@ struct TodayTaskRow: View {
     private var accessibilityStatus: String {
         var parts = [task.isDone ? "Done" : "Not done"]
         if let markLabel { parts.append(markLabel) } else if mark == .late { parts.append("Late") }
-        if let start = task.start { parts.append(TaskTime.range(start, start + task.duration)) }
+        if let start = task.start { parts.append(DayPlan.timeRange(start, start + task.duration)) }
         return parts.joined(separator: ", ")
     }
 
@@ -330,24 +243,16 @@ struct TaskCheck: View {
     }
 }
 
-/// "Now" or "Next" and a task's start and end time, "10:00–10:45".
+/// "Now" or "Next" and a task's start and end time, "10:00–10:45", on its own line under the name.
 struct TaskTime: View {
     let start: Double
     let end: Double
     let mark: TimeMark?
     let isFocus: Bool
-    /// On its own line under the name: a size smaller.
-    var isSmall = false
-    /// How "Now" is shown in focus: on the active row as its highlight style says.
-    var now: NowStyle = .plain
-
-    /// "Now" in focus: grey as the rest, in blue, or in blue on a blue pill.
-    enum NowStyle { case plain, accent, pill }
+    /// The active task in focus: its "Now" in blue.
+    var isActive = false
 
     @Environment(\.bernaTheme) private var theme
-
-    /// The pill shows only around "Now" in focus.
-    private var isPill: Bool { isFocus && now == .pill && mark == .now }
 
     static func label(_ mark: TimeMark?) -> String? {
         switch mark {
@@ -357,23 +262,15 @@ struct TaskTime: View {
         }
     }
 
-    static func range(_ start: Double, _ end: Double) -> String {
-        "\(DayPlan.timeLabel(start))–\(DayPlan.timeLabel(end))"
-    }
-
     var body: some View {
         HStack(spacing: BernaSpacing.xs) {
             if let label = Self.label(mark) {
                 Text(label)
-                    .font(isSmall || isPill ? BernaFont.footnoteStrong : BernaFont.subheadlineStrong)
+                    .font(BernaFont.footnoteStrong)
                     .focusFade(isFocus, normal: markColor(inFocus: false), focus: markColor(inFocus: true))
-                    // The pill: as the Hero 1 · Soft card's "Now" (Nace, 2026-12-22).
-                    .padding(.horizontal, isPill ? BernaSpacing.sm : 0)
-                    .padding(.vertical, isPill ? BernaSpacing.xxs : 0)
-                    .background { Capsule().fill(WorktideColor.accentTint).opacity(isPill ? 1 : 0) }
             }
-            Text(Self.range(start, end))
-                .font(isSmall ? BernaFont.footnote : BernaFont.subheadline)
+            Text(DayPlan.timeRange(start, end))
+                .font(BernaFont.footnote)
                 .monospacedDigit()
                 .focusFade(
                     isFocus,
@@ -385,9 +282,9 @@ struct TaskTime: View {
     }
 
     /// The accent for "Now" and "Next", the warning colour for a late task; grey in focus,
-    /// where the orb is the only colour on screen.
+    /// where the orb is the only colour on screen, but for the active task's "Now".
     private func markColor(inFocus: Bool) -> Color {
-        if inFocus { return now == .plain ? BernaColor.textSecondary : theme.accentText }
+        if inFocus { return isActive ? theme.accentText : BernaColor.textSecondary }
         return mark == .late ? BernaColor.warning : theme.accentText
     }
 }
